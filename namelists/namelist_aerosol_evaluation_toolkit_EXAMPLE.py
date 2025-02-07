@@ -1,0 +1,25 @@
+## Function to create a dictionary that specifies path features for 1) model output, 2) data processing source, 3) observation directory, etc.
+## NOTE: all namelist options should be lists, even for single model processing where list length is 1
+
+def run_namelist():
+    namelist_outputs = dict() #Blank dictionary
+    # Example of creating a list of entries for multiple models. 
+    namelist_outputs['model_paths'] = []; namelist_outputs['suite_ids'] = [] # Create empty lists within the dictionary
+    namelist_outputs['model_paths'].append('/gws/nopw/j04/acure/lregayre/aerosol_evaluation/model_output/u-co779/'); namelist_outputs['suite_ids'].append('u-co779')
+    namelist_outputs['model_paths'].append('/gws/nopw/j04/acure/lregayre/aerosol_evaluation/model_output/u-di139/'); namelist_outputs['suite_ids'].append('u-di139')
+    namelist_outputs['github_root_path']=['/gws/nopw/j04/acure/lregayre/']  ## github repository download loctaiton
+    namelist_outputs['root_plot_path']=['/gws/nopw/j04/acure/lregayre/aerosol_evaluation/'] ## where plots will be generated - subdirectories will be created here
+    namelist_outputs['model_version']=['GC5','CCN_diags'] ## model version text included in filenames and figure titles
+    namelist_outputs['model_years']= [['2008'],['1989']] ## model years for each model in model_paths
+    namelist_outputs['observation_years']=['2004','2005''2006','2008','2009','2010','2011'] ## applies to observations only - will apply to all models, regardless of model years!
+    namelist_outputs['comparison_type']=['model_obs'] # Indicator of which type (of 3 cases) of comparison to make ['model_obs','model_model','model_model_obs']
+    namelist_outputs['free_or_nudged']= ['free','free']# Recommendation for model-obs is nudged, but options built in for multi-year monthly mean calculations for free-running simulations
+    namelist_outputs['l_average_obs_years']= [False,True] ## False/True for each model-obs comparison, overwritten as necessary
+    namelist_outputs['l_average_model_years']= [False,False] ##  may be a list with distinct values for each model. If true, model_years should be consecutive
+    namelist_outputs['grid_resolution']=['N216','N96'] # regridding automated for inconsistencies, but user needs to indicate resolutions
+    namelist_outputs['dust_treatment']=['bin','bin'] #  'bin' or 'mode' treatment of dust (i.e. CLASSIC or MODE)
+    namelist_outputs['obs_dir_prefix']=['aerosol_evaluation/aerosol_evaluation_toolkit/observation_data/'] ## Observation data - path defined relative to 1 level above namelist folder!
+    namelist_outputs['obs_type'] = ['station_data'] ## future figures may use ship and/or flight campaign data subsets
+    return (namelist_outputs)
+
+

@@ -1,0 +1,118 @@
+# **Aerosol evaluation toolkit**
+**(Contact: leighton.regayre@metoffice.gov.uk)**
+
+## License
+This project is licensed under the terms of the 3-Clause BSD (BSD3) license
+(See LICENSE.txt)
+
+## Intended uses:
+Model-to-observation comparisons (monthly mean)
+Model-to-model comparisons (monthly mean)
+
+## Assumptions:
+All 12 months of model data will be available
+
+## Recommendations:
+For model-obs comparisons, recommend using nudged simulations (at least to horizontal winds above around 2km) for a single year
+GASSP dataset has high concentration of observational data in some years (e.g. 2008)
+
+## Protocols for using this repository:
+Please take a *fork* of the main branch, then make your own branches for distinct changes if you plan to edit/add files
+Make a *pull request* if you make changes that may be useful to others in the main branch.  Any changes will be reviewed and included by repository admin.
+However, data structures must be adhered to (nested dictionaries, etc.) and functionality must accomodate both *model\-model* and *model\-obs* applications (see 'The namelist file')
+
+
+
+### **Aerosol evaluation toolkit as a package** (context of file structure)
+The toolkit should be pulled from github with the name *'aerosol\_evaluation\_toolkit'*
+Each python file that relies on relative imports contains a short section of code that searches for *'aerosol\_evaluation\_toolkit'* within parent directories and
+when found adds the parent directory to sys.path \- this allows for relative imports to start with *aerosol\_evaluation\_toolkit*
+
+All folders contain *\_\_init\_\_.py* which signals to python that these directories and sub\-directories should be treated as packages and sub\-packages
+Thus, everything in the evaluation toolkit works within the *aerosol\_evaluation\_toolkit* directory
+
+Python cannot import from outside the package. So, soft, symbolic links are used to point to external files owned and altered by users
+
+
+
+### **The github root path**
+will be referred to through documentation as *"github\_root\_path"*
+The aerosol evaluation toolkit accesses directories in the user's workspace relative to the *github\_root\_path*.
+
+
+
+### The driver script (*github\_root_path/DRIVER\_aerosol\_evalution\_toolkit_jasmin.sh*)
+controls the aerosol evaluation toolkit. This script creates and submits a slurm batch file to the jasmin queue
+
+Minor changes will be needed to run on MO systems
+
+Multiple aerosol evaluation options exist and this will grow over time:
+
+- aerosol size distribution (compared to GASSP data)
+- aerosol optical depth (380 nm and 1020 nm)
+- aerosol number concentration (N3, N30, N50)
+
+Choice of $1 options (command line argument) will indicate if evaluation runs from
+0==command line (for testing)
+1==sbatch queue (recommended)
+
+The driver script must be run from within the *github\_root\_path*
+**e.g. ./DRIVER\_aerosol\_evalution\_toolkit_jasmin.sh 1**
+
+User can edit:
+- what the soft, symbolic link *namelists/namelist\_aerosol\_evaluation\_toolkit\_symbolic\_link.py* points to
+this should be a copy of *github\_root\_path/namelists/namelist\_aerosol\_evaluation\_toolkit\_EXAMPLE.py* (see below)
+in the user's own workspace.
+- *'work\_dir'*, where a directory *'queue\_logs'* slurm output will be created 
+- name of sbatch file if appropriate
+- header information in the sbatch setup, such as *job\-name*
+- which elements of the *aerosol\_evaluation\_toolkit* will be used (comment out unwanted)
+
+Note: order in which *evaluation\_functions* are processed is irrelevant, but *aerosol\_size\_distribution* and *plot\_N\_x\_vs\_GASSP\_map*
+cannot run in parallel, as both read/create identical files (as necessary) so memory allocation clash would be possible
+
+
+### The namelist file (*namelist\_aerosol\_evaluation\_toolkit\_EXAMPLE.py*)
+is used to specify key aspects of the evaluation, such as model *suite\_ids*, years to be processed, etc.
+The location of the namelist file is specified in the driver script (*DRIVER\_aerosol\_evalution\_toolkit_jasmin.sh*)
+
+The user must copy 
+*github\_root\_path/namelists/namelist\_aerosol\_evaluation\_toolkit\_EXAMPLE.py*
+to a location matching the path specified in the driver script (*github\_root\_path/DRIVER\_aerosol\_evalution\_toolkit_jasmin.sh*)
+
+The namelist file is used by all aerosol evaluation scripts to create a dictionary of properties for the aerosol evaluation
+The following should be edited:
+
+- *model\_paths* / *suite\_ids* / *run\_name*: append the first and consectuive (as needed) model data locations and descriptions
+- *github\_root\_path* (where repository was pulled)
+- *root\_plot\_path* (external location where figures will be saved within sub\-directories)
+- *model\_version* (informative user\-defined names for file names and figure titles \- no spaces)
+- *model\_years* (list of lists of years for model evaluation \- must match model basis \- distinct for each suite\-id)
+- *observation\_years* (list of years to scan for observational data)
+- *comparison\_type* (choice of: *model\-obs / model\-model / model\-model\-obs*)
+- *free\_or\_nudged* (text used in figure titles due to its importance for interpretation of toolkit figures)
+- *l\_average\_obs\_years* (list of logicals that determine if observation data will be averaged across years \- may vary b/w model suite\-id and sometimes overwritten as needed (e.g. for aerosol size distribution, always plot against observations, though with less detail for model\-model)
+- *l\_average\_model\_years* (list of logicals to determine if model output will be averaged across years) \- again, may be overwritten as needed, but default used where appropriate
+- *grid\_resolution* (list of strings indicating horizontal resolution) \- any output not on N96 grid will be degraded
+- *dust\_treatment* (bin or modal dust \- toolkit works with both)
+
+No need to change:
+- *obs\_dir\_prefix* (observation data directory within *github\_root\_path*)
+- *obs\_type* (only option in current evaluation toolkit)
+
+
+
+### Parallel toolkit useage:
+
+The namelist pointed to by the soft, symbolic link
+*namelists/namelist\_aerosol\_evaluation\_toolkit\_symbolic\_link.py*
+
+and content of the DRIVER script
+*github\_root\_path/DRIVER\_aerosol\_evalution\_toolkit_jasmin.sh*
+
+can be immediately updated for parallel use of the aerosol evaluation toolkit.
+
+So long as the sbatch job\-name is updated, a new batch script will be created and submitted.
+Parallel implementation of identical namelist is not recommended, due to errors associated with saving files created by the toolkit
+However, any change in namelist dictionary items [*suite_id* / *model_version* / *model_years*] will allow both uses of toolkit to complete
+
