@@ -350,7 +350,7 @@ def average_obs_by_gridbox_w_proportion(df_obs,nobs_years):
         proportion_fill_value = round(1/nobs_years*100/20)*20 ## /20 within round, then multiple 20 to push values onto scale 0,20,40,60,80,100 but need to remove zeros
         if proportion_fill_value<20: ## remove zeros 
             proportion_fill_value=20
-        df_unique_obs_subset.insert(7,'proportion_of_years',np.repeat(proportion_fill_value,df_unique_obs_subset.shape[0]))
+        df_unique_obs_subset.insert(6,'proportion_of_years',np.repeat(proportion_fill_value,df_unique_obs_subset.shape[0])) # 6 not 7 as above function b/c no 'name'
         df_unique_and_averaged_observations_all_years=df_unique_obs_subset
     else:
         ## store non_unique obs keys for later averaging - LR not actually used
