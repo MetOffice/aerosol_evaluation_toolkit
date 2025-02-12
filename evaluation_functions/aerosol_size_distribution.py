@@ -681,9 +681,9 @@ def average_model_years(suite_ids,l_average_model_years,model_years,nobs,N_total
     for imodel, (model,year) in enumerate(zip(suite_ids,model_years_w_averaging)):
         if l_average_model_years[imodel]==True: ## calculate averages
             print('Calculating multiyear average for '+model+' '+year[0])
-            N_total_all_models_obsmonths_w_averaging[model][year[0]]=calculate_model_multiyear_mean(N_total_all_models_obsmonths[model],'total_aerosol_number_concentration')
+            N_total_all_models_obsmonths_w_averaging[model][year[0]]=calculate_model_multiyear_mean(N_total_all_models_obsmonths[model],'total_aerosol_number_concentration_without_dust')
             #print('Completed N_total')
-            N_total_w_dust_all_models_obsmonths_w_averaging[model][year[0]]=calculate_model_multiyear_mean(N_total_w_dust_all_models_obsmonths[model],'total_aerosol_number_concentration_including_dust') 
+            N_total_w_dust_all_models_obsmonths_w_averaging[model][year[0]]=calculate_model_multiyear_mean(N_total_w_dust_all_models_obsmonths[model],'total_aerosol_number_concentration') 
             #print('Completed N_total w/ dust')
             ## use more complex form to calculate means within modes/bins
             diameters_all_models_obsmonths_w_averaging[model][year[0]]= calculate_model_multiyear_mean_w_modes_bins_chunked(diameters_all_models_obsmonths[model],'multiyear_mean')
