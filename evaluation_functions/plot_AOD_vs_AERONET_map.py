@@ -429,7 +429,7 @@ def main():
                         weighted_difference= np.sum(absolute_difference_cube*weights_rescaled)/(nlat*nlon)
                         if season not in model_pair_absolute_differences_AOD1020[(model1,model2)][year_pair]:
                             model_pair_absolute_differences_AOD1020[(model1,model2)][year_pair][season] = []
-                    model_pair_absolute_differences_AOD1020[(model1,model2)][year_pair][season].append(weighted_difference)
+                        model_pair_absolute_differences_AOD1020[(model1,model2)][year_pair][season].append(weighted_difference)
         ## Another dictionary for including key terms in titles of model pairs figures
         free_nudged_pairs={}
         models=list(AOD380_all_models_seasons_forced_averaged_years.keys()) ## any nested dictionary will do. Only used for model indexing (idx1, idx2) to access corresponding nested dictionary levels
