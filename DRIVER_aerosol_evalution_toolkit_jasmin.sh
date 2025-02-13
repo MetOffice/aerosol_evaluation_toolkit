@@ -40,16 +40,16 @@ if [[ $1 -eq 0 ]]; then ## command line (testing)
 elif [[ $1 -eq 1 ]]; then ## slurm batch script (recommended)
     #Submit to the slurm queue using sbatch. First cat the details below (up to EOF1) into a new file 
     work_dir=namelists/ # put logs from SLURM queue into the same directory as the user-specified namelist - can change but should be external to github_root_path
-    mkdir -p $work_dir/aerosol_evaluation_queue_logs
-    echo sbatch job .o and .e files will appear in $work_dir/aerosol_evaluation_queue_logs/ directory.
+    mkdir -p $work_dir/aerosol_evaluation_toolkit_queue_logs
+    echo sbatch job .o and .e files will appear in $work_dir/aerosol_evaluation_toolkit_queue_logs/ directory.
     #The folowing line causes everything after it, up to EOF1, to be put into the specified file, in its exact form
     cat > $work_dir/aerosol_evaluation_toolkit_example_test.sbatch << EOF1  ## name of script to be altrered here and below # FUTURE CONSIDERATION:- Additional functions can be added below, or in serperate scripts to run in parallel -- FIRST LINE OF FILE TO BE #!/bin/bash
 #!/bin/bash
 #SBATCH --job-name=aerosol_evaluation_toolkit_example_test5_full
 #SBATCH --ntasks=1
-#SBATCH -p short-serial
-#SBATCH --time=24:00:00
-#SBATCH --mem=36000
+#SBATCH -p high-mem
+#SBATCH --time=20:00:00
+#SBATCH --mem=1000000
 #SBATCH --output=$work_dir/aerosol_evaluation_toolkit_queue_logs/%x.o
 #SBATCH --error=$work_dir/aerosol_evaluation_toolkit_queue_logs/%x.e
 

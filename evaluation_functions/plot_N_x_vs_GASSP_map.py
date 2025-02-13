@@ -581,15 +581,15 @@ def main():
         ## model pair nested dictionary structure otherwise identical to single-model versions
         #####################################################################
         ## bind pairs of models (any model dictionary will do, as only using first level)
-        model_pair_absolute_differences_CCN_3_months_part1 = get_model_pair_absolute_differences(CCN_3_all_models_months_forced_averaged_years,month_list[0:6],nlat,nlon)
-        model_pair_absolute_differences_CCN_3_months_part2 = get_model_pair_absolute_differences(CCN_3_all_models_months_forced_averaged_years,month_list[6:12],nlat,nlon)
-        model_pair_absolute_differences_CCN_3_seasons = get_model_pair_absolute_differences(CCN_3_all_models_seasons_forced_averaged_years,season_list,nlat,nlon)
-        model_pair_absolute_differences_CCN_30_months_part1 = get_model_pair_absolute_differences(CCN_30_all_models_months_forced_averaged_years,month_list[0:6],nlat,nlon)
-        model_pair_absolute_differences_CCN_30_months_part2 = get_model_pair_absolute_differences(CCN_30_all_models_months_forced_averaged_years,month_list[6:12],nlat,nlon)
-        model_pair_absolute_differences_CCN_30_seasons = get_model_pair_absolute_differences(CCN_30_all_models_seasons_forced_averaged_years,season_list,nlat,nlon)
-        model_pair_absolute_differences_CCN_50_months_part1 = get_model_pair_absolute_differences(CCN_50_all_models_months_forced_averaged_years,month_list[0:6],nlat,nlon)
-        model_pair_absolute_differences_CCN_50_months_part2 = get_model_pair_absolute_differences(CCN_50_all_models_months_forced_averaged_years,month_list[6:12],nlat,nlon)
-        model_pair_absolute_differences_CCN_50_seasons = get_model_pair_absolute_differences(CCN_50_all_models_seasons_forced_averaged_years,season_list,nlat,nlon)
+        model_pair_absolute_differences_CCN_3_months_part1 = get_model_pair_absolute_differences(CCN_3_all_models_months_forced_averaged_years,month_list[0:6],nlat,nlon,lat_list)
+        model_pair_absolute_differences_CCN_3_months_part2 = get_model_pair_absolute_differences(CCN_3_all_models_months_forced_averaged_years,month_list[6:12],nlat,nlon,lat_list)
+        model_pair_absolute_differences_CCN_3_seasons = get_model_pair_absolute_differences(CCN_3_all_models_seasons_forced_averaged_years,season_list,nlat,nlon,lat_list)
+        model_pair_absolute_differences_CCN_30_months_part1 = get_model_pair_absolute_differences(CCN_30_all_models_months_forced_averaged_years,month_list[0:6],nlat,nlon,lat_list)
+        model_pair_absolute_differences_CCN_30_months_part2 = get_model_pair_absolute_differences(CCN_30_all_models_months_forced_averaged_years,month_list[6:12],nlat,nlon,lat_list)
+        model_pair_absolute_differences_CCN_30_seasons = get_model_pair_absolute_differences(CCN_30_all_models_seasons_forced_averaged_years,season_list,nlat,nlon,lat_list)
+        model_pair_absolute_differences_CCN_50_months_part1 = get_model_pair_absolute_differences(CCN_50_all_models_months_forced_averaged_years,month_list[0:6],nlat,nlon,lat_list)
+        model_pair_absolute_differences_CCN_50_months_part2 = get_model_pair_absolute_differences(CCN_50_all_models_months_forced_averaged_years,month_list[6:12],nlat,nlon,lat_list)
+        model_pair_absolute_differences_CCN_50_seasons = get_model_pair_absolute_differences(CCN_50_all_models_seasons_forced_averaged_years,season_list,nlat,nlon,lat_list)
         ## Get actual and proportional difference cubes for model pairs. Also, minium median values for colorbars
         ## CCN_3
         model_pair_actual_differences_CCN_3_months_part1,model_pair_proportional_differences_CCN_3_months_part1,minimum_median_for_actual_difference_CCN_3_months_part1,minimum_median_for_proportional_difference_CCN_3_months_part1,free_nudged_pairs_CCN_3_months_part1= get_pair_actual_and_proportional_differences(CCN_3_all_models_months_forced_averaged_years,month_list[0:6],free_or_nudged)
@@ -1484,7 +1484,7 @@ def prepare_bias_lists_distinct_cbar(obs_diff_list,even_levels_needed,extreme_va
     return(levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list)
 
 
-def get_model_pair_absolute_differences(model_dictionary,month_or_season_list,nlat,nlon):
+def get_model_pair_absolute_differences(model_dictionary,month_or_season_list,nlat,nlon,lat_list):
     '''
     Takes a 3 level dictionary containing cubes (multi-year averaging enforced here)
     Returns absolute global-mean differences in model pairs as dictionary with same structure, where model pairs replaces model items
