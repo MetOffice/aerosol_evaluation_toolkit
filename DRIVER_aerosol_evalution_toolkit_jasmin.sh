@@ -4,8 +4,8 @@
 ## to run on command line
 ## /.DRIVER_aerosol_evaluation_toolkit_jasmin.sh $1
 ## $0 is script name (DRIVER_aerosol_evaluation_toolkit_jasmin.sh)
-## where $1==0==(run from command line - used in testing)
-## $1==1==(create and submit a slurm batch script)
+## where $1==0==(create and submit a slurm batch script)
+## $1==1==(run from command line - used in testing)
 
 ## __init__.py files in each directory maintain the package organization
 
@@ -33,11 +33,6 @@ cd ../../  # Need to be external to github_root_path so relative path imports wo
 ## $1, $2, etc. are the 1st and 2nd, etc. arguments passed to function from command line
 
 if [[ $1 -eq 0 ]]; then ## command line (testing)
-    #Run the Python script directly on the interactive terminal
-    python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## additional functions follow or commented out. Currently no need for $2
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2    
-elif [[ $1 -eq 1 ]]; then ## slurm batch script (recommended)
     #Submit to the slurm queue using sbatch. First cat the details below (up to EOF1) into a new file 
     work_dir=namelists/ # put logs from SLURM queue into the same directory as the user-specified namelist - can change but should be external to github_root_path
     mkdir -p $work_dir/aerosol_evaluation_toolkit_queue_logs
@@ -70,6 +65,12 @@ EOF1
 sbatch $work_dir/aerosol_evaluation_toolkit_example_test.sbatch 
 
 echo N.B. Can use "squeue -u <USER>" to monitor the job. scancel to stop the job using the associated job_id
+
+elif [[ $1 -eq 1 ]]; then ## slurm batch script (recommended)
+    #Run the Python script directly on the interactive terminal
+    python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## additional functions follow or commented out. Currently no need for $2
+    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
+    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2    
 
 
 else
