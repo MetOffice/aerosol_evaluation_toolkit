@@ -223,7 +223,7 @@ def main():
         plot_dir= root_plot_path+'/evaluation_figures/'+model_file_names_combined+'/' #obs_'+obs_file_str+'_vs_models_'+model_file_str+'/'
         if not os.path.exists(plot_dir):
             make_path(plot_dir) ## only tries to make path  -- passes if exception raised due to prior, otherwise makes as needed
-        obs_data_directory = github_root_path+namelist_outputs['obs_dir_prefix'][0]+'/GASSP_data/N_conc/' #+'/'+obs_type+'/' ## GASSP N_conc data - stations / ship over 1992 to 2014
+        obs_data_directory = github_root_path+'/aerosol_evaluation_toolkit/observation_data/GASSP_data/N_conc/' #+'/'+obs_type+'/' ## GASSP N_conc data - stations / ship over 1992 to 2014
         #####################################################################################
         ## Compile data into merged lists that align with month or season values
         ## where months are split into 2 sets according to what is planned to be plotted

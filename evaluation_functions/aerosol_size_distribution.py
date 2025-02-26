@@ -154,7 +154,7 @@ def main():
     #################################################################################################################################################################################
     obs_filenames=[]
     for iyear,obs_year in enumerate(observation_years):
-        obs_data_directory = github_root_path+namelist_outputs['obs_dir_prefix'][0]+'/GASSP_data/aerosol_size_distribution/'+'/'+obs_type+'/'+str(obs_year)+'/' ## processed (model ready) data from GASSP database  - spans multiple years to be used as specified in namelist object 'observation_years'
+        obs_data_directory = github_root_path+'/aerosol_evaluation_toolkit/observation_data/GASSP_data/aerosol_size_distribution/'+'/'+obs_type+'/'+str(obs_year)+'/' ## processed (model ready) data from GASSP database  - spans multiple years to be used as specified in namelist object 'observation_years'
         obs_filenames_local = [f for f in os.listdir(obs_data_directory) if os.path.isfile(os.path.join(obs_data_directory, f)) and f[-3:]=='.nc'] # select all .nc files for specific year
         if len(obs_filenames_local)>0:
             print('Identified '+str(len(obs_filenames_local))+' in year: '+str(obs_year))
@@ -181,7 +181,7 @@ def main():
     ## These observation values are used to calculate model output for specific month that correspond to observations
     #################################################################################################################################################
     for obs_year_local in observation_years:
-        obs_data_directory = github_root_path+namelist_outputs['obs_dir_prefix'][0]+'/GASSP_data/aerosol_size_distribution/'+'/'+obs_type+'/'+str(obs_year_local)+'/' ## processed (model ready) data
+        obs_data_directory = github_root_path+'/aerosol_evaluation_toolkit/observation_data/GASSP_data/aerosol_size_distribution/'+'/'+obs_type+'/'+str(obs_year_local)+'/' ## processed (model ready) data
         obs_filenames_local = [f for f in os.listdir(obs_data_directory) if os.path.isfile(os.path.join(obs_data_directory, f)) and f[-3:]=='.nc'] # relocate observation files
         if len(obs_filenames_local)==0:
             print('No observations present for year='+obs_year_local+ ' -- Stopping')

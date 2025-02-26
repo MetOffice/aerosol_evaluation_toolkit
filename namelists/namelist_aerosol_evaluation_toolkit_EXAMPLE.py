@@ -18,7 +18,6 @@ def run_namelist():
     namelist_outputs['l_average_model_years']= [False,False] ##  may be a list with distinct values for each model. If true, model_years should be consecutive
     namelist_outputs['grid_resolution']=['N216','N96'] # regridding automated for inconsistencies, but user needs to indicate resolutions
     namelist_outputs['dust_treatment']=['bin','bin'] #  'bin' or 'mode' treatment of dust (i.e. CLASSIC or MODE)
-    namelist_outputs['obs_dir_prefix']=['aerosol_evaluation/aerosol_evaluation_toolkit/observation_data/'] ## Observation data - path defined relative to 1 level above namelist folder!
     namelist_outputs['obs_type'] = ['station_data'] ## future figures may use ship and/or flight campaign data subsets
     return (namelist_outputs)
 
