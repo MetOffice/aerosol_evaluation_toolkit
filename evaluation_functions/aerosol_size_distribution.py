@@ -3,7 +3,7 @@
 ## Plot aerosol size distribution data at comparable to ground station observations (GASSP)
 
 
-##########################################################################################################################################################################################
+############################################################################################################################################################
 ## Plotting logicals split main code into 4 distinct sections, based on
 ##
 ## a) namelist item: comparison_type (1st and 2nd sections are !='model_obs', whilst 3rd and 4th are =='model_obs')
@@ -13,12 +13,12 @@
 ##
 ## b)  namelist item: l_average_obs_years cases (1st and 3rd cases deal with observations that have been averaged over at least 2 years, 2nd and 4th have no averaging of observations)
 ##
-#########################################################################################################################################################################################
+############################################################################################################################################################
 
 
-# ------------------------------------------------------------------------------------------------------------------------------------------------------------------
-#  one of the key scripts that can be run from the command line or slurm batch script, via the DRIVER script (github_root_dir/DRIVER_aerosol_evaluation_toolkit_jasmin.sh)
-# ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------------------------------------------
+#  one of the key scripts that can be run from the command line or slurm batch script, via the DRIVER script (github_root_dir/DRIVER_aerosol_evaluation_toolkit_***.sh)
+# ----------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
 import numpy as np
@@ -36,7 +36,9 @@ import seaborn as sns ## palette colors
 import sys
 from pathlib import Path
 import matplotlib.backends.backend_pdf ## for saving all figures into single pdf
-from mpl_toolkits.basemap import Basemap
+## from mpl_toolkits.basemap import Basemap # basemap package superceded by cartopy
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
 import warnings ## to suppress duplicate 'missing orography' warnings
 
 ## add parent of 'aerosol_evaluation_toolkit' to sys.path for easy relative import
@@ -149,13 +151,16 @@ def main():
     bin_names=['bin_1','bin_2','bin_3','bin_4','bin_5','bin_6']
     bin_colors=['lightcoral','wheat','darkseagreen','cornflowerblue','violet','darkgrey']
     bin_names_to_colors= dict(zip(bin_names, bin_colors))
-    #################################################################################################################################################################################
+    ########################################################################################################################################################
     ## Identify pre-processed (model-ready) GASSP data according to availability across observation_years namelist item
-    #################################################################################################################################################################################
+    ########################################################################################################################################################
     obs_filenames=[]
     for iyear,obs_year in enumerate(observation_years):
         obs_data_directory = github_root_path+'/aerosol_evaluation_toolkit/observation_data/GASSP_data/aerosol_size_distribution/'+'/'+obs_type+'/'+str(obs_year)+'/' ## processed (model ready) data from GASSP database  - spans multiple years to be used as specified in namelist object 'observation_years'
-        obs_filenames_local = [f for f in os.listdir(obs_data_directory) if os.path.isfile(os.path.join(obs_data_directory, f)) and f[-3:]=='.nc'] # select all .nc files for specific year
+        if os.path.exists(obs_data_directory): ## only exist if non-empty
+            obs_filenames_local = [f for f in os.listdir(obs_data_directory) if os.path.isfile(os.path.join(obs_data_directory, f)) and f[-3:]=='.nc'] # select all .nc files for specific year
+        else:
+            obs_filenames_local=[]
         if len(obs_filenames_local)>0:
             print('Identified '+str(len(obs_filenames_local))+' in year: '+str(obs_year))
             for iobs, obs_file in enumerate(obs_filenames_local):
@@ -182,7 +187,10 @@ def main():
     #################################################################################################################################################
     for obs_year_local in observation_years:
         obs_data_directory = github_root_path+'/aerosol_evaluation_toolkit/observation_data/GASSP_data/aerosol_size_distribution/'+'/'+obs_type+'/'+str(obs_year_local)+'/' ## processed (model ready) data
-        obs_filenames_local = [f for f in os.listdir(obs_data_directory) if os.path.isfile(os.path.join(obs_data_directory, f)) and f[-3:]=='.nc'] # relocate observation files
+        if os.path.exists(obs_data_directory):
+            obs_filenames_local = [f for f in os.listdir(obs_data_directory) if os.path.isfile(os.path.join(obs_data_directory, f)) and f[-3:]=='.nc'] # relocate observation files
+        else:
+            obs_filenames_local=[]
         if len(obs_filenames_local)==0:
             print('No observations present for year='+obs_year_local+ ' -- Stopping')
         else:
@@ -1080,13 +1088,20 @@ def plot_number_size_distribution(diameters_all_models_obsmonths_w_averaging, nu
     inset_bottom = bbox.y1 - 0.22 ## near top of figure
     inset_width= 0.3 * bbox.width ## scale width relative to ax_a width
     inset_height= 0.3 * bbox.height 
-    inset_ax = fig.add_axes([inset_left, inset_bottom, inset_width, inset_height])  # Adjust position and size relative to bbox
+    inset_ax = fig.add_axes([inset_left, inset_bottom, inset_width, inset_height], projection=ccrs.PlateCarree())  # Adjust position and size relative to bbox - cartopy needs projection
     inset_alpha=0.5
     inset_ax.patch.set_alpha(inset_alpha)  # Set alpha for the inset's background (0.0 = fully transparent, 1.0 = opaque)
-    m = Basemap(projection='cyl', llcrnrlat=-90, urcrnrlat=90, llcrnrlon=-180, urcrnrlon=180, ax=inset_ax)
-    coastlines=m.drawcoastlines()
+    ## Basemap package superceded by cartopy 
+    #m = Basemap(projection='cyl', llcrnrlat=-90, urcrnrlat=90, llcrnrlon=-180, urcrnrlon=180, ax=inset_ax)
+    #coastlines=m.drawcoastlines()
+    #coastlines.set_alpha(inset_alpha)  # Set transparency for coastlines
+    #m.scatter(obs_lon, obs_lat, latlon=True, color='red', s=80, alpha=1.)#, label='Observation Site')
+    inset_ax.set_extent([-180, 180, -90, 90], crs=ccrs.PlateCarree())
+    # Draw coastlines
+    coastlines = inset_ax.coastlines()
     coastlines.set_alpha(inset_alpha)  # Set transparency for coastlines
-    m.scatter(obs_lon, obs_lat, latlon=True, color='red', s=80, alpha=1.)#, label='Observation Site')
+    # Scatter plot for observation sites
+    inset_ax.scatter(obs_lon, obs_lat, color='red', s=80, alpha=1., transform=ccrs.PlateCarree())  # Add transform argument
     pdf.savefig(fig,dpi=300)
     plt.close()
 

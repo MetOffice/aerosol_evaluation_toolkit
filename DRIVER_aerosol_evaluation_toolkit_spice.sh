@@ -15,6 +15,7 @@ cd $( dirname -- "$0"; ) # changes to the directory of where the script is locat
 ## python3 imposed limits on moving above working directory within code base, hence use of soft, symbolic links
 
 FILE=namelist_aerosol_evaluation_toolkit_symbolic_link.py
+sbatch_filename=aerosol_evaluation_toolkit_example_test2
 cd namelists
 
 if [ -f "$FILE" ]; then
@@ -39,11 +40,12 @@ if [[ $1 -eq 0 ]]; then ## create sbatch file and submit - user to check .sbatch
     echo sbatch job .o and .e files will appear in $work_dir/aerosol_evaluation_toolkit_queue_logs/ directory.
     if [[ $HOSTNAME = *"vld"* ]]; then 
         echo 'Running on Spice'
+    fi
     #See here for Spice Slurm documentation :- http://fcm1/projects/metomi/wiki/SPICE/UserGuide
     #The folowing line causes everything after it, up to EOF1, to be put into the specified file, in its exact form
-    cat > $work_dir/aerosol_evaluation_toolkit_example_test.sbatch << EOF1  ## name of script to be altrered here and below # FUTURE CONSIDERATION:- Additional functions can be added below, or in serperate scripts to run in parallel -- FIRST LINE OF FILE TO BE #!/bin/bash
+    cat > $work_dir/$sbatch_filename.sbatch << EOF1  ## name of script to be altrered here and below # FUTURE CONSIDERATION:- Additional functions can be added below, or in serperate scripts to run in parallel -- FIRST LINE OF FILE TO BE #!/bin/bash
 #!/bin/bash
-#SBATCH --job-name=aerosol_evaluation_toolkit_example
+#SBATCH --job-name=$sbatch_filename
 #SBATCH --qos=normal
 #SBATCH --time=6:00:00
 #SBATCH --mem=248000
@@ -62,7 +64,7 @@ python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_ma
 
 EOF1
 
-sbatch $work_dir/aerosol_evaluation_toolkit_example_test.sbatch 
+sbatch $work_dir/$sbatch_filename.sbatch 
 
 echo N.B. Can use "squeue -u <USER>" to monitor the job. scancel to stop the job using the associated job_id
 
@@ -71,8 +73,8 @@ elif [[ $1 -eq 1 ]]; then ## command line
     module load scitools/default-current
     #Run the Python script directly on the interactive terminal
     python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## additional functions follow or commented out. Currently no need for $2
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2    
+    #python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
+    #python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2    
 
 
 else
