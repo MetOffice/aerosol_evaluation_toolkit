@@ -21,7 +21,7 @@
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------------
-#  one of the key scripts that can be run from the command line or slurm batch script, via the DRIVER script (github_root_dir/DRIVER_aerosol_evaluation_toolkit_jasmin.sh)
+#  one of the key scripts that can be run from the command line or slurm batch script, via the DRIVER script (github_root_dir/DRIVER_aerosol_evaluation_toolkit_XXX.sh)
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 

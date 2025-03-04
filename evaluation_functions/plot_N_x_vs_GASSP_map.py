@@ -2,7 +2,7 @@
 
 ## Creates maps of aerosol number concentrations (N3, N30 and N50) a) GASSP vs model output, and/or b) model vs model
 ## a) optional averaging of model years and enforced observational mean for observational data when namelist:comparison_type is model_obs
-## b) enforceed model multi-year average, when namelist:comparison_type is model_model
+## b) enforced model multi-year average, when namelist:comparison_type is model_model
 
 ## Each month plotted b/c ship campaigns need to be picked up and are observation year dependent
 ## GC5 evaluation highlighted model-obs discrepancies in Jan (N3:UK/US; N30; N50), Feb (N3: UK; N30; N50), Apr (N3: US/EU), Jun (N3: UK/US), Jul (N3: UK/US), 
@@ -21,7 +21,7 @@
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------------
-#  one of the key scripts that can be run from the command line or slurm batch script, via the DRIVER script (github_root_dir/DRIVER_aerosol_evaluation_toolkit_jasmin.sh)
+#  one of the key scripts that can be run from the command line or slurm batch script, via the DRIVER script (github_root_dir/DRIVER_aerosol_evaluation_toolkit_XXX.sh)
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
