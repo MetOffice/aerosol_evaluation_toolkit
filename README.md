@@ -10,7 +10,7 @@ Model-to-observation comparisons (monthly mean)
 Model-to-model comparisons (monthly mean)
 
 ## Assumptions:
-All 12 months of model data will be available
+All 12 months of model data will be available for specified model years
 
 ## Recommendations:
 For model-obs comparisons, recommend using nudged simulations (at least to horizontal winds above around 2km) for a single year
@@ -40,11 +40,16 @@ will be referred to through documentation as *"github\_root\_path"*
 The aerosol evaluation toolkit accesses directories in the user's workspace relative to the *github\_root\_path*.
 
 
+### UM_read_and_link folder
+contains scripts and a README.md file describing how to extract STASH items and prepare for use within the toolkit
 
-### The driver script (*github\_root_path/DRIVER\_aerosol\_evalution\_toolkit_jasmin.sh*)
-controls the aerosol evaluation toolkit. This script creates and submits a slurm batch file to the jasmin queue
 
-Minor changes will be needed to run on MO systems
+### The driver script 
+controls the aerosol evaluation toolkit. This script creates and submits a slurm batch file to the local queue
+
+*github\_root_path/DRIVER\_aerosol\_evalution\_toolkit_jasmin.sh* for Jasmin
+*github\_root_path/DRIVER\_aerosol\_evalution\_toolkit_azure_spice.sh* for Azure Spice
+
 
 Multiple aerosol evaluation options exist and this will grow over time:
 
@@ -53,11 +58,12 @@ Multiple aerosol evaluation options exist and this will grow over time:
 - aerosol number concentration (N3, N30, N50)
 
 Choice of $1 options (command line argument) will indicate if evaluation runs from
-0==command line (for testing)
-1==sbatch queue (recommended)
+0==sbatch queue (recommended)
+1==command line (for testing)
+
 
 The driver script must be run from within the *github\_root\_path*
-**e.g. ./DRIVER\_aerosol\_evalution\_toolkit_jasmin.sh 1**
+**e.g. ./DRIVER\_aerosol\_evalution\_toolkit_XXX.sh 0**
 
 User can edit:
 - what the soft, symbolic link *namelists/namelist\_aerosol\_evaluation\_toolkit\_symbolic\_link.py* points to
@@ -97,7 +103,6 @@ The following should be edited:
 - *dust\_treatment* (bin or modal dust \- toolkit works with both)
 
 No need to change:
-- *obs\_dir\_prefix* (observation data directory within *github\_root\_path*)
 - *obs\_type* (only option in current evaluation toolkit)
 
 
