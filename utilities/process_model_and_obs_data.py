@@ -206,7 +206,7 @@ def obs_array_data_subselection(obs_str_pre_year,obs_str_post_year,observation_y
             print('No observation data for :'+observation_years[iobs_year])
         else:
             var_obs_nc= nd(obs_filename)
-            obs_num_array_all_months=var_obs_nc.variables['num'][:] ## written out as obs_value_list
+            obs_var_array_all_months=var_obs_nc.variables[var_cube_name][:] ## written out as obs_value_list
             obs_value_list=[] ## local lists within observation year  used to create pandas df and average within ilat/ilon/ilev/month combinations (averaged_df)
             obs_ilat_list=[]
             obs_ilon_list=[]
@@ -215,8 +215,8 @@ def obs_array_data_subselection(obs_str_pre_year,obs_str_post_year,observation_y
             obs_year_list=[]
             obs_value_list=[]
             for imonth in np.arange(len(month_list)): ## append non-zero obs data from each month into local lists
-                non_zero_indices= obs_num_array_all_months[imonth,:] != 0
-                obs_value_list.append(obs_num_array_all_months[imonth,non_zero_indices]) 
+                non_zero_indices= obs_var_array_all_months[imonth,:] != 0
+                obs_value_list.append(obs_var_array_all_months[imonth,non_zero_indices]) 
                 obs_lat_list=lat_grid[non_zero_indices]
                 obs_lon_list=lon_grid[non_zero_indices]
                 for ilon in np.arange(len(obs_lon_list)):
