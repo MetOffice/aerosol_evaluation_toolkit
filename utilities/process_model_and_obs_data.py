@@ -540,12 +540,16 @@ def calculate_station_error_metrics_all_models(obs_dataframe,model_dictionary): 
                     # NMBF positive implies model overestimates - (normalization equalizes differences in low/high obs value comparisons)
                     nmbf = np.sum(model_values - obs_values) / np.sum(model_values + obs_values) *100
                     nmbf_results[model_name][year][month_season] = nmbf
-                    # RMSE - large error effects amplified by squaring
-                    rmse = np.sqrt(np.sum((model_values - obs_values)**2))
-                    rmse_results[model_name][year][month_season] = rmse
-                    # Pearson correlation coefficient - strength of linear relationship b/w obs and model values -- expect positive correlation
-                    pearson = np.corrcoef(obs_values,model_values)[0,1]
-                    pearson_results[model_name][year][month_season] = pearson
+                    if len(model_values) > 6 and len(obs_values) > 6:
+                        # RMSE - large error effects amplified by squaring
+                        rmse = np.sqrt(np.sum((model_values - obs_values)**2))
+                        rmse_results[model_name][year][month_season] = rmse
+                        # Pearson correlation coefficient - strength of linear relationship b/w obs and model values -- expect positive correlation
+                        pearson = np.corrcoef(obs_values,model_values)[0,1]
+                        pearson_results[model_name][year][month_season] = pearson
+                    else:
+                        rmse_results[model_name][year][month_season] = None  # No data for this month_season
+                        pearson_results[model_name][year][month_season] = None  # No data for this month_season
                 else:
                     nmbf_results[model_name][year][month_season] = None  # No data for this month_season
                     rmse_results[model_name][year][month_season] = None  # No data for this month_season

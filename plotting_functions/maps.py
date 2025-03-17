@@ -609,7 +609,7 @@ def plot_2x2_map(cube1,cube2,filename,title1,title2,levels_in,levels_in_diff,lev
     if l_sci_format:
         CB_d = plt.colorbar(CS_d, ticks=levels_in_ratio, shrink= 0.9, orientation= 'horizontal', pad=0.05,use_gridspec=True,format='%.1e')
     else:
-        CB_d = plt.colorbar(CS_d, ticks=levels_in_ratio, shrink= 0.9, orientation= 'horizontal', pad=0.05,use_gridspec=True,format='%.3g')
+        CB_d = plt.colorbar(CS_d, ticks=levels_in_ratio, shrink= 0.9, orientation= 'horizontal', pad=0.05,use_gridspec=True,format='%.3g') ## float w/ 3 sf but g removes excess zero
     ax_d.coastlines(linewidth=0.2)  # Adds default coastlines - useful to confirm need for l_reverse_lat_lon_shift
     CB_d.ax.set_xlabel(cbar_units,fontsize=10)
     if l_sci_format:
@@ -645,7 +645,7 @@ def plot_3x2_map_obs_overlay(pdf,obs_subsets,cube_list,title_list,levels_list,cb
     mp.rcParams['legend.fontsize'] = font_size*0.8
     if hspace_val>0.25:
         mp.rcParams['xtick.labelsize'] = font_size*0.8
-        mp.rcParams['axes.titlesize'] = font_size*1.15
+        mp.rcParams['axes.titlesize'] = font_size*1.1
         cbar_label_pad=0.03
         cbar_units_pad=3.
         bottom_pad=0.05
@@ -653,7 +653,7 @@ def plot_3x2_map_obs_overlay(pdf,obs_subsets,cube_list,title_list,levels_list,cb
         suptitle_position=0.995
     elif hspace_val>0.1:
         mp.rcParams['xtick.labelsize'] = font_size*0.8
-        mp.rcParams['axes.titlesize'] = font_size*1.2
+        mp.rcParams['axes.titlesize'] = font_size*1.15
         cbar_label_pad=0.04
         cbar_units_pad=3.5
         bottom_pad=0.05
@@ -720,7 +720,7 @@ def plot_3x2_map_obs_overlay(pdf,obs_subsets,cube_list,title_list,levels_list,cb
         else:
             ax.ticklabel_format(axis='both')
         ax.set_title(title_list[iaxis],pad=2)
-    fig.suptitle(title_list[6], fontsize=14,y=suptitle_position)
+    fig.suptitle(title_list[6], fontsize=12,y=suptitle_position)
     plt.subplots_adjust(left=0.02,right=0.98,top=top_pad,bottom=bottom_pad) ## increase top_pad, bottom_pad where more space needed
     pdf.savefig(fig,dpi=300)
     plt.close()
@@ -753,7 +753,7 @@ def plot_3x2_map_obs_diff(pdf,obs_ilat_list,obs_ilon_list,obs_diff_list,obs_mark
     mp.rcParams['legend.fontsize'] = font_size*0.8
     if hspace_val>0.25:
         mp.rcParams['xtick.labelsize'] = font_size*0.8
-        mp.rcParams['axes.titlesize'] = font_size*1.15
+        mp.rcParams['axes.titlesize'] = font_size*1.1
         cbar_label_pad=0.03
         cbar_units_pad=3.
         bottom_pad=0.05
@@ -761,7 +761,7 @@ def plot_3x2_map_obs_diff(pdf,obs_ilat_list,obs_ilon_list,obs_diff_list,obs_mark
         suptitle_position=0.995
     elif hspace_val>0.1:
         mp.rcParams['xtick.labelsize'] = font_size*0.8
-        mp.rcParams['axes.titlesize'] = font_size*1.2
+        mp.rcParams['axes.titlesize'] = font_size*1.15
         cbar_label_pad=0.04
         cbar_units_pad=3.5
         bottom_pad=0.05
@@ -835,7 +835,7 @@ def plot_3x2_map_obs_diff(pdf,obs_ilat_list,obs_ilon_list,obs_diff_list,obs_mark
         else:
             ax.ticklabel_format(axis='both')
         ax.set_title(title_list[iaxis],pad=2)
-    fig.suptitle(title_list[6], fontsize=14,y=suptitle_position)
+    fig.suptitle(title_list[6], fontsize=12,y=suptitle_position)
     plt.subplots_adjust(left=0.02,right=0.98,top=top_pad,bottom=bottom_pad) ## increase bottom_pad where more space needed
     pdf.savefig(fig,dpi=300)
     plt.close()
@@ -857,7 +857,7 @@ def plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_uni
     mp.rcParams['legend.fontsize'] = font_size*0.8
     if hspace_val>0.25:
         mp.rcParams['xtick.labelsize'] = font_size*0.8
-        mp.rcParams['axes.titlesize'] = font_size*1.15
+        mp.rcParams['axes.titlesize'] = font_size*1.1
         cbar_label_pad=0.03
         cbar_units_pad=3.
         bottom_pad=0.05
@@ -865,7 +865,7 @@ def plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_uni
         suptitle_position=0.995
     elif hspace_val>0.1:
         mp.rcParams['xtick.labelsize'] = font_size*0.8
-        mp.rcParams['axes.titlesize'] = font_size*1.2
+        mp.rcParams['axes.titlesize'] = font_size*1.15
         cbar_label_pad=0.04
         cbar_units_pad=3.5
         bottom_pad=0.06
@@ -925,7 +925,7 @@ def plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_uni
         else:
             ax.ticklabel_format(axis='both')
         ax.set_title(title_list[iaxis],pad=2)
-    fig.suptitle(title_list[6], fontsize=14,y=suptitle_position)
+    fig.suptitle(title_list[6], fontsize=12,y=suptitle_position)
     plt.subplots_adjust(left=0.02,right=0.98,top=0.96,bottom=bottom_pad) ## increase bottom_pad where more space needed
     pdf.savefig(fig,dpi=300)
     plt.close()

@@ -22,6 +22,10 @@ def round_to_2_sig_figs(arr):
         v_abs=np.abs(v)
         if v_abs == 0:
             rounded_val=0
+        elif v_abs<=0.001:
+            rounded_val=np.round(v_abs,4) ## should probaly use scientific notation for such small values
+        elif v_abs<=0.01:
+            rounded_val=np.round(v_abs,3)
         elif v_abs<=1:
             rounded_val=np.round(v_abs,2)
         elif v_abs<=10:
@@ -45,6 +49,50 @@ def round_to_2_sig_figs(arr):
             else:
                 rounded.append(rounded_val)
     return(rounded)
+
+
+def round_to_2_sig_figs_or_2_non_zero(arr):
+    '''
+    Round value list based on magnitude, to avoid multiple significant digits in automated colorbar xticks where values range from deciamls to 100k's
+    '''
+    rounded = []
+    for v in arr:
+        l_negative=0
+        if v<0:
+            l_negative=1
+        v_abs=np.abs(v)
+        if v_abs == 0:
+            rounded_val=0
+        elif v_abs<=0.001:
+            rounded_val=np.round(v_abs,4) ## should probaly use scientific notation for such small values
+        elif v_abs<=0.01:
+            rounded_val=np.round(v_abs,3)
+        elif v_abs<=1:
+            rounded_val=np.round(v_abs,2)
+        elif v_abs<=10:
+            rounded_val=np.round(v_abs,1)
+        elif v_abs<=100:
+            rounded_val= np.round(v_abs,0)
+        else:
+            # Compute the order of magnitude (10^x)
+            order = np.floor(np.log10(v_abs))
+            scale = 10 ** (order - 1)  # Scale for two significant figures
+            # Compute first two digits and round to nearest multiple
+            rounded_val = np.round(v_abs / scale) * scale
+        if rounded_val>=10:
+            if l_negative:
+                rounded.append(int(-rounded_val))
+            else:
+                rounded.append(int(rounded_val))
+        else:
+            if l_negative:
+                rounded.append(-rounded_val)
+            else:
+                rounded.append(rounded_val)
+    return(rounded)
+
+
+
 
 
 def assign_power_unidirectional(ratio): 

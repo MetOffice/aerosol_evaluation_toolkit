@@ -16,7 +16,7 @@ Steps include:
 
 ## 1/ CREATE DIRECTORY TO EXTRACT MODEL DATA
 The location of user model data extraction must be external to the aerosol evaluation toolkit, and will be accessed relative to the aerosol evaluation toolkit
-namelist file (1 level above github_root_path). Aerosol evaluation toolkit namelist file specifies model_paths
+*'namelist'* file (1 level above github_root_path). The aerosol evaluation toolkit *'namelist'* file specifies model_paths
 which refer to directories created in this step. Namelist file also specifies suite-ids. Directories created for model data should be name according to suite id
 
 *e.g. mkdir github_root_path/../<user_path_to_model_data>/suite-id*
@@ -45,14 +45,18 @@ User needs to edit *'runs'* to point to suite-id
 Aerosol evaluation toolkit assumes output is stored on mass_dir crum, and assumes monthly mean output
 So, *'mass_dir'* and *'stream'* should not be altered
 
-However, *'save_dir'* should point to *github_root_path/../<user_path_to_model_data>/*
+However, *'save_dir'* should point to *github_root_path/../<user_path_to_model_data>/
+Note: the user-specified 'runs' variable will be used to create a folder in the above save_dir
+and a sub-folder 'atomic_output' will be created within the 'runs' folder at:
+*github_root_path/../<user_path_to_model_data>/$runs/atomic_output/
+
 
 Years and months covered by the data *'T1'* and *'T2'* should be specified. The toolkit requires all 12 months of model data.
 
 
 
 ## 4/ RUN atomic_access_multi.sh
-atomic_access_multi.sh must be run on the command line with access to mass via moo commands (e.g. Jasmin mass client)
+atomic_access_multi.sh must be run on the command line with access to mass via moo commands (e.g. Jasmin mass client or Azure_Spice)
 
 *e.g. within the directory github_root_path/../<user_path_to_model_data>/suite-id/*
 *./atomic_access_multi.sh*

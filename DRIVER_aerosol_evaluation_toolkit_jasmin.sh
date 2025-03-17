@@ -43,7 +43,7 @@ if [[ $1 -eq 0 ]]; then ## command line (testing)
 #!/bin/bash
 #SBATCH --job-name=$sbatch_filename
 #SBATCH --ntasks=1
-#SBATCH -p high-mem
+#SBATCH --partition=highres
 #SBATCH --time=20:00:00
 #SBATCH --mem=1000000
 #SBATCH --output=$work_dir/aerosol_evaluation_toolkit_queue_logs/%x.o
@@ -59,6 +59,9 @@ export MPLBACKEND=agg #Needed for plotting to work on the queue machines (see ht
 python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## -m runs script as a module, even though __init__.py indicates it is part of package
 python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
 python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2    
+python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_map $2
+python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
+python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
 
 
 EOF1
@@ -72,6 +75,9 @@ elif [[ $1 -eq 1 ]]; then ## slurm batch script (recommended)
     python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## additional functions follow or commented out. Currently no need for $2
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2    
+    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_map $2
+    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
+    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
 
 
 else

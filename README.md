@@ -17,9 +17,13 @@ For model-obs comparisons, recommend using nudged simulations (at least to horiz
 GASSP dataset has high concentration of observational data in some years (e.g. 2008)
 
 ## Protocols for using this repository:
-Please take a *fork* of the main branch, then make your own branches for distinct changes if you plan to edit/add files
-Make a *pull request* if you make changes that may be useful to others in the main branch.  Any changes will be reviewed and included by repository admin.
-However, data structures must be adhered to (nested dictionaries, etc.) and functionality must accomodate both *model\-model* and *model\-obs* applications (see 'The namelist file')
+Callobrators will have read access to the repository
+If, as a collaborator, you are interested in helping improve the evaluation toolkit, 
+please take a *fork* of the main branch, make your own branches for distinct changes if you plan to edit/add filesof that fork
+then make a *pull request* for changes useful to others.  Any changes will be reviewed and included by repository admin.
+
+Please retain data structure preferences (nested dictionaries for model data, pandas dataframes for observational data, etc.)
+and please ensure any new functionality accomodates both *model\-model* and *model\-obs* applications (see 'The namelist file')
 
 
 

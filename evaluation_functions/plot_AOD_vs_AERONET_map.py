@@ -287,8 +287,13 @@ def main():
                 min_obs_diff_AOD380=1e9
                 max_obs_diff_AOD380=-1e9
                 for imonth in np.arange(len(obs_diff_list)):  ## shared colorbars across all months here
-                    min_local_AOD380=np.min(obs_diff_list[imonth])
-                    max_local_AOD380=np.max(obs_diff_list[imonth])
+                    ## some months contain no obs, so empty obs_diff_list
+                    if len(obs_diff_list[imonth])==0 :
+                        min_local_AOD380 = 1e9
+                        max_local_AOD380 = -1e9
+                    else:
+                        min_local_AOD380=np.min(obs_diff_list[imonth])
+                        max_local_AOD380=np.max(obs_diff_list[imonth])
                     if min_local_AOD380<min_obs_diff_AOD380:
                         min_obs_diff_AOD380=min_local_AOD380
                     if max_local_AOD380>max_obs_diff_AOD380:
@@ -336,8 +341,13 @@ def main():
                 min_obs_diff_AOD1020=1e9
                 max_obs_diff_AOD1020=-1e9
                 for imonth in np.arange(len(obs_diff_list)):
-                    min_local_AOD1020=np.min(obs_diff_list[imonth])
-                    max_local_AOD1020=np.max(obs_diff_list[imonth])
+                    ## some months contain no obs, so empty obs_diff_list
+                    if len(obs_diff_list[imonth])==0 :
+                        min_local_AOD1020 = 1e9
+                        max_local_AOD1020 = -1e9
+                    else:
+                        min_local_AOD1020=np.min(obs_diff_list[imonth])
+                        max_local_AOD1020=np.max(obs_diff_list[imonth])
                     if min_local_AOD1020<min_obs_diff_AOD1020:
                         min_obs_diff_AOD1020=min_local_AOD1020
                     if max_local_AOD1020>max_obs_diff_AOD1020:
@@ -765,20 +775,56 @@ def make_model_lists_w_obs_diffs(model_nested_dictionary,NMBF_dictionary,RMSE_di
     obs data included here with ilat ilon and values for model-obs difference calculations and composite lists for plotting
     value_to_marker_mapping is related to proportion of obs years available compared to span of observation years
     '''
-    cube0= model_nested_dictionary[model][year]['Dec-Feb']
-    cube1= model_nested_dictionary[model][year]['Mar-May']
-    cube2= model_nested_dictionary[model][year]['Jun-Aug']
-    cube3= model_nested_dictionary[model][year]['Sep-Nov']
-    cube4= model_nested_dictionary[model][year]['Mar']
-    cube5= model_nested_dictionary[model][year]['Jul']
-    cube_list=[cube0,cube1,cube2,cube3,cube4,cube5]
-     ## error metrics with same structure as model data, for consistency of access
-    title0='[Dec-Feb]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Dec-Feb'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Dec-Feb'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Dec-Feb'],2))
-    title1='[Mar-May] \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Mar-May'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Mar-May'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Mar-May'],2))
-    title2='[Jun-Aug]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Jun-Aug'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Jun-Aug'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Jun-Aug'],2))
-    title3='[Sep-Nov] \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Sep-Nov'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Sep-Nov'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Sep-Nov'],2))
-    title4='[Mar] \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Mar'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Mar'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Mar'],2))
-    title5='[Jul] \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Jul'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Jul'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Jul'],2))
+    cube0 = model_nested_dictionary[model][year]['Dec-Feb']
+    cube1 = model_nested_dictionary[model][year]['Mar-May']
+    cube2 = model_nested_dictionary[model][year]['Jun-Aug']
+    cube3 = model_nested_dictionary[model][year]['Sep-Nov']
+    cube4 = model_nested_dictionary[model][year]['Mar']
+    cube5 = model_nested_dictionary[model][year]['Jul']
+    cube_list = [cube0,cube1,cube2,cube3,cube4,cube5]
+    ## error metrics with same structure as model data, for consistency of access        ## Sometimes no values, so do not print if missing
+    if 'Dec-Feb' in NMBF_dictionary[model][year]:
+        if RMSE_dictionary[model][year]['Dec-Feb']!=None:
+            title0 ='[Dec-Feb]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Dec-Feb'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Dec-Feb'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Dec-Feb'],2))
+        else:
+            title0 ='[Dec-Feb]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Dec-Feb'],1))+', RMSE: N/A, Pearson: N/A'
+    else:
+        title0 = (f"[Dec-Feb]  \n")
+    if 'Mar-May' in NMBF_dictionary[model][year]:
+        if RMSE_dictionary[model][year]['Mar-May']!=None:
+            title1 ='[Mar-May] \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Mar-May'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Mar-May'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Mar-May'],2))
+        else:
+            title1 ='[Mar-May]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Mar-May'],1))+', RMSE: N/A, Pearson: N/A'
+    else:
+        title1 = (f"[Mar-May]  \n")
+    if 'Jun-Aug' in NMBF_dictionary[model][year]:
+        if RMSE_dictionary[model][year]['Jun-Aug']!=None:
+            title2='[Jun-Aug]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Jun-Aug'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Jun-Aug'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Jun-Aug'],2))
+        else:
+            title2 ='[Jun-Aug]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Jun-Aug'],1))+', RMSE: N/A, Pearson: N/A'
+    else:
+        title2 = (f"[Jun-Aug]  \n")
+    if 'Sep-Nov' in NMBF_dictionary[model][year]:
+        if RMSE_dictionary[model][year]['Sep-Nov']!=None:
+            title3='[Sep-Nov] \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Sep-Nov'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Sep-Nov'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Sep-Nov'],2))
+        else:
+            title3 ='[Sep-Nov]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Sep-Nov'],1))+', RMSE: N/A, Pearson: N/A'
+    else:
+        title3 = (f"[Sep-Nov]  \n")
+    if 'Mar' in NMBF_dictionary[model][year]:
+        if RMSE_dictionary[model][year]['Mar']!=None:
+            title4='[Mar] \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Mar'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Mar'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Mar'],2))
+        else:
+            title4 ='[Mar]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Mar'],1))+', RMSE: N/A, Pearson: N/A'
+    else:
+        title4 = (f"[Mar]  \n")
+    if 'Jul' in NMBF_dictionary[model][year]:
+        if RMSE_dictionary[model][year]['Jul']!=None:
+            title5='[Jul] \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Jul'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Jul'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Jul'],2))
+        else:
+            title5 ='[Jul]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Jul'],1))+', RMSE: N/A, Pearson: N/A'
+    else:
+        title4 = (f"[Jul]  \n")
     title_list=[title0,title1,title2,title3,title4,title5,supertitle]
     obs_diff_list_0= cube0.data[obs_ilat_list[0],obs_ilon_list[0]] - obs_subset[0]['value'].tolist()
     obs_diff_list_1= cube1.data[obs_ilat_list[1],obs_ilon_list[1]] - obs_subset[1]['value'].tolist()

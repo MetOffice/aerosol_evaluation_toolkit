@@ -296,41 +296,50 @@ def main():
         for model,year_dictionaries in RMSE_month_part1_CCN_3.items():
             for year, month_season_dictionaries in year_dictionaries.items():
                 for month_season,value in month_season_dictionaries.items():
-                    RMSE_month_part1_CCN_3[model][year][month_season] = round_to_2_sig_figs([RMSE_month_part1_CCN_3[model][year][month_season]])[0]
+                    if RMSE_month_part1_CCN_3[model][year][month_season]!=None:
+                        RMSE_month_part1_CCN_3[model][year][month_season] = round_to_2_sig_figs([RMSE_month_part1_CCN_3[model][year][month_season]])[0]
         for model,year_dictionaries in RMSE_month_part1_CCN_30.items():
             for year, month_season_dictionaries in year_dictionaries.items():
                 for month_season,value in month_season_dictionaries.items():
-                    RMSE_month_part1_CCN_30[model][year][month_season] = round_to_2_sig_figs([RMSE_month_part1_CCN_30[model][year][month_season]])[0]
+                    if RMSE_month_part1_CCN_30[model][year][month_season]!=None:
+                        RMSE_month_part1_CCN_30[model][year][month_season] = round_to_2_sig_figs([RMSE_month_part1_CCN_30[model][year][month_season]])[0]
         for model,year_dictionaries in RMSE_month_part1_CCN_50.items():
             for year, month_season_dictionaries in year_dictionaries.items():
                 for month_season,value in month_season_dictionaries.items():
-                    RMSE_month_part1_CCN_50[model][year][month_season] = round_to_2_sig_figs([RMSE_month_part1_CCN_50[model][year][month_season]])[0]
+                    if RMSE_month_part1_CCN_50[model][year][month_season]!=None:
+                        RMSE_month_part1_CCN_50[model][year][month_season] = round_to_2_sig_figs([RMSE_month_part1_CCN_50[model][year][month_season]])[0]
         # month_part2
         for model,year_dictionaries in RMSE_month_part2_CCN_3.items():
             for year, month_season_dictionaries in year_dictionaries.items():
                 for month_season,value in month_season_dictionaries.items():
-                    RMSE_month_part2_CCN_3[model][year][month_season] = round_to_2_sig_figs([RMSE_month_part2_CCN_3[model][year][month_season]])[0]
+                    if RMSE_month_part2_CCN_3[model][year][month_season]!=None:
+                        RMSE_month_part2_CCN_3[model][year][month_season] = round_to_2_sig_figs([RMSE_month_part2_CCN_3[model][year][month_season]])[0]
         for model,year_dictionaries in RMSE_month_part2_CCN_30.items():
             for year, month_season_dictionaries in year_dictionaries.items():
                 for month_season,value in month_season_dictionaries.items():
-                    RMSE_month_part2_CCN_30[model][year][month_season] = round_to_2_sig_figs([RMSE_month_part2_CCN_30[model][year][month_season]])[0]
+                    if RMSE_month_part2_CCN_30[model][year][month_season]!=None:
+                        RMSE_month_part2_CCN_30[model][year][month_season] = round_to_2_sig_figs([RMSE_month_part2_CCN_30[model][year][month_season]])[0]
         for model,year_dictionaries in RMSE_month_part2_CCN_50.items():
             for year, month_season_dictionaries in year_dictionaries.items():
                 for month_season,value in month_season_dictionaries.items():
-                    RMSE_month_part2_CCN_50[model][year][month_season] = round_to_2_sig_figs([RMSE_month_part2_CCN_50[model][year][month_season]])[0]
+                    if RMSE_month_part2_CCN_50[model][year][month_season]!=None:
+                        RMSE_month_part2_CCN_50[model][year][month_season] = round_to_2_sig_figs([RMSE_month_part2_CCN_50[model][year][month_season]])[0]
         # season
         for model,year_dictionaries in RMSE_season_CCN_3.items():
             for year, month_season_dictionaries in year_dictionaries.items():
                 for month_season,value in month_season_dictionaries.items():
-                    RMSE_season_CCN_3[model][year][month_season] = round_to_2_sig_figs([RMSE_season_CCN_3[model][year][month_season]])[0]
+                    if RMSE_season_CCN_3[model][year][month_season]!=None:
+                        RMSE_season_CCN_3[model][year][month_season] = round_to_2_sig_figs([RMSE_season_CCN_3[model][year][month_season]])[0]
         for model,year_dictionaries in RMSE_season_CCN_30.items():
             for year, month_season_dictionaries in year_dictionaries.items():
                 for month_season,value in month_season_dictionaries.items():
-                    RMSE_season_CCN_30[model][year][month_season] = round_to_2_sig_figs([RMSE_season_CCN_30[model][year][month_season]])[0]
+                    if RMSE_season_CCN_30[model][year][month_season]!=None:
+                        RMSE_season_CCN_30[model][year][month_season] = round_to_2_sig_figs([RMSE_season_CCN_30[model][year][month_season]])[0]
         for model,year_dictionaries in RMSE_season_CCN_50.items():
             for year, month_season_dictionaries in year_dictionaries.items():
                 for month_season,value in month_season_dictionaries.items():
-                    RMSE_season_CCN_50[model][year][month_season] = round_to_2_sig_figs([RMSE_season_CCN_50[model][year][month_season]])[0]
+                    if RMSE_season_CCN_50[model][year][month_season]!=None:
+                        RMSE_season_CCN_50[model][year][month_season] = round_to_2_sig_figs([RMSE_season_CCN_50[model][year][month_season]])[0]
         ###################################################################################
         ## For CCN_3, CCN_30, CCN_50,
         ##
@@ -1337,7 +1346,15 @@ def make_model_lists_w_obs_diffs(model_nested_dictionary,NMBF_dictionary,RMSE_di
     for imonth_season, month_season in enumerate(month_season_list):
         cube_local=model_nested_dictionary[model][year][month_season]
         cube_list.append(cube_local)
-        title= (f"[{month_season}]  \n" f"NMBF: {np.round(NMBF_dictionary[model][year][month_season], 1)}, " f"RMSE: {np.round(RMSE_dictionary[model][year][month_season], 1)}, " f"Pearson: {np.round(pearson_dictionary[model][year][month_season], 2)}")
+        ## Sometimes no values, so do not print if missing
+        if month_season in NMBF_dictionary[model][year]:
+            # RMSE and Pearson sometimes 'None'
+            if RMSE_dictionary[model][year][month_season]!=None:
+                title = (f"[{month_season}]  \n" f"NMBF: {np.round(NMBF_dictionary[model][year][month_season], 1)}, " f"RMSE: {np.round(RMSE_dictionary[model][year][month_season], 1)}, " f"Pearson: {np.round(pearson_dictionary[model][year][month_season], 2)}")
+            else:
+                title = (f"[{month_season}]  \n" f"NMBF: {np.round(NMBF_dictionary[model][year][month_season], 1)}, " f"RMSE: N/A, Pearson: N/A")
+        else:
+            title = (f"[{month_season}]  \n")
         title_list.append(title)
         obs_diff_list.append(cube_local.data[obs_ilat_list[imonth_season],obs_ilon_list[imonth_season]] - obs_subset[imonth_season]['value'].tolist())
         obs_marker_list.append([value_to_marker_mapping[value] for value in obs_subset[imonth_season]['proportion_of_years'].tolist()])
@@ -1387,8 +1404,13 @@ def prepare_bias_lists_shared_cbar(obs_diff_list,even_levels_needed,extreme_valu
     min_obs_diff=1e9
     max_obs_diff=-1e9
     for imonth in np.arange(len(obs_diff_list)):  ## shared colorbars across all months here
-        min_local=np.min(obs_diff_list[imonth])
-        max_local=np.max(obs_diff_list[imonth])
+        ## some months contain no obs, so empty obs_diff_list
+        if len(obs_diff_list[imonth])==0 :
+            min_local = 1e9
+            max_local= -1e9
+        else:
+            min_local=np.min(obs_diff_list[imonth])
+            max_local=np.max(obs_diff_list[imonth])
         if min_local<min_obs_diff:
             min_obs_diff=min_local
         if max_local>max_obs_diff:
@@ -1442,8 +1464,13 @@ def prepare_bias_lists_distinct_cbar(obs_diff_list,even_levels_needed,extreme_va
     min_obs_diff=1e9
     max_obs_diff=-1e9
     for imonth in np.arange(len(obs_diff_list)-2):  ## shared colorbars across all months except final 2
-        min_local=np.min(obs_diff_list[imonth])
-        max_local=np.max(obs_diff_list[imonth])
+        ## some months contain no obs, so empty obs_diff_list
+        if len(obs_diff_list[imonth])==0 :
+            min_local = 1e9
+            max_local= -1e9
+        else:
+            min_local=np.min(obs_diff_list[imonth])
+            max_local=np.max(obs_diff_list[imonth])
         if min_local<min_obs_diff:
             min_obs_diff=min_local
         if max_local>max_obs_diff:
@@ -1456,8 +1483,13 @@ def prepare_bias_lists_distinct_cbar(obs_diff_list,even_levels_needed,extreme_va
     min_obs_diff=1e9
     max_obs_diff=-1e9
     for imonth in (np.arange(2)+4):  ## shared colorbars across all months except final 2
-        min_local=np.min(obs_diff_list[imonth])
-        max_local=np.max(obs_diff_list[imonth])
+        ## some months contain no obs, so empty obs_diff_list
+        if len(obs_diff_list[imonth])==0 :
+            min_local = 1e9
+            max_local= -1e9
+        else:
+            min_local=np.min(obs_diff_list[imonth])
+            max_local=np.max(obs_diff_list[imonth])
         if min_local<min_obs_diff:
             min_obs_diff=min_local
         if max_local>max_obs_diff:
