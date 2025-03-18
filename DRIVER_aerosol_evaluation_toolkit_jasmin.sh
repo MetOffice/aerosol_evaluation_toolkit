@@ -1,7 +1,7 @@
 #!/bin/bash
 
 ## Driver script - reads user-specified fields from namelist (pointed at by soft symbolic link relative to github_root_path)
-## to run on command line
+## to run on command line - ASSUMES USER IS LOGGED ONTO LOTUS2 SUBMISSION MACHINE
 ## /.DRIVER_aerosol_evaluation_toolkit_jasmin.sh $1
 ## $0 is script name (DRIVER_aerosol_evaluation_toolkit_jasmin.sh)
 ## where $1==0==(create and submit a slurm batch script)
@@ -39,13 +39,14 @@ if [[ $1 -eq 0 ]]; then ## command line (testing)
     mkdir -p $work_dir/aerosol_evaluation_toolkit_queue_logs
     echo sbatch job .o and .e files will appear in $work_dir/aerosol_evaluation_toolkit_queue_logs/ directory.
     #The folowing line causes everything after it, up to EOF1, to be put into the specified file, in its exact form
-    cat > $work_dir/$sbatch_filename.sbatch << EOF1  ## name of script to be altrered here and below # FUTURE CONSIDERATION:- Additional functions can be added below, or in serperate scripts to run in parallel -- FIRST LINE OF FILE TO BE #!/bin/bash
+    cat > $work_dir/$sbatch_filename.sbatch << EOF1  ##!/bin/bash on first line
 #!/bin/bash
 #SBATCH --job-name=$sbatch_filename
-#SBATCH --ntasks=1
+#SBATCH --time=10:00:00
+#SBATCH --mem=1000000M
+#SBATCH --account=ukca
 #SBATCH --partition=highres
-#SBATCH --time=20:00:00
-#SBATCH --mem=1000000
+#SBATCH --qos=memres
 #SBATCH --output=$work_dir/aerosol_evaluation_toolkit_queue_logs/%x.o
 #SBATCH --error=$work_dir/aerosol_evaluation_toolkit_queue_logs/%x.e
 
