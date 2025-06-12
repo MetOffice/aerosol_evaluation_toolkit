@@ -43,6 +43,8 @@ from scipy import stats
 from sklearn.metrics import r2_score
 import itertools  ## to efficiently handle model suite-id pairs
 import warnings ## to suppress specific, excessive runtime warnings
+from iris.warnings import IrisUserWarning
+from iris.warnings import IrisVagueMetadataWarning
 import cf_units ## standardizing units
 
 
@@ -64,8 +66,8 @@ from aerosol_evaluation_toolkit.plotting_functions.maps import *  ## maps of var
 from aerosol_evaluation_toolkit.utilities.read_namelist_mod import read_namelist ## Read namelist dictionary using path
 from aerosol_evaluation_toolkit.utilities.os_functions import search_for_file_with_string ## search directory for filename containing specified string and return True/False
 from aerosol_evaluation_toolkit.utilities.calculate_air_density import * # 'calc_air_density_cube', etc. - convert number mixing ratio to number concentration
-from aerosol_evaluation_toolkit.utilities.calculate_mode_diameters import * ## species densities, 'calc_diameters_5mode', etc.
-from aerosol_evaluation_toolkit.utilities.calculate_mode_number_concentration import * ## 'calc_N_conc_5mode' function to calculate number concentrations (cm-3) per mode
+from aerosol_evaluation_toolkit.utilities.calculate_mode_diameters import * ## species densities, 'calc_diameters_i_mode_setup_X', etc.
+from aerosol_evaluation_toolkit.utilities.calculate_mode_number_concentration import * ## 'calc_N_conc_i_mode_setup_X' function to calculate number concentrations (cm-3) per mode
 from aerosol_evaluation_toolkit.utilities.lognormal_functions import * ## for size distributions and N3, N50, etc.
 from aerosol_evaluation_toolkit.utilities.calculate_N_conc_greater_than_X import * ## NSD, N3, N30, N50
 from aerosol_evaluation_toolkit.utilities.calculate_dust_6bin_number_concentration import * ## number concentration (cm-3) of dust 
@@ -84,7 +86,6 @@ def main():
     model_version = namelist_outputs['model_version']  ## list of free text elements describing suite(s)
     model_paths = namelist_outputs['model_paths'] ## list of paths to model directories where monthly mean data stored (location of soft, symbolic links)
     suite_ids = namelist_outputs['suite_ids'] ## list of model suite-id names
-    nmodels = len(model_paths)
     model_years = namelist_outputs['model_years'] ## list of list(s) of model years to be processed for each model
     observation_years = namelist_outputs['observation_years'] ## single list of observation years to be processed
     obs_type = namelist_outputs['obs_type'][0] ## e.g. 'station_data' -- currently the only viable type
@@ -95,21 +96,42 @@ def main():
     extreme_variable_values_expected = 1 # used to adjust colorbar limits of model with obs overlaid 
     extreme_value_for_diffs = 2 ## 0==normal distribution of model-obs or model-model differences expected. 1==extremes likely, 2==extremes are problematic - Used to set colorbar limits
     grid_resolutions = namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
-    dust_treatments = namelist_outputs['dust_treatment'] ## list of bin or mode for each model
+    for model_name_local,model_version_local in zip(suite_ids,model_version): ## all model names (all mode setups) used here for plot directory only
+        try:
+            model_file_names_combined_original
+        except:
+            model_file_names_combined_original = model_name_local+'_'+model_version_local
+        else:
+            model_file_names_combined_original += '_AND_'+model_name_local+'_'+model_version_local
+    ## remove all solinsol models for this script - if no models remain, will skip all content
+    mode_setups = namelist_outputs['i_mode_setup'] ## indices matching i_mode_setup - used to remove model from figures if solinsol (i_mode_setup==11)
+    if all(x == '11' for x in mode_setups):
+        print('No OC figures created because all models utilize solinsol (i_mode_setup==11)')
+        return ## exit main
+    model_version = [x for x, mode_setup in zip(model_version,mode_setups) if mode_setup!='11']
+    model_paths = [x for x, mode_setup in zip(model_paths,mode_setups) if mode_setup!='11']
+    suite_ids = [x for x, mode_setup in zip(suite_ids,mode_setups) if mode_setup!='11']
+    model_years = [x for x, mode_setup in zip(model_years,mode_setups) if mode_setup!='11']
+    free_or_nudged = [x for x, mode_setup in zip(free_or_nudged,mode_setups) if mode_setup!='11']
+    grid_resolutions = [x for x, mode_setup in zip(grid_resolutions,mode_setups) if mode_setup!='11']
+    l_average_model_years = [x for x, mode_setup in zip(l_average_model_years,mode_setups) if mode_setup!='11']
+    mode_setups = [mode_setup for mode_setup in mode_setups if mode_setup!='11']
+    nmodels = len(model_paths)
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
     if any(x != 'N96' for x in grid_resolutions):
         print('Need to regrid detected')
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
+    warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
+    warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     ## Other cubes available, but probably not needed - remove before publication if same structure since units and other metadata ignored.
     separator = '.'  # Custom separator for relative location identification (github requirement)
     target_path = os.path.join(work_dir, "target_cubes").replace(separator, '/') ## need '.' between folders to access relative to github_root_path
     target_cube = iris.load(ukl.Obtain_name(target_path,'particulate_organic_matter_in_soluble_aitken'))
     if isinstance(target_cube, iris.cube.CubeList): ## just want the target cube
         target_cube = target_cube[0]
-    warnings.filterwarnings("ignore", category=RuntimeWarning)
-    warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
-    warnings.filterwarnings("ignore", category=UserWarning, message="Unable to create instance of HybridHeightFactory. The source data contains no field(s) for 'orography'.")
     ## years associated with a) model output and b) observational data, and user-defined free-text, used to define directory and pdf file names
-    for model_name_local,model_version_local in zip(suite_ids,model_version):
+    for model_name_local,model_version_local in zip(suite_ids,model_version): ## this version used for filenames
         try:
             model_file_names_combined
         except:
@@ -159,7 +181,7 @@ def main():
     ## Initialize nested dictionaries with the desired structure to accomodate all model output across all years and seasons, 
     ## then read all data and calculate multi-year averages as needed (default is to return original cubes)
     #########################################################################################################################################################
-    species_all_models_months, species_all_models_seasons = get_all_aerosol_species_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,grid_resolutions,target_cube,dust_treatments,var_cube_names,var_units)
+    species_all_models_months, species_all_models_seasons = get_all_aerosol_species_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,grid_resolutions,target_cube,var_cube_names,var_units)
     ## Replace any nan values w/ zero
     for isuite,suite_id in enumerate(suite_ids):
         model_years_local = model_years[isuite]
@@ -192,7 +214,7 @@ def main():
     ## -- stored in pandas dataframes
     ####################################################################################
     if comparison_type!='model_model': ## skip if only performing model_to_model comparisons
-        plot_dir = root_plot_path+'/evaluation_figures/'+model_file_names_combined+'/' #obs_'+obs_file_str+'_vs_models_'+model_file_str+'/'
+        plot_dir = root_plot_path+'/evaluation_figures/'+model_file_names_combined_original+'/' #obs_'+obs_file_str+'_vs_models_'+model_file_str+'/'
         if not os.path.exists(plot_dir):
             make_path(plot_dir) ## only tries to make path  -- passes if exception raised due to prior, otherwise makes as needed
         obs_data_directory = github_root_path+'/aerosol_evaluation_toolkit/observation_data/GASSP_data/species_conc/org_conc/' ## GASSP data - stations / ship over 1992 to 2014
@@ -227,16 +249,17 @@ def main():
         df_observations_all_years_species_season.reset_index(drop=True, inplace=True)
         df_unique_and_averaged_observations_all_years_species_season = average_obs_by_gridbox_w_proportion(df_observations_all_years_species_season,nobs_years)
         #####################################################################
-        ## Calculate NMBF and other error metrics for model-obs comparison
-        ## NMBF - positive implies model overestimates 
+        ## Calculate SNMB and other error metrics for model-obs comparison
+        ## SNMB - positive implies model overestimates 
+        ## symmetric (b/w obs and model to avoid near-zero aplification)
         ## (normalization equalizes differences in low/high obs value comparisons)
         ## RMSE - large error effects amplified by squaring
         ## Pearson correflation coefficient - strength of linear relationship b/w obs and model
         #####################################################################
         ## species
-        NMBF_month_part1_species , RMSE_month_part1_species , pearson_month_part1_species = calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_species_month_part1,species_all_models_months_averaged_years)
-        NMBF_month_part2_species , RMSE_month_part2_species , pearson_month_part2_species = calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_species_month_part2,species_all_models_months_averaged_years)
-        NMBF_season_species , RMSE_season_species , pearson_season_species = calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_species_season,species_all_models_seasons_averaged_years) ## note model dictionary for seasons (not months) used here
+        SNMB_month_part1_species , RMSE_month_part1_species , pearson_month_part1_species = calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_species_month_part1,species_all_models_months_averaged_years)
+        SNMB_month_part2_species , RMSE_month_part2_species , pearson_month_part2_species = calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_species_month_part2,species_all_models_months_averaged_years)
+        SNMB_season_species , RMSE_season_species , pearson_season_species = calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_species_season,species_all_models_seasons_averaged_years) ## note model dictionary for seasons (not months) used here
         ## RMSE values long and large, so round
         # month_part1
         for model,year_dictionaries in RMSE_month_part1_species.items():
@@ -298,7 +321,7 @@ def main():
             for year, month_season_dictionaries in year_dictionaries.items():
                 ## (species month_part1) map with obervations overlaid
                 month_season_list = month_list[0:6] ## part1
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(species_all_models_months_averaged_years,NMBF_month_part1_species,RMSE_month_part1_species,pearson_month_part1_species,'$OC$ mass ('+mu+'g $m^{-3}$) ['+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+']',model,year,obs_ilat_list_species_month_part1,obs_ilon_list_species_month_part1,obs_subsets_species_month_part1,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(species_all_models_months_averaged_years,SNMB_month_part1_species,RMSE_month_part1_species,pearson_month_part1_species,'$OC$ mass ('+mu+'g $m^{-3}$) ['+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+']',model,year,obs_ilat_list_species_month_part1,obs_ilon_list_species_month_part1,obs_subsets_species_month_part1,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list = prepare_overlay_plot_shared_cbar(colorbar_ticks_month_species,cmap_month_species,cube_units_label,l_sci_format_month,suggested_var_dp)
                 plot_3x2_map_obs_overlay(pdf,obs_subsets_species_month_part1,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0) ## 0 for l_float so doesn't use float_dp_list functionality
                 ## (species month_part1) bias maps w/ proportion of model years spanned by observations overlaid
@@ -315,7 +338,7 @@ def main():
                 plot_3x2_map_obs_diff(pdf,obs_ilat_list_species_month_part1,obs_ilon_list_species_month_part1,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
                 ## (species month part2) map w/ observation overlay
                 month_season_list = month_list[6:12] ## part2
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(species_all_models_months_averaged_years,NMBF_month_part2_species,RMSE_month_part2_species,pearson_month_part2_species,'$OC$ mass ('+mu+'g $m^{-3}$) ['+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+']',model,year,obs_ilat_list_species_month_part2,obs_ilon_list_species_month_part2,obs_subsets_species_month_part2,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(species_all_models_months_averaged_years,SNMB_month_part2_species,RMSE_month_part2_species,pearson_month_part2_species,'$OC$ mass ('+mu+'g $m^{-3}$) ['+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+']',model,year,obs_ilat_list_species_month_part2,obs_ilon_list_species_month_part2,obs_subsets_species_month_part2,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list = prepare_overlay_plot_shared_cbar(colorbar_ticks_month_species,cmap_month_species,cube_units_label,l_sci_format_month,suggested_var_dp)
                 plot_3x2_map_obs_overlay(pdf,obs_subsets_species_month_part2,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
                 ## (species month_part2) bias maps w/ proportion of model years spanned by observations overlaid
@@ -332,7 +355,7 @@ def main():
                 plot_3x2_map_obs_diff(pdf,obs_ilat_list_species_month_part2,obs_ilon_list_species_month_part2,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
                 ## (species season and half-years) map w/ observation overlay
                 month_season_list = season_list
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(species_all_models_seasons_averaged_years,NMBF_season_species,RMSE_season_species,pearson_season_species,'$OC$ mass ('+mu+'g $m^{-3}$) ['+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+']',model,year,obs_ilat_list_species_season,obs_ilon_list_species_season,obs_subsets_species_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(species_all_models_seasons_averaged_years,SNMB_season_species,RMSE_season_species,pearson_season_species,'$OC$ mass ('+mu+'g $m^{-3}$) ['+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+']',model,year,obs_ilat_list_species_season,obs_ilon_list_species_season,obs_subsets_species_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list = prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_species,colorbar_ticks_month6_species,cmap_season_species,cmap_month6_species,cube_units_label,cube_units_label,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
                 plot_3x2_map_obs_overlay(pdf,obs_subsets_species_season,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
                 ## (species season and half-year) bias maps w/ proportion of model years spanned by observations overlaid
@@ -356,9 +379,9 @@ def main():
     ## between model pairs
     ## used itertools.combinations to efficiently handle model pairs
     ###################################################
-    if comparison_type != 'model_obs': ## skip if no interest in model-to-model comparisons
+    if comparison_type != 'model_obs' and nmodels>1: ## skip if no interest in model-to-model comparisons
         extreme_variable_differences_expected = 0 ## This may change b/w variables, but 0 for AOD, 0 for Nd
-        plot_dir = root_plot_path+'/evaluation_figures/'+model_file_names_combined+'/'#+model_file_str+'/'
+        plot_dir = root_plot_path+'/evaluation_figures/'+model_file_names_combined_original+'/'#+model_file_str+'/'
         if not os.path.exists(plot_dir):
             make_path(plot_dir)
         ## Enforce model average across years
@@ -550,7 +573,7 @@ def main():
 
 
 
-def read_and_calculate_species_cube(year,month,model_path,dust_treatment,filepath_model_month,grid_resolution,target_cube,var_units):
+def read_and_calculate_species_cube(year,month,model_path,filepath_model_month,grid_resolution,target_cube,var_units):
     '''
     Calculate sulfate species mass concentration from mode mass mixing ratios in stash items
     '''
@@ -585,7 +608,7 @@ def read_and_calculate_species_cube(year,month,model_path,dust_treatment,filepat
 
 
 
-def get_all_aerosol_species_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,grid_resolutions,target_cube,dust_treatments,var_cube_names,var_units):
+def get_all_aerosol_species_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,grid_resolutions,target_cube,var_cube_names,var_units):
     '''
     Read each year of model data and calculate seasonal means. Averaging happens elsewhere if l_average_model_years
     stash items for OC in each mode 'm01s34i106','m01s34i110','m01s34i116', 'm01s34i121', 'm01s34i126'
@@ -599,14 +622,13 @@ def get_all_aerosol_species_concentration_model_data(model_paths,month_list,seas
         model_years_local = model_years[imodel]
         suite_id = suite_ids[imodel]
         grid_resolution = grid_resolutions[imodel]
-        dust_treatment = dust_treatments[imodel]
         model_path = model_paths[imodel]
         for imodel_year, model_year in enumerate(model_years_local):  ## Read model data for EACH YEAR (or single year) for EACH MODEL
             for imonth,month in enumerate(month_list):
                 print(month)
                 filepath_model_month = model_path +'/'+model_year+'/'+model_year+month+'/'  ## Atomic-MASS extraction, with soft, symbolic links containing long-form stash identifiers
                 print(filepath_model_month)
-                species_cube = read_and_calculate_species_cube(model_year,month,model_path,dust_treatment,filepath_model_month,grid_resolution,target_cube,var_units)
+                species_cube = read_and_calculate_species_cube(model_year,month,model_path,filepath_model_month,grid_resolution,target_cube,var_units)
                 species_all_models_months[suite_id][model_year][month] = species_cube
                 ## reneame month cubes
                 species_all_models_months[suite_id][model_year][month].rename(var_cube_names[0])
@@ -679,7 +701,7 @@ def get_obs_ilat_ilon_lists_for_plotting(month_season_list,df_unique_and_average
 
 
 
-def make_model_lists_w_obs_diffs(model_nested_dictionary,NMBF_dictionary,RMSE_dictionary,pearson_dictionary,supertitle,model,year,obs_ilat_list,obs_ilon_list,obs_subset,value_to_marker_mapping,free_or_nudged_text,month_season_list):
+def make_model_lists_w_obs_diffs(model_nested_dictionary,SNMB_dictionary,RMSE_dictionary,pearson_dictionary,supertitle,model,year,obs_ilat_list,obs_ilon_list,obs_subset,value_to_marker_mapping,free_or_nudged_text,month_season_list):
     '''
     Collate lists of data for plotting 3x2 sub-figures
     applies to all options a) model_obs difference, b) model_obs bias and c) model_model differences
@@ -701,12 +723,12 @@ def make_model_lists_w_obs_diffs(model_nested_dictionary,NMBF_dictionary,RMSE_di
         cube_local = model_nested_dictionary[model][year][month_season]
         cube_list.append(cube_local)
         ## Sometimes no values, so do not print if missing
-        if month_season in NMBF_dictionary[model][year]:
+        if month_season in SNMB_dictionary[model][year]:
             # RMSE and Pearson sometimes 'None'
             if RMSE_dictionary[model][year][month_season]!=None:
-                title = (f"[{month_season}]  \n" f"NMBF: {np.round(NMBF_dictionary[model][year][month_season], 1)}, " f"RMSE: {np.round(RMSE_dictionary[model][year][month_season], 1)}, " f"Pearson: {np.round(pearson_dictionary[model][year][month_season], 2)}")
+                title = (f"[{month_season}]  \n" f"SNMB: {np.round(SNMB_dictionary[model][year][month_season], 1)}, " f"RMSE: {np.round(RMSE_dictionary[model][year][month_season], 1)}, " f"Pearson: {np.round(pearson_dictionary[model][year][month_season], 2)}")
             else:
-                title = (f"[{month_season}]  \n" f"NMBF: {np.round(NMBF_dictionary[model][year][month_season], 1)}, " f"RMSE: N/A, Pearson: N/A")
+                title = (f"[{month_season}]  \n" f"SNMB: {np.round(SNMB_dictionary[model][year][month_season], 1)}, " f"RMSE: N/A, Pearson: N/A")
         else:
             title = (f"[{month_season}]  \n")
         title_list.append(title)

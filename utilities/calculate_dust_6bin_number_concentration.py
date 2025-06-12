@@ -10,6 +10,10 @@ import sys
 from iris.analysis.maths import exponentiate, multiply, add, divide, IFunc, subtract
 import numpy as np
 from pathlib import Path
+import warnings ## to suppress specific, excessive runtime warnings
+from iris.warnings import IrisUserWarning
+from iris.warnings import IrisVagueMetadataWarning
+
 
 ## add parent of 'aerosol_evaluation_toolkit' to sys.path for easy relative import
 current_path = Path(__file__).resolve()
@@ -22,6 +26,10 @@ from aerosol_evaluation_toolkit.UKCA_postproc import UKCA_lib_py3 as ukl ## UKCA
 
 
 def calc_Ci_term(bin_min,bin_max,mass_conc_cube): ## AJ .doc Eq. 16
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
+    warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
+    warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     dust_density = {
         'dust': iris.coords.AuxCoord(2650,units='kg m-3')
         }
@@ -32,6 +40,10 @@ def calc_Ci_term(bin_min,bin_max,mass_conc_cube): ## AJ .doc Eq. 16
     return(Ci_cube)
 
 def calc_dust_bin_N(Ci_cube,inverted_bin_diam_diff): ## AJ .doc Eq. 17
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
+    warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
+    warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     ci_multiplier= 6/np.pi/3/np.log(10)
     n_bin_cube=Ci_cube*ci_multiplier*inverted_bin_diam_diff
     n_bin_cube.convert_units('cm-3')
@@ -39,6 +51,10 @@ def calc_dust_bin_N(Ci_cube,inverted_bin_diam_diff): ## AJ .doc Eq. 17
 
 
 def calculate_dust_6bin_N_conc(filepath_month,air_density):
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
+    warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
+    warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     dust_mmr_stashcodes = {
         'division_1_dry_aerosol_in_air': 'm01s00i431', 'division_2_dry_aerosol_in_air': 'm01s00i432', 'division_3_dry_aerosol_in_air': 'm01s00i433', 'division_4_dry_aerosol_in_air': 'm01s00i434', 'division_5_dry_aerosol_in_air': 'm01s00i435', 'division_6_dry_aerosol_in_air': 'm01s00i436'} ## dictionary
     dust_mmr_cubes_list = iris.cube.CubeList([iris.load(ukl.Obtain_name(filepath_month,stash))[0] for stash in dust_mmr_stashcodes.values()])
@@ -87,6 +103,10 @@ def calculate_dust_6bin_N_conc(filepath_month,air_density):
 
 
 def regrid_division_cube(division_cube,target_cube):
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
+    warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
+    warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     if division_cube.coord('latitude').bounds is None:
         division_cube.coord('latitude').guess_bounds()
     if division_cube.coord('longitude').bounds is None:
@@ -101,6 +121,10 @@ def regrid_division_cube(division_cube,target_cube):
 
 
 def calculate_dust_6bin_N_conc_regrid(filepath_month,air_density,target_cube_path):
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
+    warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
+    warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     dust_mmr_stashcodes = {
         'division_1_dry_aerosol_in_air': 'm01s00i431', 'division_2_dry_aerosol_in_air': 'm01s00i432', 'division_3_dry_aerosol_in_air': 'm01s00i433', 'division_4_dry_aerosol_in_air': 'm01s00i434', 'division_5_dry_aerosol_in_air': 'm01s00i435', 'division_6_dry_aerosol_in_air': 'm01s00i436'} ## dictionary
     dust_mmr_cubes_list = iris.cube.CubeList([iris.load(ukl.Obtain_name(filepath_month,stash))[0] for stash in dust_mmr_stashcodes.values()])

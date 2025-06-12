@@ -22,32 +22,54 @@ def round_to_2_sig_figs(arr):
         v_abs=np.abs(v)
         if v_abs == 0:
             rounded_val=0
+            scale = 1
+            decimals = 0
         elif v_abs<=0.001:
             rounded_val=np.round(v_abs,4) ## should probaly use scientific notation for such small values
+            scale = 0.0001
+            decimals = 4
         elif v_abs<=0.01:
             rounded_val=np.round(v_abs,3)
+            scale = 0.001
+            decimals = 3
         elif v_abs<=1:
             rounded_val=np.round(v_abs,2)
+            scale = 0.01
+            decimals = 2
         elif v_abs<=10:
             rounded_val=np.round(v_abs,1)
+            scale = 0.1
+            decimals = 1
         elif v_abs<=100:
             rounded_val= np.round(v_abs/10)*10
+            scale = 10
+            decimals = 0
         else:
             # Compute the order of magnitude (10^x)
             order = np.floor(np.log10(v_abs))
             scale = 10 ** (order - 1)  # Scale for two significant figures
             # Compute first two digits and round to nearest multiple
             rounded_val = np.round(v_abs / scale) * scale
-        if rounded_val>=10:
-            if l_negative:
-                rounded.append(int(-rounded_val))
-            else:
-                rounded.append(int(rounded_val))
-        else:
-            if l_negative:
-                rounded.append(-rounded_val)
-            else:
-                rounded.append(rounded_val)
+            decimals = 10
+        if l_negative:
+            rounded_val = -rounded_val
+        while rounded_val in rounded:
+            rounded_val += scale / 10
+            if decimals > 0:
+                rounded_val = np.round(rounded_val, decimals)
+            elif scale > 10:
+                rounded_val = np.round(rounded_val / scale) * scale
+        #if rounded_val>=10:
+        #    if l_negative:
+        #        rounded.append(int(-rounded_val))
+        #    else:
+        #        rounded.append(int(rounded_val))
+        #else:
+        #    if l_negative:
+        #        rounded.append(-rounded_val)
+        #    else:
+        #        rounded.append(rounded_val)
+        rounded.append(rounded_val)
     return(rounded)
 
 
