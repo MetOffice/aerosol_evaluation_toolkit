@@ -45,6 +45,8 @@ from scipy import stats
 from sklearn.metrics import r2_score
 import itertools  ## to efficiently handle model suite-id pairs
 import warnings ## to suppress specific, excessive runtime warnings
+from iris.warnings import IrisUserWarning
+from iris.warnings import IrisVagueMetadataWarning
 import cf_units ## standardizing units
 
 
@@ -66,8 +68,8 @@ from aerosol_evaluation_toolkit.plotting_functions.maps import *  ## maps of var
 from aerosol_evaluation_toolkit.utilities.read_namelist_mod import read_namelist ## Read namelist dictionary using path
 from aerosol_evaluation_toolkit.utilities.os_functions import search_for_file_with_string ## search directory for filename containing specified string and return True/False
 from aerosol_evaluation_toolkit.utilities.calculate_air_density import * # 'calc_air_density_cube', etc. - convert number mixing ratio to number concentration
-from aerosol_evaluation_toolkit.utilities.calculate_mode_diameters import * ## species densities, 'calc_diameters_5mode', etc.
-from aerosol_evaluation_toolkit.utilities.calculate_mode_number_concentration import * ## 'calc_N_conc_5mode' function to calculate number concentrations (cm-3) per mode
+from aerosol_evaluation_toolkit.utilities.calculate_mode_diameters import * ## species densities, 'calc_diameters_i_mode_setup_X', etc.
+from aerosol_evaluation_toolkit.utilities.calculate_mode_number_concentration import * ## 'calc_N_conc_i_mode_setup_X' where X is index; function to calculate number concentrations (cm-3) per mode
 from aerosol_evaluation_toolkit.utilities.lognormal_functions import * ## for size distributions and N3, N50, etc.
 from aerosol_evaluation_toolkit.utilities.calculate_N_conc_greater_than_X import * ## NSD, N3, N30, N50
 from aerosol_evaluation_toolkit.utilities.calculate_dust_6bin_number_concentration import * ## number concentration (cm-3) of dust 
@@ -78,38 +80,41 @@ from aerosol_evaluation_toolkit.plotting_functions.colorbar_automate import * ##
 
 def main(): 
     # Read in the namelist dictionary - user based information
-    work_dir= 'aerosol_evaluation_toolkit'  ## path relative to github_root_dir
+    work_dir = 'aerosol_evaluation_toolkit'  ## path relative to github_root_dir
     namelist_prefix_dir = 'namelists'
     namelist_str = 'namelist_aerosol_evaluation_toolkit_symbolic_link' ## the soft, symbolic link - will remain unchanged by the user (.py omitted)
     (namelist_outputs) = read_namelist(work_dir,namelist_prefix_dir,namelist_str) ## Function local to aerosol_evaluation_toolkit, reads user-defined specifications 
-    github_root_path= namelist_outputs['github_root_path'][0] ## location of github repository, used as base to locate observational data (from repository)
-    model_version= namelist_outputs['model_version']  ## list of free text elements describing suite(s)
+    github_root_path = namelist_outputs['github_root_path'][0] ## location of github repository, used as base to locate observational data (from repository)
+    model_version = namelist_outputs['model_version']  ## list of free text elements describing suite(s)
     model_paths = namelist_outputs['model_paths'] ## list of paths to model directories where monthly mean data stored (location of soft, symbolic links)
     suite_ids = namelist_outputs['suite_ids'] ## list of model suite-id names
-    nmodels= len(model_paths)
-    model_years=namelist_outputs['model_years'] ## list of list(s) of model years to be processed for each model
-    observation_years=namelist_outputs['observation_years'] ## single list of observation years to be processed
-    obs_type=namelist_outputs['obs_type'][0] ## e.g. 'station_data' -- currently the only viable type
-    l_average_model_years= namelist_outputs['l_average_model_years'] ## True/False to indicate if specific model output is preferentially averaged across years prior to plotting 
-    comparison_type=namelist_outputs['comparison_type'][0] ## single element read from a list - opions are 'model_obs', 'model_model' or 'model_model_obs' - see header of this file
-    free_or_nudged= namelist_outputs['free_or_nudged'] ## list of descriptors for figure legends
-    root_plot_path=namelist_outputs['root_plot_path'][0] ## any path user has write access to - where sub-directories will be made and figures stored
-    extreme_variable_values_expected =1 # used to adjust colorbar limits of model with obs overlaid 
-    extreme_value_for_diffs=2 ## 0==normal distribution of model-obs or model-model differences expected. 1==extremes likely, 2==extremes are problematic - Used to set colorbar limits
-    grid_resolutions=namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
-    dust_treatments= namelist_outputs['dust_treatment'] ## list of bin or mode for each model
+    nmodels = len(model_paths)
+    model_years = namelist_outputs['model_years'] ## list of list(s) of model years to be processed for each model
+    observation_years = namelist_outputs['observation_years'] ## single list of observation years to be processed
+    obs_type = namelist_outputs['obs_type'][0] ## e.g. 'station_data' -- currently the only viable type
+    l_average_model_years = namelist_outputs['l_average_model_years'] ## True/False to indicate if specific model output is preferentially averaged across years prior to plotting 
+    comparison_type = namelist_outputs['comparison_type'][0] ## single element read from a list - opions are 'model_obs', 'model_model' or 'model_model_obs' - see header of this file
+    free_or_nudged = namelist_outputs['free_or_nudged'] ## list of descriptors for figure legends
+    root_plot_path = namelist_outputs['root_plot_path'][0] ## any path user has write access to - where sub-directories will be made and figures stored
+    extreme_variable_values_expected = 1 # used to adjust colorbar limits of model with obs overlaid 
+    extreme_value_for_diffs = 2 ## 0==normal distribution of model-obs or model-model differences expected. 1==extremes likely, 2==extremes are problematic - Used to set colorbar limits
+    grid_resolutions =namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
+    mode_setups = namelist_outputs['i_mode_setup'] ## list of i_mode_setup indices
+    dust_treatment_dictionary = dict(zip(['2','8','11'],['classic','mode','solinsol'])) ## for filename only
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
     if any(x != 'N96' for x in grid_resolutions):
         print('Need to regrid detected')
     ## Other cubes available, but probably not needed - remove before publication if same structure since units and other metadata ignored.
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
+    warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
+    warnings.filterwarnings("ignore", category=UserWarning, message="Unable to create instance of HybridHeightFactory. The source data contains no field(s) for 'orography'.")
+    warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     separator = '.'  # Custom separator for relative location identification (github requirement)
     target_path = os.path.join(work_dir, "target_cubes").replace(separator, '/') ## need '.' between folders to access relative to github_root_path
     target_cube=iris.load(ukl.Obtain_name(target_path,'nuc_sol'))
     if isinstance(target_cube, iris.cube.CubeList): ## just want the target cube
         target_cube = target_cube[0]
-    warnings.filterwarnings("ignore", category=RuntimeWarning)
-    warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
-    warnings.filterwarnings("ignore", category=UserWarning, message="Unable to create instance of HybridHeightFactory. The source data contains no field(s) for 'orography'.")
     ## years associated with a) model output and b) observational data, and user-defined free-text, used to define directory and pdf file names
     for model_name_local,model_version_local in zip(suite_ids,model_version):
         try:
@@ -128,6 +133,8 @@ def main():
     var_cube_names=['number_concentration_of_particles_larger_than_diameter_3_nm','number_concentration_of_particles_larger_than_diameter_30_nm','number_concentration_of_particles_larger_than_diameter_50_nm']
     var_list=['N_3','N_30','N_50'] ## all created simultaneously (if do not yet exist) to avoide duplication of processing number size distribution data. Plotted distinctly
     var_units='cm-3'
+    var_units_text="$(cm^{-3})$"
+    var_units_text_no_brackets = "$cm^{-3}$"
     month_list=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'] ## LR - currently all months for all years (if multiple, or averaged) but may be distilled
     month_list_titles=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
     month_indices=range(0,11)
@@ -159,7 +166,7 @@ def main():
     ## Initialize nested dictionaries with the desired structure to accomodate all model output across all years and seasons, 
     ## then read all data and calculate multi-year averages as needed (default is to return original cubes)
     ###############################################################################################################################################################################
-    CCN_3_all_models_months, CCN_30_all_models_months, CCN_50_all_models_months, CCN_3_all_models_seasons, CCN_30_all_models_seasons, CCN_50_all_models_seasons = get_all_aerosol_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,grid_resolutions,target_cube,dust_treatments,var_cube_names,var_units)
+    CCN_3_all_models_months, CCN_30_all_models_months, CCN_50_all_models_months, CCN_3_all_models_seasons, CCN_30_all_models_seasons, CCN_50_all_models_seasons = get_all_aerosol_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,grid_resolutions,target_cube,dust_treatment_dictionary,var_cube_names,var_units, mode_setups)
     ## Replace any nan values w/ zero
     for isuite,suite_id in enumerate(suite_ids):
         model_years_local= model_years[isuite]
@@ -273,24 +280,25 @@ def main():
         df_observations_all_years_CCN_50_season= pd.DataFrame(observations_all_years_CCN_50_season)
         df_unique_and_averaged_observations_all_years_CCN_50_season=average_obs_by_gridbox_w_proportion(df_observations_all_years_CCN_50_season,nobs_years)
         #####################################################################
-        ## Calculate NMBF and other error metrics for model-obs comparison
-        ## NMBF - positive implies model overestimates 
+        ## Calculate SNMB and other error metrics for model-obs comparison
+        ## SNMB - positive implies model overestimates 
+        ## symmetric (b/w obs and model to avoid near-zero aplification)
         ## (normalization equalizes differences in low/high obs value comparisons)
         ## RMSE - large error effects amplified by squaring
         ## Pearson correflation coefficient - strength of linear relationship b/w obs and model
         #####################################################################
         ## CCN_3
-        NMBF_month_part1_CCN_3,RMSE_month_part1_CCN_3,pearson_month_part1_CCN_3= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_3_month_part1,CCN_3_all_models_months_averaged_years)
-        NMBF_month_part2_CCN_3,RMSE_month_part2_CCN_3,pearson_month_part2_CCN_3= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_3_month_part2,CCN_3_all_models_months_averaged_years)
-        NMBF_season_CCN_3,RMSE_season_CCN_3,pearson_season_CCN_3= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_3_season,CCN_3_all_models_seasons_averaged_years) ## note model dictionary for seasons (not months) used here
+        SNMB_month_part1_CCN_3,RMSE_month_part1_CCN_3,pearson_month_part1_CCN_3= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_3_month_part1,CCN_3_all_models_months_averaged_years)
+        SNMB_month_part2_CCN_3,RMSE_month_part2_CCN_3,pearson_month_part2_CCN_3= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_3_month_part2,CCN_3_all_models_months_averaged_years)
+        SNMB_season_CCN_3,RMSE_season_CCN_3,pearson_season_CCN_3= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_3_season,CCN_3_all_models_seasons_averaged_years) ## note model dictionary for seasons (not months) used here
         ## CCN_30
-        NMBF_month_part1_CCN_30,RMSE_month_part1_CCN_30,pearson_month_part1_CCN_30= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_30_month_part1,CCN_30_all_models_months_averaged_years)
-        NMBF_month_part2_CCN_30,RMSE_month_part2_CCN_30,pearson_month_part2_CCN_30= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_30_month_part2,CCN_30_all_models_months_averaged_years)
-        NMBF_season_CCN_30,RMSE_season_CCN_30,pearson_season_CCN_30= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_30_season,CCN_30_all_models_seasons_averaged_years) ## note model dictionary for seasons (not months) used here
+        SNMB_month_part1_CCN_30,RMSE_month_part1_CCN_30,pearson_month_part1_CCN_30= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_30_month_part1,CCN_30_all_models_months_averaged_years)
+        SNMB_month_part2_CCN_30,RMSE_month_part2_CCN_30,pearson_month_part2_CCN_30= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_30_month_part2,CCN_30_all_models_months_averaged_years)
+        SNMB_season_CCN_30,RMSE_season_CCN_30,pearson_season_CCN_30= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_30_season,CCN_30_all_models_seasons_averaged_years) ## note model dictionary for seasons (not months) used here
         ## CCN_50
-        NMBF_month_part1_CCN_50,RMSE_month_part1_CCN_50,pearson_month_part1_CCN_50= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_50_month_part1,CCN_50_all_models_months_averaged_years)
-        NMBF_month_part2_CCN_50,RMSE_month_part2_CCN_50,pearson_month_part2_CCN_50= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_50_month_part2,CCN_50_all_models_months_averaged_years)
-        NMBF_season_CCN_50,RMSE_season_CCN_50,pearson_season_CCN_50= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_50_season,CCN_50_all_models_seasons_averaged_years) ## note model dictionary for seasons not months used here
+        SNMB_month_part1_CCN_50,RMSE_month_part1_CCN_50,pearson_month_part1_CCN_50= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_50_month_part1,CCN_50_all_models_months_averaged_years)
+        SNMB_month_part2_CCN_50,RMSE_month_part2_CCN_50,pearson_month_part2_CCN_50= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_50_month_part2,CCN_50_all_models_months_averaged_years)
+        SNMB_season_CCN_50,RMSE_season_CCN_50,pearson_season_CCN_50= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_CCN_50_season,CCN_50_all_models_seasons_averaged_years) ## note model dictionary for seasons not months used here
         ## RMSE values long and large, so round
         # month_part1
         for model,year_dictionaries in RMSE_month_part1_CCN_3.items():
@@ -402,11 +410,12 @@ def main():
             for year, month_season_dictionaries in year_dictionaries.items():
                 ## (CCN_3 month_part1) map with obervations overlaid
                 month_season_list=month_list[0:6] ## part1
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_3_all_models_months_averaged_years,NMBF_month_part1_CCN_3,RMSE_month_part1_CCN_3,pearson_month_part1_CCN_3,'CCN 3 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_3_month_part1,obs_ilon_list_CCN_3_month_part1,obs_subsets_CCN_3_month_part1,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
-                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_3,cmap_month_CCN_3,var_units,l_sci_format_month,suggested_var_dp)
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_3_all_models_months_averaged_years,SNMB_month_part1_CCN_3,RMSE_month_part1_CCN_3,pearson_month_part1_CCN_3,'CCN 3 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_3_month_part1,obs_ilon_list_CCN_3_month_part1,obs_subsets_CCN_3_month_part1,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_3,cmap_month_CCN_3,var_units_text_no_brackets,l_sci_format_month,suggested_var_dp)
                 plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_3_month_part1,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0) ## 0 for l_float so doesn't use float_dp_list functionality
                 ## (CCN_3 month_part1) bias maps w/ proportion of model years spanned by observations overlaid
-                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'CCN 3 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_3,cmap_month_CCN_3,var_units_text,l_sci_format_month,suggested_var_dp) ## only needed for cbar_units list w/out brackets
+                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'CCN 3 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp) 
                 ## levels need to be rounded to 2 sf, then integers
                 levels_list_revised=[]
                 for ilist,level_list in enumerate(levels_list):
@@ -416,10 +425,11 @@ def main():
                 plot_3x2_map_obs_diff(pdf,obs_ilat_list_CCN_3_month_part1,obs_ilon_list_CCN_3_month_part1,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
                 ## (CCN_3 month part2) map w/ observation overlay
                 month_season_list=month_list[6:12] ## part2
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_3_all_models_months_averaged_years,NMBF_month_part2_CCN_3,RMSE_month_part2_CCN_3,pearson_month_part2_CCN_3,'CCN 3 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_3_month_part2,obs_ilon_list_CCN_3_month_part2,obs_subsets_CCN_3_month_part2,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
-                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_3,cmap_month_CCN_3,var_units,l_sci_format_month,suggested_var_dp)
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_3_all_models_months_averaged_years,SNMB_month_part2_CCN_3,RMSE_month_part2_CCN_3,pearson_month_part2_CCN_3,'CCN 3 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_3_month_part2,obs_ilon_list_CCN_3_month_part2,obs_subsets_CCN_3_month_part2,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_3,cmap_month_CCN_3,var_units_text_no_brackets,l_sci_format_month,suggested_var_dp)
                 plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_3_month_part2,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
                 ## (CCN_3 month_part2) bias maps w/ proportion of model years spanned by observations overlaid
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_3,cmap_month_CCN_3,var_units_text,l_sci_format_month,suggested_var_dp)
                 levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'CCN 3 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
                 levels_list_revised=[]
@@ -430,10 +440,11 @@ def main():
                 plot_3x2_map_obs_diff(pdf,obs_ilat_list_CCN_3_month_part2,obs_ilon_list_CCN_3_month_part2,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
                 ## (CCN_3 season and half-years) map w/ observation overlay
                 month_season_list=season_list
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_3_all_models_seasons_averaged_years,NMBF_season_CCN_3,RMSE_season_CCN_3,pearson_season_CCN_3,'CCN 3 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_3_season,obs_ilon_list_CCN_3_season,obs_subsets_CCN_3_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
-                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_3,colorbar_ticks_month6_CCN_3,cmap_season_CCN_3,cmap_month6_CCN_3,var_units,var_units,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_3_all_models_seasons_averaged_years,SNMB_season_CCN_3,RMSE_season_CCN_3,pearson_season_CCN_3,'CCN 3 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_3_season,obs_ilon_list_CCN_3_season,obs_subsets_CCN_3_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_3,colorbar_ticks_month6_CCN_3,cmap_season_CCN_3,cmap_month6_CCN_3,var_units_text_no_brackets,var_units_text_no_brackets,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
                 plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_3_season,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
                 ## (CCN_3 season and half-year) bias maps w/ proportion of model years spanned by observations overlaid
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_3,colorbar_ticks_month6_CCN_3,cmap_season_CCN_3,cmap_month6_CCN_3,var_units_text,var_units_text_no_brackets,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
                 levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_distinct_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_season,l_sci_format_season,'CCN 3 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
                 levels_list_revised=[]
@@ -462,9 +473,10 @@ def main():
             for year, month_season_dictionaries in year_dictionaries.items():
                 ## (CCN_30 month_part1) map with obervations overlaid
                 month_season_list=month_list[0:6] ## part1
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_30_all_models_months_averaged_years,NMBF_month_part1_CCN_30,RMSE_month_part1_CCN_30,pearson_month_part1_CCN_30,'CCN 30 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_30_month_part1,obs_ilon_list_CCN_30_month_part1,obs_subsets_CCN_30_month_part1,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
-                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_30,cmap_month_CCN_30,var_units,l_sci_format_month,suggested_var_dp)
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_30_all_models_months_averaged_years,SNMB_month_part1_CCN_30,RMSE_month_part1_CCN_30,pearson_month_part1_CCN_30,'CCN 30 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_30_month_part1,obs_ilon_list_CCN_30_month_part1,obs_subsets_CCN_30_month_part1,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_30,cmap_month_CCN_30,var_units_text_no_brackets,l_sci_format_month,suggested_var_dp)
                 plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_30_month_part1,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0) ## 0 for l_float
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_30,cmap_month_CCN_30,var_units_text,l_sci_format_month,suggested_var_dp)
                 ## (CCN_30 month_part1) bias maps w/ proportion of model years spanned by observations overlaid
                 levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'CCN 30 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
@@ -476,9 +488,10 @@ def main():
                 plot_3x2_map_obs_diff(pdf,obs_ilat_list_CCN_30_month_part1,obs_ilon_list_CCN_30_month_part1,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
                 ## (CCN_30 month part2) map w/ observation overlay
                 month_season_list=month_list[6:12] ## part2
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_30_all_models_months_averaged_years,NMBF_month_part2_CCN_30,RMSE_month_part2_CCN_30,pearson_month_part2_CCN_30,'CCN 30 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_30_month_part2,obs_ilon_list_CCN_30_month_part2,obs_subsets_CCN_30_month_part2,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
-                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_30,cmap_month_CCN_30,var_units,l_sci_format_month,suggested_var_dp)
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_30_all_models_months_averaged_years,SNMB_month_part2_CCN_30,RMSE_month_part2_CCN_30,pearson_month_part2_CCN_30,'CCN 30 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_30_month_part2,obs_ilon_list_CCN_30_month_part2,obs_subsets_CCN_30_month_part2,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_30,cmap_month_CCN_30,var_units_text_no_brackets,l_sci_format_month,suggested_var_dp)
                 plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_30_month_part2,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_30,cmap_month_CCN_30,var_units_text,l_sci_format_month,suggested_var_dp)
                 ## (CCN_30 month_part2) bias maps w/ proportion of model years spanned by observations overlaid
                 levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'CCN 30 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
@@ -490,9 +503,10 @@ def main():
                 plot_3x2_map_obs_diff(pdf,obs_ilat_list_CCN_30_month_part2,obs_ilon_list_CCN_30_month_part2,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
                 ## (CCN_30 season and half-years) map w/ observation overlay
                 month_season_list=season_list
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_30_all_models_seasons_averaged_years,NMBF_season_CCN_30,RMSE_season_CCN_30,pearson_season_CCN_30,'CCN 30 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_30_season,obs_ilon_list_CCN_30_season,obs_subsets_CCN_30_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
-                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_30,colorbar_ticks_month6_CCN_30,cmap_season_CCN_30,cmap_month6_CCN_30,var_units,var_units,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_30_all_models_seasons_averaged_years,SNMB_season_CCN_30,RMSE_season_CCN_30,pearson_season_CCN_30,'CCN 30 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_30_season,obs_ilon_list_CCN_30_season,obs_subsets_CCN_30_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_30,colorbar_ticks_month6_CCN_30,cmap_season_CCN_30,cmap_month6_CCN_30,var_units_text_no_brackets,var_units_text_no_brackets,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
                 plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_30_season,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_30,colorbar_ticks_month6_CCN_30,cmap_season_CCN_30,cmap_month6_CCN_30,var_units_text_no_brackets,var_units_text,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
                 ## (CCN_30 season and half-year) bias maps w/ proportion of model years spanned by observations overlaid
                 levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_distinct_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_season,l_sci_format_season,'CCN 30 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
@@ -522,9 +536,10 @@ def main():
             for year, month_season_dictionaries in year_dictionaries.items():
                 ## (CCN_50 month_part1) map with obervations overlaid
                 month_season_list=month_list[0:6] ## part1
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_50_all_models_months_averaged_years,NMBF_month_part1_CCN_50,RMSE_month_part1_CCN_50,pearson_month_part1_CCN_50,'CCN 50 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_50_month_part1,obs_ilon_list_CCN_50_month_part1,obs_subsets_CCN_50_month_part1,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
-                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_50,cmap_month_CCN_50,var_units,l_sci_format_month,suggested_var_dp)
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_50_all_models_months_averaged_years,SNMB_month_part1_CCN_50,RMSE_month_part1_CCN_50,pearson_month_part1_CCN_50,'CCN 50 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_50_month_part1,obs_ilon_list_CCN_50_month_part1,obs_subsets_CCN_50_month_part1,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_50,cmap_month_CCN_50,var_units_text_no_brackets,l_sci_format_month,suggested_var_dp)
                 plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_50_month_part1,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0) ## 0 for l_float
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_50,cmap_month_CCN_50,var_units_text,l_sci_format_month,suggested_var_dp)
                 ## (CCN_50 month_part1) bias maps w/ proportion of model years spanned by observations overlaid
                 levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'CCN 50 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
@@ -536,9 +551,10 @@ def main():
                 plot_3x2_map_obs_diff(pdf,obs_ilat_list_CCN_50_month_part1,obs_ilon_list_CCN_50_month_part1,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
                 ## (CCN_50 month part2) map w/ observation overlay
                 month_season_list=month_list[6:12] ## part2
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_50_all_models_months_averaged_years,NMBF_month_part2_CCN_50,RMSE_month_part2_CCN_50,pearson_month_part2_CCN_50,'CCN 50 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_50_month_part2,obs_ilon_list_CCN_50_month_part2,obs_subsets_CCN_50_month_part2,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
-                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_50,cmap_month_CCN_50,var_units,l_sci_format_month,suggested_var_dp)
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_50_all_models_months_averaged_years,SNMB_month_part2_CCN_50,RMSE_month_part2_CCN_50,pearson_month_part2_CCN_50,'CCN 50 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_50_month_part2,obs_ilon_list_CCN_50_month_part2,obs_subsets_CCN_50_month_part2,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_50,cmap_month_CCN_50,var_units_text_no_brackets,l_sci_format_month,suggested_var_dp)
                 plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_50_month_part2,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_50,cmap_month_CCN_50,var_units_text,l_sci_format_month,suggested_var_dp)
                 ## (CCN_50 month_part2) bias maps w/ proportion of model years spanned by observations overlaid
                 levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'CCN 50 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
@@ -550,9 +566,10 @@ def main():
                 plot_3x2_map_obs_diff(pdf,obs_ilat_list_CCN_50_month_part2,obs_ilon_list_CCN_50_month_part2,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
                 ## (CCN_50 season and half-years) map w/ observation overlay
                 month_season_list=season_list
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_50_all_models_seasons_averaged_years,NMBF_season_CCN_50,RMSE_season_CCN_50,pearson_season_CCN_50,'CCN 50 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_50_season,obs_ilon_list_CCN_50_season,obs_subsets_CCN_50_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
-                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_50,colorbar_ticks_month6_CCN_50,cmap_season_CCN_50,cmap_month6_CCN_50,var_units,var_units,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_50_all_models_seasons_averaged_years,SNMB_season_CCN_50,RMSE_season_CCN_50,pearson_season_CCN_50,'CCN 50 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_50_season,obs_ilon_list_CCN_50_season,obs_subsets_CCN_50_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_50,colorbar_ticks_month6_CCN_50,cmap_season_CCN_50,cmap_month6_CCN_50,var_units_text_no_brackets,var_units_text_no_brackets,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
                 plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_50_season,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
+                levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_50,colorbar_ticks_month6_CCN_50,cmap_season_CCN_50,cmap_month6_CCN_50,var_units_text,var_units_text_no_brackets,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
                 ## (CCN_50 season and half-year) bias maps w/ proportion of model years spanned by observations overlaid
                 levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_distinct_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_season,l_sci_format_season,'CCN 50 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
@@ -572,7 +589,7 @@ def main():
     ## used itertools.combinations to efficiently handle model pairs
     ###################################################
     extreme_variable_differences_expected=0 ## This may change b/w variables, but 0 for AOD, 0 for Nd
-    if comparison_type!='model_obs': ## skip if no interest in model-to-model comparisons
+    if comparison_type!='model_obs' and nmodels>1: ## skip if no interest in model-to-model comparisons
         plot_dir= root_plot_path+'/evaluation_figures/'+model_file_names_combined+'/'#+model_file_str+'/'
         if not os.path.exists(plot_dir):
             make_path(plot_dir)
@@ -703,7 +720,7 @@ def main():
                 levels_list=[levels1,levels2,levels3,levels4,levels5,levels6]
                 cmap1= cmap2 = cmap3 = cmap4 = cmap5 = cmap6 = cmap_actual_difference_CCN_3_months_part1
                 cmap_list=[cmap1,cmap2,cmap3,cmap4,cmap5,cmap6]
-                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units
+                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units_text_no_brackets
                 cbar_units_list=[cbar_units1,cbar_units2,cbar_units3,cbar_units4,cbar_units5,cbar_units6]
                 l_sci_format1 = l_sci_format2 = l_sci_format3 = l_sci_format4 = l_sci_format5 = l_sci_format6 = l_sci_format_month
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
@@ -738,7 +755,7 @@ def main():
                 levels_list=[levels1,levels2,levels3,levels4,levels5,levels6]
                 cmap1= cmap2 = cmap3 = cmap4 = cmap5 = cmap6 = cmap_actual_difference_CCN_3_months_part2
                 cmap_list=[cmap1,cmap2,cmap3,cmap4,cmap5,cmap6]
-                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units
+                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units_text_no_brackets
                 cbar_units_list=[cbar_units1,cbar_units2,cbar_units3,cbar_units4,cbar_units5,cbar_units6]
                 l_sci_format1 = l_sci_format2 = l_sci_format3 = l_sci_format4 = l_sci_format5 = l_sci_format6 = l_sci_format_month
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
@@ -773,7 +790,7 @@ def main():
                 levels_list=[levels1,levels2,levels3,levels4,levels5,levels6]
                 cmap1= cmap2 = cmap3 = cmap4 = cmap5 = cmap6 = cmap_actual_difference_CCN_3_seasons
                 cmap_list=[cmap1,cmap2,cmap3,cmap4,cmap5,cmap6]
-                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units
+                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units_text_no_brackets
                 cbar_units_list=[cbar_units1,cbar_units2,cbar_units3,cbar_units4,cbar_units5,cbar_units6]
                 l_sci_format1 = l_sci_format2 = l_sci_format3 = l_sci_format4 = l_sci_format5 = l_sci_format6 = l_sci_format_season
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
@@ -814,7 +831,7 @@ def main():
                 levels_list=[levels1,levels2,levels3,levels4,levels5,levels6]
                 cmap1= cmap2 = cmap3 = cmap4 = cmap5 = cmap6 = cmap_actual_difference_CCN_30_months_part1
                 cmap_list=[cmap1,cmap2,cmap3,cmap4,cmap5,cmap6]
-                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units
+                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units_text_no_brackets
                 cbar_units_list=[cbar_units1,cbar_units2,cbar_units3,cbar_units4,cbar_units5,cbar_units6]
                 l_sci_format1 = l_sci_format2 = l_sci_format3 = l_sci_format4 = l_sci_format5 = l_sci_format6 = l_sci_format_month
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
@@ -846,7 +863,7 @@ def main():
                 levels_list=[levels1,levels2,levels3,levels4,levels5,levels6]
                 cmap1= cmap2 = cmap3 = cmap4 = cmap5 = cmap6 = cmap_actual_difference_CCN_30_months_part2
                 cmap_list=[cmap1,cmap2,cmap3,cmap4,cmap5,cmap6]
-                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units
+                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units_text_no_brackets
                 cbar_units_list=[cbar_units1,cbar_units2,cbar_units3,cbar_units4,cbar_units5,cbar_units6]
                 l_sci_format1 = l_sci_format2 = l_sci_format3 = l_sci_format4 = l_sci_format5 = l_sci_format6 = l_sci_format_month
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
@@ -878,7 +895,7 @@ def main():
                 levels_list=[levels1,levels2,levels3,levels4,levels5,levels6]
                 cmap1= cmap2 = cmap3 = cmap4 = cmap5 = cmap6 = cmap_actual_difference_CCN_30_seasons
                 cmap_list=[cmap1,cmap2,cmap3,cmap4,cmap5,cmap6]
-                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units
+                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units_text_no_brackets
                 cbar_units_list=[cbar_units1,cbar_units2,cbar_units3,cbar_units4,cbar_units5,cbar_units6]
                 l_sci_format1 = l_sci_format2 = l_sci_format3 = l_sci_format4 = l_sci_format5 = l_sci_format6 = l_sci_format_season
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
@@ -919,7 +936,7 @@ def main():
                 levels_list=[levels1,levels2,levels3,levels4,levels5,levels6]
                 cmap1= cmap2 = cmap3 = cmap4 = cmap5 = cmap6 = cmap_actual_difference_CCN_50_months_part1
                 cmap_list=[cmap1,cmap2,cmap3,cmap4,cmap5,cmap6]
-                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units
+                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units_text_no_brackets
                 cbar_units_list=[cbar_units1,cbar_units2,cbar_units3,cbar_units4,cbar_units5,cbar_units6]
                 l_sci_format1 = l_sci_format2 = l_sci_format3 = l_sci_format4 = l_sci_format5 = l_sci_format6 = l_sci_format_month
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
@@ -951,7 +968,7 @@ def main():
                 levels_list=[levels1,levels2,levels3,levels4,levels5,levels6]
                 cmap1= cmap2 = cmap3 = cmap4 = cmap5 = cmap6 = cmap_actual_difference_CCN_50_months_part2
                 cmap_list=[cmap1,cmap2,cmap3,cmap4,cmap5,cmap6]
-                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units
+                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units_text_no_brackets
                 cbar_units_list=[cbar_units1,cbar_units2,cbar_units3,cbar_units4,cbar_units5,cbar_units6]
                 l_sci_format1 = l_sci_format2 = l_sci_format3 = l_sci_format4 = l_sci_format5 = l_sci_format6 = l_sci_format_month
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
@@ -983,7 +1000,7 @@ def main():
                 levels_list=[levels1,levels2,levels3,levels4,levels5,levels6]
                 cmap1= cmap2 = cmap3 = cmap4 = cmap5 = cmap6 = cmap_actual_difference_CCN_50_seasons
                 cmap_list=[cmap1,cmap2,cmap3,cmap4,cmap5,cmap6]
-                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units
+                cbar_units1 = cbar_units2 = cbar_units3 = cbar_units4 = cbar_units5 = cbar_units6 = var_units_text_no_brackets
                 cbar_units_list=[cbar_units1,cbar_units2,cbar_units3,cbar_units4,cbar_units5,cbar_units6]
                 l_sci_format1 = l_sci_format2 = l_sci_format3 = l_sci_format4 = l_sci_format5 = l_sci_format6 = l_sci_format_season
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
@@ -1021,7 +1038,7 @@ def main():
 ##############################################
 
 
-def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_month,grid_resolution,target_cube,var_units):
+def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_month,grid_resolution,target_cube,var_units, mode_setup):
     '''
     Read number concentration greater than X dry diameter
     Either a) directly from stash items 38437, 38700 and 38701 (sourced automatically if available)
@@ -1029,6 +1046,8 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
     Otherwise calculate here and save for future use elsehwere in toolkit
 
     Dry diameter can be 3, 30, 50 nm
+    
+    mode_setup is an index that determines the mode_sigma dictionary to be passed to 'calculate_mode_Nx'
     '''
     warnings.filterwarnings("ignore", category=UserWarning, message="Unable to create instance of HybridHeightFactory. The source data contains no field(s) for 'orography'.")
     ilev=0 ## unless otherwise defined, consider concentrations at surface
@@ -1066,17 +1085,33 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
             N_50_cube=regrid_cube(N_50_cube,target_cube)
     ## test for any case where values need to be calculated, then calculate size distribution and number concentrations as needed
     if any((l_calc_N_3,l_calc_N_30,l_calc_N_50))==1:
-        ## READ MODE NUMBER CONCENTRATIONS AND POSSIBLY BIN CONCENTRATIONS, COMPILE AND CALCULATE AS NEEDED        
-        mode_sigmas = {'soluble_nucleation': 1.59, 'soluble_aitken': 1.59, 'soluble_accumulation': 1.4, 'soluble_coarse': 2.0, 'insoluble_aitken': 1.59}    
+        ## READ MODE NUMBER CONCENTRATIONS AND POSSIBLY BIN CONCENTRATIONS, COMPILE AND CALCULATE AS NEEDED
+        ## From ukca_mode_setup.F90 ! Specify fixed geometric standard deviation for each mode
+        ## glomap_variables_local%sigmag=[1.59,1.59,1.40,2.0,1.59,1.59,2.0,1.8]
+        if mode_setup==2:
+            mode_sigmas = {'soluble_nucleation': 1.59, 'soluble_aitken': 1.59, 'soluble_accumulation': 1.4, 'soluble_coarse': 2.0, 'insoluble_aitken': 1.59}    
+        elif mode_setup==8:
+            mode_sigmas = {'soluble_nucleation': 1.59, 'soluble_aitken': 1.59, 'soluble_accumulation': 1.4, 'soluble_coarse': 2.0, 'insoluble_aitken': 1.59, 'insoluble_accumulation': 1.59, 'insoluble_coarse': 2.0}
+        elif mode_setup==11: ## solinsol, so ins_ait removed
+            mode_sigmas = {'soluble_nucleation': 1.59, 'soluble_aitken': 1.59, 'soluble_accumulation': 1.4, 'soluble_coarse': 2.0, 'insoluble_accumulation': 1.59, 'insoluble_coarse': 2.0}
+        else:
+            print('i_mode_setup: '+str(mode_setup)+' not aligned to aerosol evaluation toolkit')
         modes = mode_sigmas.keys() # descriptors only
         ###################################################################################################
         ## Convert modal number mixing ratio (i.e. volume mixing ratio) values into concentrations (cm-3)
         ## 3D fields, or read in where available - first 3 lines calculated regardless
         ###################################################################################################
         air_density,particle_density_of_air=calc_air_density_cube(filepath_model_month)
-        number_conc_cubes=calc_N_conc_5mode(filepath_model_month,particle_density_of_air,modes)
-        diameter_cubes=calc_diameters_5mode(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes) ## (m)
-        if dust_treatment=='mode': ## read or calculate concentrations as needed
+        if mode_setup==2:
+            number_conc_cubes=calc_N_conc_i_mode_setup_2(filepath_model_month,particle_density_of_air,modes)
+            diameter_cubes=calc_diameters_i_mode_setup_2(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes) ## (m)
+        if mode_setup==8:
+            number_conc_cubes=calc_N_conc_i_mode_setup_8(filepath_model_month,particle_density_of_air,modes)
+            diameter_cubes=calc_diameters_i_mode_setup_8(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes) ## (m)
+        if mode_setup==11:
+            number_conc_cubes=calc_N_conc_i_mode_setup_11(filepath_model_month,particle_density_of_air,modes)
+            diameter_cubes=calc_diameters_i_mode_setup_11(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes) ## (m)
+        if dust_treatment!='classic': ## Equivalent to i_mode_setup==8 or ==11 - read or calculate concentrations as needed
             N_total_cube = np.sum([cube for cube in number_conc_cubes.values()])
             if l_calc_N_3: ## need to calculate b/c STASH was not present BUT may have already been post-processed elsewhere
                 model_N_3_file= model_path+'/python_processed/'+year+'/N_3_'+year+month+'_'+dust_treatment+'_dust.nc' 
@@ -1085,7 +1120,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
                     if isinstance(N_3_cube, iris.cube.CubeList):
                         N_3_cube = N_3_cube[0]
                 else:
-                    N_3_cube= calculate_5mode_Nx(1.5e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube)
+                    N_3_cube= calculate_mode_Nx(1.5e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube)
                     if grid_resolution!='N96':
                         N_3_cube=regrid_cube(N_3_cube,target_cube)
                     N_3_cube.data
@@ -1097,7 +1132,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
                     if isinstance(N_30_cube, iris.cube.CubeList):
                         N_30_cube = N_30_cube[0]
                 else:
-                    N_30_cube= calculate_5mode_Nx(15.0e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube)
+                    N_30_cube= calculate_mode_Nx(15.0e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube)
                     if grid_resolution!='N96':
                         N_30_cube=regrid_cube(N_30_cube,target_cube)
                     N_30_cube.data
@@ -1109,7 +1144,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
                     if isinstance(N_50_cube, iris.cube.CubeList):
                         N_50_cube = N_50_cube[0]
                 else:
-                    N_50_cube= calculate_5mode_Nx(25.0e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube)
+                    N_50_cube= calculate_mode_Nx(25.0e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube)
                     if grid_resolution!='N96':
                         N_50_cube=regrid_cube(N_50_cube,target_cube)
                     N_50_cube.data
@@ -1129,7 +1164,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
                     if isinstance(N_3_cube, iris.cube.CubeList):
                         N_3_cube = N_3_cube[0]
                 else:
-                    N_3_cube= calculate_5mode_6bin_Nx(1.5e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube,N_bin_1,N_bin_2,N_bin_3,N_bin_4,N_bin_5,N_bin_6,bin_median_radii,bin_sigma_list)
+                    N_3_cube= calculate_mode_6bin_Nx(1.5e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube,N_bin_1,N_bin_2,N_bin_3,N_bin_4,N_bin_5,N_bin_6,bin_median_radii,bin_sigma_list)
                     if grid_resolution!='N96':
                         N_3_cube=regrid_cube(N_3_cube,target_cube)
                     N_3_cube.data
@@ -1141,7 +1176,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
                     if isinstance(N_30_cube, iris.cube.CubeList):
                         N_30_cube = N_30_cube[0]
                 else:
-                    N_30_cube= calculate_5mode_6bin_Nx(15.0e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube,N_bin_1,N_bin_2,N_bin_3,N_bin_4,N_bin_5,N_bin_6,bin_median_radii,bin_sigma_list)
+                    N_30_cube= calculate_mode_6bin_Nx(15.0e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube,N_bin_1,N_bin_2,N_bin_3,N_bin_4,N_bin_5,N_bin_6,bin_median_radii,bin_sigma_list)
                     if grid_resolution!='N96':
                         N_30_cube=regrid_cube(N_30_cube,target_cube)
                     N_30_cube.data
@@ -1153,17 +1188,17 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
                     if isinstance(N_50_cube, iris.cube.CubeList):
                         N_50_cube = N_50_cube[0]
                 else:
-                    N_50_cube= calculate_5mode_6bin_Nx(25.0e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube,N_bin_1,N_bin_2,N_bin_3,N_bin_4,N_bin_5,N_bin_6,bin_median_radii,bin_sigma_list)
+                    N_50_cube= calculate_mode_6bin_Nx(25.0e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube,N_bin_1,N_bin_2,N_bin_3,N_bin_4,N_bin_5,N_bin_6,bin_median_radii,bin_sigma_list)
                     if grid_resolution!='N96':
                         N_50_cube=regrid_cube(N_50_cube,target_cube)
                     N_50_cube.data
                     iris.save(N_50_cube,model_N_50_file)
-        if N_3_cube.data.shape[0]==85:
-            N_3_cube= N_3_cube[ilev,:]
-        if N_30_cube.data.shape[0]==85:
-            N_30_cube= N_30_cube[ilev,:]
-        if N_50_cube.data.shape[0]==85:
-            N_50_cube= N_50_cube[ilev,:]
+    if N_3_cube.data.shape[0]==85:
+        N_3_cube= N_3_cube[ilev,:]
+    if N_30_cube.data.shape[0]==85:
+        N_30_cube= N_30_cube[ilev,:]
+    if N_50_cube.data.shape[0]==85:
+        N_50_cube= N_50_cube[ilev,:]
     # standardize units before returning
     target_units = cf_units.Unit(var_units)
     # N3
@@ -1187,7 +1222,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
 
 
 
-def get_all_aerosol_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,grid_resolutions,target_cube,dust_treatments,var_cube_names,var_units):
+def get_all_aerosol_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,grid_resolutions,target_cube,dust_treatment_dictionary,var_cube_names,var_units, mode_setups):
     '''
     Read each year of model data and calculate seasonal means. Averaging happens elsewhere if l_average_model_years
     This function call read_or_calculate_Nx (defined above) and inserts model data cubes into dictionary structure
@@ -1205,14 +1240,15 @@ def get_all_aerosol_concentration_model_data(model_paths,month_list,season_list,
         model_years_local=model_years[imodel]
         suite_id=suite_ids[imodel]
         grid_resolution=grid_resolutions[imodel]
-        dust_treatment=dust_treatments[imodel]
         model_path=model_paths[imodel]
+        imode = int(mode_setups[imodel])
+        dust_treatment=dust_treatment_dictionary[mode_setups[imodel]]
         for imodel_year, model_year in enumerate(model_years_local):  ## Read model data for EACH YEAR (or single year) for EACH MODEL
             for imonth,month in enumerate(month_list):
                 print(month)
                 filepath_model_month = model_path +'/'+model_year+'/'+model_year+month+'/'  ## Atomic-MASS extraction, with soft, symbolic links containing long-form stash identifiers
                 print(filepath_model_month)
-                N_3_cube,N_30_cube,N_50_cube=read_or_calculate_Nx(model_year,month,model_path,dust_treatment,filepath_model_month,grid_resolution,target_cube,var_units)
+                N_3_cube,N_30_cube,N_50_cube=read_or_calculate_Nx(model_year,month,model_path,dust_treatment,filepath_model_month,grid_resolution,target_cube,var_units, imode)
                 CCN_3_all_models_months[suite_id][model_year][month]=N_3_cube
                 CCN_30_all_models_months[suite_id][model_year][month]=N_30_cube
                 CCN_50_all_models_months[suite_id][model_year][month]=N_50_cube
@@ -1325,7 +1361,7 @@ def get_obs_ilat_ilon_lists_for_plotting(month_season_list,df_unique_and_average
 
 
 
-def make_model_lists_w_obs_diffs(model_nested_dictionary,NMBF_dictionary,RMSE_dictionary,pearson_dictionary,supertitle,model,year,obs_ilat_list,obs_ilon_list,obs_subset,value_to_marker_mapping,free_or_nudged_text,month_season_list):
+def make_model_lists_w_obs_diffs(model_nested_dictionary,SNMB_dictionary,RMSE_dictionary,pearson_dictionary,supertitle,model,year,obs_ilat_list,obs_ilon_list,obs_subset,value_to_marker_mapping,free_or_nudged_text,month_season_list):
     '''
     Collate lists of data for plotting 3x2 sub-figures
     applies to all options a) model_obs difference, b) model_obs bias and c) model_model differences
@@ -1347,12 +1383,12 @@ def make_model_lists_w_obs_diffs(model_nested_dictionary,NMBF_dictionary,RMSE_di
         cube_local=model_nested_dictionary[model][year][month_season]
         cube_list.append(cube_local)
         ## Sometimes no values, so do not print if missing
-        if month_season in NMBF_dictionary[model][year]:
+        if month_season in SNMB_dictionary[model][year]:
             # RMSE and Pearson sometimes 'None'
             if RMSE_dictionary[model][year][month_season]!=None:
-                title = (f"[{month_season}]  \n" f"NMBF: {np.round(NMBF_dictionary[model][year][month_season], 1)}, " f"RMSE: {np.round(RMSE_dictionary[model][year][month_season], 1)}, " f"Pearson: {np.round(pearson_dictionary[model][year][month_season], 2)}")
+                title = (f"[{month_season}]  \n" f"SNMB: {np.round(SNMB_dictionary[model][year][month_season], 1)}, " f"RMSE: {np.round(RMSE_dictionary[model][year][month_season], 1)}, " f"Pearson: {np.round(pearson_dictionary[model][year][month_season], 2)}")
             else:
-                title = (f"[{month_season}]  \n" f"NMBF: {np.round(NMBF_dictionary[model][year][month_season], 1)}, " f"RMSE: N/A, Pearson: N/A")
+                title = (f"[{month_season}]  \n" f"SNMB: {np.round(SNMB_dictionary[model][year][month_season], 1)}, " f"RMSE: N/A, Pearson: N/A")
         else:
             title = (f"[{month_season}]  \n")
         title_list.append(title)

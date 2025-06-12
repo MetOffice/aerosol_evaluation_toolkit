@@ -43,6 +43,9 @@ import matplotlib.lines as mlines ## for adding bespoke markers to legends
 from scipy.stats import pearsonr 
 from scipy import stats
 from sklearn.metrics import r2_score
+import warnings ## to suppress specific, excessive runtime warnings
+from iris.warnings import IrisUserWarning
+from iris.warnings import IrisVagueMetadataWarning
 import itertools ## to efficiently handle model suite-id pairs
 
 ## add parent of 'aerosol_evaluation_toolkit' to sys.path for easy relative import
@@ -89,10 +92,14 @@ def main():
     extreme_variable_values_expected =1 # variable-specific, used to adjust colorbar limits of model with obs overlaid 
     extreme_value_for_diffs=0 ## variable-specific. Sets colorbar limits on model-obs difference comparison figures
     grid_resolutions=namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
-    dust_treatments=namelist_outputs['dust_treatment'] ## 'Bin' or 'Mode'
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
     if any(x != 'N96' for x in grid_resolutions):
         print('Need to regrid detected')
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
+    warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
+    warnings.filterwarnings("ignore", category=UserWarning, message="Unable to create instance of HybridHeightFactory. The source data contains no field(s) for 'orography'.")
+    warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     separator = '.'  # Custom separator for relative location identification (github requirement)
     target_path = os.path.join(work_dir, "target_cubes").replace(separator, '/')
     target_cube=iris.load(ukl.Obtain_name(target_path,'AOD_N96'))
@@ -182,15 +189,16 @@ def main():
         df_unique_and_averaged_observations_all_years_380=average_obs_w_proportion(df_observations_all_years_380,nobs_years)
         df_unique_and_averaged_observations_all_years_1020=average_obs_w_proportion(df_observations_all_years_1020,nobs_years)
         #####################################################################
-        ## Calculate NMBF and other error metrics for model-obs comparison
-        ## NMBF - positive implies model overestimates 
-        ## (normalization equalizes differences in low/high obs value comparisons)
+        ## Calculate SNMB and other error metrics for model-obs comparison
+        ## SNMB - positive implies model overestimates 
+        ## symmetric (b/w obs and model to avoid near-zero aplification)
+        ## (normalization equalizes differences in low/high obs value comparisons) - bounded -200 to 200
         ## RMSE - large error effects amplified by squaring
         ## Pearson correflation coefficient - strength of linear relationship b/w obs and model
         #####################################################################
-        #print(f'Order processed may not match shared order of month_season_mapping and dictionary levels, which is fine. NMBF values will be stored in correct dictionary level')
-        NMBF_380,RMSE_380,pearson_380= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_380,AOD380_all_models_seasons_averaged_years)
-        NMBF_1020,RMSE_1020,pearson_1020= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_1020,AOD1020_all_models_seasons_averaged_years)
+        #print(f'Order processed may not match shared order of month_season_mapping and dictionary levels, which is fine. SNMB values will be stored in correct dictionary level')
+        SNMB_380,RMSE_380,pearson_380= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_380,AOD380_all_models_seasons_averaged_years)
+        SNMB_1020,RMSE_1020,pearson_1020= calculate_station_error_metrics_all_models(df_unique_and_averaged_observations_all_years_1020,AOD1020_all_models_seasons_averaged_years)
         ###################################################################################
         ## Create 3x2 figures
         ## seasons (4 figures)
@@ -260,7 +268,7 @@ def main():
         ################################################################################
         for model,year_dictionaries in AOD380_all_models_seasons_averaged_years.items():
             for year, month_season_dictionaries in year_dictionaries.items():
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(AOD380_all_models_seasons_averaged_years,NMBF_380,RMSE_380,pearson_380,'AOD 380 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_380,obs_ilon_list_380,obs_subsets_380,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model]) ## lists of data cubes and sub-figure titles for plotting routine
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(AOD380_all_models_seasons_averaged_years,SNMB_380,RMSE_380,pearson_380,'AOD 380 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_380,obs_ilon_list_380,obs_subsets_380,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model]) ## lists of data cubes and sub-figure titles for plotting routine
                 ##############################################
                 ## Plot map of model values with observations overlaid
                 ##############################################
@@ -317,7 +325,7 @@ def main():
         ################################################
         for model,year_dictionaries in AOD1020_all_models_seasons_averaged_years.items():
             for year, month_season_dictionaries in year_dictionaries.items():
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(AOD1020_all_models_seasons_averaged_years,NMBF_1020,RMSE_1020,pearson_1020,'AOD 1020 nm  ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_1020,obs_ilon_list_1020,obs_subsets_1020,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model]) ## lists of data cubes and sub-figure titles for plotting routine
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(AOD1020_all_models_seasons_averaged_years,SNMB_1020,RMSE_1020,pearson_1020,'AOD 1020 nm  ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_1020,obs_ilon_list_1020,obs_subsets_1020,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model]) ## lists of data cubes and sub-figure titles for plotting routine
                 ######################################
                 ## AOD1020 map with observation overlay
                 ######################################
@@ -375,7 +383,7 @@ def main():
     ## used itertools.combinations to efficiently handle model pairs
     ###################################################
     extreme_variable_differences_expected=0 ## This may change b/w variables, but for AOD expectation is 0
-    if comparison_type!='model_obs': ## skip if no interest in model-to-model comparisons
+    if comparison_type!='model_obs' and nmodels>1: ## skip if no interest in model-to-model comparisons
         plot_dir= root_plot_path+'/evaluation_figures/'+model_file_names_combined+'/'#+model_file_str+'/'
         if not os.path.exists(plot_dir):
             make_path(plot_dir)
@@ -762,7 +770,7 @@ def get_all_AOD_model_data(AOD380_all_models_seasons,AOD1020_all_models_seasons,
 
 
 
-def make_model_lists_w_obs_diffs(model_nested_dictionary,NMBF_dictionary,RMSE_dictionary,pearson_dictionary,supertitle,model,year,obs_ilat_list,obs_ilon_list,obs_subset,value_to_marker_mapping,free_or_nudged_text):
+def make_model_lists_w_obs_diffs(model_nested_dictionary,SNMB_dictionary,RMSE_dictionary,pearson_dictionary,supertitle,model,year,obs_ilat_list,obs_ilon_list,obs_subset,value_to_marker_mapping,free_or_nudged_text):
     '''
     Collate lists of data for plotting 3x2 sub-figures
     versions for a) model_obs difference, b) model_obs bias and c) model_model differences
@@ -783,46 +791,46 @@ def make_model_lists_w_obs_diffs(model_nested_dictionary,NMBF_dictionary,RMSE_di
     cube5 = model_nested_dictionary[model][year]['Jul']
     cube_list = [cube0,cube1,cube2,cube3,cube4,cube5]
     ## error metrics with same structure as model data, for consistency of access        ## Sometimes no values, so do not print if missing
-    if 'Dec-Feb' in NMBF_dictionary[model][year]:
+    if 'Dec-Feb' in SNMB_dictionary[model][year]:
         if RMSE_dictionary[model][year]['Dec-Feb']!=None:
-            title0 ='[Dec-Feb]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Dec-Feb'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Dec-Feb'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Dec-Feb'],2))
+            title0 ='[Dec-Feb]  \n SNMB: '+str(np.round(SNMB_dictionary[model][year]['Dec-Feb'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Dec-Feb'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Dec-Feb'],2))
         else:
-            title0 ='[Dec-Feb]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Dec-Feb'],1))+', RMSE: N/A, Pearson: N/A'
+            title0 ='[Dec-Feb]  \n SNMB: '+str(np.round(SNMB_dictionary[model][year]['Dec-Feb'],1))+', RMSE: N/A, Pearson: N/A'
     else:
         title0 = (f"[Dec-Feb]  \n")
-    if 'Mar-May' in NMBF_dictionary[model][year]:
+    if 'Mar-May' in SNMB_dictionary[model][year]:
         if RMSE_dictionary[model][year]['Mar-May']!=None:
-            title1 ='[Mar-May] \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Mar-May'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Mar-May'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Mar-May'],2))
+            title1 ='[Mar-May] \n SNMB: '+str(np.round(SNMB_dictionary[model][year]['Mar-May'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Mar-May'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Mar-May'],2))
         else:
-            title1 ='[Mar-May]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Mar-May'],1))+', RMSE: N/A, Pearson: N/A'
+            title1 ='[Mar-May]  \n SNMB: '+str(np.round(SNMB_dictionary[model][year]['Mar-May'],1))+', RMSE: N/A, Pearson: N/A'
     else:
         title1 = (f"[Mar-May]  \n")
-    if 'Jun-Aug' in NMBF_dictionary[model][year]:
+    if 'Jun-Aug' in SNMB_dictionary[model][year]:
         if RMSE_dictionary[model][year]['Jun-Aug']!=None:
-            title2='[Jun-Aug]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Jun-Aug'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Jun-Aug'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Jun-Aug'],2))
+            title2='[Jun-Aug]  \n SNMB: '+str(np.round(SNMB_dictionary[model][year]['Jun-Aug'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Jun-Aug'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Jun-Aug'],2))
         else:
-            title2 ='[Jun-Aug]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Jun-Aug'],1))+', RMSE: N/A, Pearson: N/A'
+            title2 ='[Jun-Aug]  \n SNMB: '+str(np.round(SNMB_dictionary[model][year]['Jun-Aug'],1))+', RMSE: N/A, Pearson: N/A'
     else:
         title2 = (f"[Jun-Aug]  \n")
-    if 'Sep-Nov' in NMBF_dictionary[model][year]:
+    if 'Sep-Nov' in SNMB_dictionary[model][year]:
         if RMSE_dictionary[model][year]['Sep-Nov']!=None:
-            title3='[Sep-Nov] \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Sep-Nov'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Sep-Nov'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Sep-Nov'],2))
+            title3='[Sep-Nov] \n SNMB: '+str(np.round(SNMB_dictionary[model][year]['Sep-Nov'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Sep-Nov'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Sep-Nov'],2))
         else:
-            title3 ='[Sep-Nov]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Sep-Nov'],1))+', RMSE: N/A, Pearson: N/A'
+            title3 ='[Sep-Nov]  \n SNMB: '+str(np.round(SNMB_dictionary[model][year]['Sep-Nov'],1))+', RMSE: N/A, Pearson: N/A'
     else:
         title3 = (f"[Sep-Nov]  \n")
-    if 'Mar' in NMBF_dictionary[model][year]:
+    if 'Mar' in SNMB_dictionary[model][year]:
         if RMSE_dictionary[model][year]['Mar']!=None:
-            title4='[Mar] \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Mar'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Mar'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Mar'],2))
+            title4='[Mar] \n SNMB: '+str(np.round(SNMB_dictionary[model][year]['Mar'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Mar'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Mar'],2))
         else:
-            title4 ='[Mar]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Mar'],1))+', RMSE: N/A, Pearson: N/A'
+            title4 ='[Mar]  \n SNMB: '+str(np.round(SNMB_dictionary[model][year]['Mar'],1))+', RMSE: N/A, Pearson: N/A'
     else:
         title4 = (f"[Mar]  \n")
-    if 'Jul' in NMBF_dictionary[model][year]:
+    if 'Jul' in SNMB_dictionary[model][year]:
         if RMSE_dictionary[model][year]['Jul']!=None:
-            title5='[Jul] \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Jul'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Jul'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Jul'],2))
+            title5='[Jul] \n SNMB: '+str(np.round(SNMB_dictionary[model][year]['Jul'],1))+', RMSE: '+str(np.round(RMSE_dictionary[model][year]['Jul'],1))+', Pearson: '+str(np.round(pearson_dictionary[model][year]['Jul'],2))
         else:
-            title5 ='[Jul]  \n NMBF: '+str(np.round(NMBF_dictionary[model][year]['Jul'],1))+', RMSE: N/A, Pearson: N/A'
+            title5 ='[Jul]  \n SNMB: '+str(np.round(SNMB_dictionary[model][year]['Jul'],1))+', RMSE: N/A, Pearson: N/A'
     else:
         title4 = (f"[Jul]  \n")
     title_list=[title0,title1,title2,title3,title4,title5,supertitle]

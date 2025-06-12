@@ -20,7 +20,9 @@ for parent in current_path.parents:
 from aerosol_evaluation_toolkit.utilities.lognormal_functions import * ## lognornmal functions for size distribution aspect of N_X calculation if needed (may be written out as stash items, which is preferential)
 
 
-def calculate_5mode_Nx(radius_in_meters,number_conc_cubes,diameter_cubes,mode_dictionary,N_total):
+## LR - removed '5' from 5mode aspect of title. Should work for all casesm, so long as care taken to pass correct mode_dictionary (mode names and sigma values)
+
+def calculate_mode_Nx(radius_in_meters,number_conc_cubes,diameter_cubes,mode_dictionary,N_total):
     cubes_to_sum_less_than_x = []
     mode_dictionary_keys= mode_dictionary.keys()
     for mode in mode_dictionary_keys:
@@ -48,14 +50,15 @@ def calculate_5mode_Nx(radius_in_meters,number_conc_cubes,diameter_cubes,mode_di
 
 
 
-def cumulative_bin (ibin,radius_in_meters,cube,bin_median_radii,bin_sigma_list):
+def cumulative_bin(ibin,radius_in_meters,cube,bin_median_radii,bin_sigma_list):
     bin_radius=bin_median_radii[ibin]/1000000 ## convert from um to m
     bin_sigma=bin_sigma_list[ibin]
     less_than_d_X_bin= lognormal_cumulative(cube,radius_in_meters,bin_radius,bin_sigma)
     return(less_than_d_X_bin)
 
+## remove '5' from 5more b/c should work in all i_mode_setup cases
 
-def calculate_5mode_6bin_Nx(radius_in_meters,number_conc_cubes,diameter_cubes,mode_dictionary,N_total,N_bin_1,N_bin_2,N_bin_3,N_bin_4,N_bin_5,N_bin_6,bin_median_radii,bin_sigma_list):
+def calculate_mode_6bin_Nx(radius_in_meters,number_conc_cubes,diameter_cubes,mode_dictionary,N_total,N_bin_1,N_bin_2,N_bin_3,N_bin_4,N_bin_5,N_bin_6,bin_median_radii,bin_sigma_list):
     cubes_to_sum_less_than_x = []
     mode_dictionary_keys= mode_dictionary.keys()
     for mode in mode_dictionary_keys:

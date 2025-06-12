@@ -58,20 +58,25 @@ if [[ $1 -eq 0 ]]; then ## create sbatch file and submit - user to check .sbatch
 ##/default-current evironment load and additional modules from environment file - note only updates env if creation fails (||)
 module load scitools/default-current
 
+## N.B. OC and BC scripts will exit if all models use i_mode_setup==11     
 
-python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## -m runs script as a module, even though __init__.py indicates it is part of package
+##python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## -m runs script as a module, even though __init__.py indicates it is part of package
 python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
-python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2
-python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_map $2
-python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
-python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
+##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2
+##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_map $2
+##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
+##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
+##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter $2
 
+python -m aerosol_evaluation_toolkit.utilities.merge_pdfs $2
 
 EOF1
 
 sbatch $work_dir/$sbatch_filename.sbatch 
 
 echo N.B. Can use "squeue -u <USER>" to monitor the job. scancel to stop the job using the associated job_id
+echo N.B. aerosol_size_distribution script requires high-mem usage so must be run via slurm
+echo N.B. OC and BC scripts will fail if i_mode_setup==11
 
 elif [[ $1 -eq 1 ]]; then ## command line
 
@@ -84,7 +89,8 @@ elif [[ $1 -eq 1 ]]; then ## command line
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_map $2
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
-   
+    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter $2
+    python -m aerosol_evaluation_toolkit.utilities.merge_pdfs $2
 
 else
 	echo ERROR - Queue option $1 Not supported.

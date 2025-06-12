@@ -45,10 +45,10 @@ User needs to edit *'runs'* to point to suite-id
 Aerosol evaluation toolkit assumes output is stored on mass_dir crum, and assumes monthly mean output
 So, *'mass_dir'* and *'stream'* should not be altered
 
-However, *'save_dir'* should point to *github_root_path/../<user_path_to_model_data>/
+However, *'save_dir'* should point to *github_root_path/../<user_path_to_model_data>/*
 Note: the user-specified 'runs' variable will be used to create a folder in the above save_dir
 and a sub-folder 'atomic_output' will be created within the 'runs' folder at:
-*github_root_path/../<user_path_to_model_data>/$runs/atomic_output/
+*github_root_path/../<user_path_to_model_data>/$runs/atomic_output/*
 
 
 Years and months covered by the data *'T1'* and *'T2'* should be specified. The toolkit requires all 12 months of model data.

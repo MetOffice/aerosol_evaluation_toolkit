@@ -10,6 +10,9 @@ import sys
 from iris.analysis.maths import exponentiate, multiply, add, divide, IFunc, subtract
 import numpy as np
 from pathlib import Path
+import warnings ## to suppress specific, excessive runtime warnings
+from iris.warnings import IrisUserWarning
+from iris.warnings import IrisVagueMetadataWarning
 
 
 ## add parent of 'aerosol_evaluation_toolkit' to sys.path for easy relative import
@@ -43,6 +46,10 @@ air_pressure_function = IFunc(air_pressure_data_function, air_pressure_unit_func
 air_pressure_cube_root_function = IFunc(air_pressure_cube_root_data_function, air_pressure_cube_root_unit_function) # iris.analysis.IFunc to apply both functions (defined above) in series
 
 def calc_air_density_cube(filepath):
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
+    warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
+    warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     # Load data
     potential_temperature = iris.load(ukl.Obtain_name(filepath,'m01s00i004')) #Finds filenames that contain the given string within the filepath folder.
     if isinstance(potential_temperature, iris.cube.CubeList):
@@ -77,6 +84,10 @@ def calc_air_density_cube(filepath):
 
 
 def calc_air_density_cube_regrid(filepath,target_cube_path):
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
+    warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
+    warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     # Load data
     potential_temperature = iris.load(ukl.Obtain_name(filepath,'m01s00i004')) #Finds filenames that contain the given string within the filepath folder.
     if isinstance(potential_temperature, iris.cube.CubeList):

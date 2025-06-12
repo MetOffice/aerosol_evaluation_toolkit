@@ -122,67 +122,269 @@ for run in $runs; do
 	stash='34119' # 
 	run_script
 
+	stash='34122' #  Acc Ins for modal dust
+	run_script
+
+	stash='34124' # Coa Ins for modal dust
+	run_script
+
+
+
 #	continue
+
+
+## CLASSIC dust bin TOTAL concentration
+    stash='17257' ## mu g m-3
+    run_script
 
 ##  CLASSIC dust bin MMRs
         
-	stash='0431' # 
+	stash='0431' # bin 1
 	run_script
 
-	stash='0432' # 
+	stash='0432' # bin 2
 	run_script
 
-	stash='0433' # 
+	stash='0433' # bin 3
 	run_script
 
-	stash='0434' # 
+	stash='0434' #bin 4
 	run_script
 
-	stash='0435' # 
+	stash='0435' # bin 5
 	run_script
 
-	stash='0436' # 
+	stash='0436' # bin 6
 	run_script
+
+## DUST MMR MODES (kg kg-1)
+
+	stash='34112' # acc_sol - also 51112, etc. on pressure levels 
+	run_script
+
+	stash='34118' # cor_sol 
+	run_script
+
+	stash='34123' # acc_ins
+	run_script
+
+	stash='34125' # cor_ins
+	run_script
+
+	stash='34263' # sup_ins
+	run_script
+
+    stash='34262' ## sup_cor number concentration
+    run_script
+
+
+
+## DUST mass concentration (stash says kg m-3, so need to convert to ug m-3) MODES (chemical timesteps only?)
+    stash='38500' # acc_sol
+    run_script
+
+    stash='38501' # cor_sol
+    run_script
+
+    stash='38502' # acc_ins
+    run_script
+
+    stash='38503' # cor_ins
+    run_script
+
+    stash='38696' # sup_ins
+    run_script
+
+    stash='38697' ## sup_cor number concentration
+    run_script
+
+
+## CLASSIC dust surface deposition flux (total for 6 bins, dry and wet)
+
+    stash='3440' # kg m-2 s-1
+    run_script
+
+## CLASSIC dust deposition from all levels and bins, wet and dry (if 3440 not available) - all kg m-2 s-1
+## start w/ dry
+
+    stash='3441' # from level 1, bin 1
+    run_script
+
+    stash='3442' # from level 1, bin 2
+    run_script
+
+    stash='3443' # from level 1, bin 3
+    run_script
+
+    stash='3444' # from level 1, bin 4
+    run_script
+
+    stash='3445' # from level 1, bin 5
+    run_script
+
+    stash='3446' # from level 1, bin 6
+    run_script
+
+    stash='3451' # from level 2, bin 1
+    run_script
+
+    stash='3452' # from level 2, bin 2
+    run_script
+
+    stash='3453' # from level 2, bin 3
+    run_script
+
+    stash='3454' # from level 2, bin 4
+    run_script
+
+    stash='3455' # from level 2, bin 5
+    run_script
+
+    stash='3456' # from level 2, bin 6
+    run_script
+
+# LS Precip'n dust CLASSIC (kg m-2 s-1)
+
+    stash='4231' # bin 1
+    run_script
+
+    stash='4232' # bin 2
+    run_script
+
+    stash='4233' # bin 3
+    run_script
+
+    stash='4234' # bin 4
+    run_script
+
+    stash='4235' # bin 5
+    run_script
+
+    stash='4236' # bin 6
+    run_script
+
+# Convective Precip'n dust CLASSIC (kg m-2 s-1)
+
+    stash='5281' # bin 1
+    run_script
+
+    stash='5282' # bin 2
+    run_script
+
+    stash='5283' # bin 3
+    run_script
+
+    stash='5284' # bin 4
+    run_script
+
+    stash='5285' # bin 5
+    run_script
+
+    stash='5286' # bin 6
+    run_script
+
+
+
+
+
+## DUST DRY DEP MODES (moles s-1)
+    stash='38233' ## acc_sol
+    run_script
+
+    stash='38234' ## cor_sol
+    run_script
+
+    stash='38235' ## acc_ins
+    run_script
+
+    stash='38236' ## cor_ins
+    run_script
+
+    stash='38676' ## sup_ins
+    run_script
+
+## DUST MODAL wet deposition (mol s-1)
+
+    stash='38257' ## acc_sol
+    run_script
+
+    stash='38258' ## cor_sol
+    run_script
+
+    stash='38259' ## acc_ins
+    run_script
+
+    stash='38260' ## cor_ins
+    run_script
+
+    stash='38677' ## sup_ins
+    run_script
+
+
+
+## DUST MODAL impaction scavenging (mol s-1)
+
+    stash='38280' ## acc_sol
+    run_script
+
+    stash='38281' ## cor_sol
+    run_script
+
+    stash='38282' ## acc_ins
+    run_script
+
+    stash='38283' ## cor_ins
+    run_script
+
+    stash='38678' ## sup_ins
+    run_script
+
+
+
+## DUST total load (kg m-2) - entire column so not needed
+#    stash='38536'
+#    run_script
+
+
+
 
 ## atmospheric conditions
 
-     	tag='th'
+    tag='th'
 	stash='04' # potential temperature on theta levels
 	run_script
 
-        tag='P'
+    tag='P'
 	stash='0408' # pressure on theta levels
 	run_script
 
-        tag='qv'
+    tag='qv'
 	stash='010' # specific humidity (water vapour mass mixing ratio) on theta levels
 	run_script
 
-#       mode MMRs
+#   tag='aitken_mass' -- these are now referred to as free-tracers so presumably not what expected
+	#stash='33001' #
+	#run_script
 
-	tag='aitken_mass'
-	stash='33001' #
-	run_script
+	#tag='aitken_num'
+	#stash='33002' #
+	#run_script
 
-	tag='aitken_num'
-	stash='33002' #
-	run_script
+	#tag='accum_mass'
+	#stash='33003' #
+	#run_script
 
-	tag='accum_mass'
-	stash='33003' #
-	run_script
+	#tag='accum_num'
+	#stash='33004' #
+	#run_script
 
-	tag='accum_num'
-	stash='33004' #
-	run_script
+	#tag='coarse_mass'
+	#stash='33005' #
+	#run_script
 
-	tag='coarse_mass'
-	stash='33005' #
-	run_script
-
-	tag='coarse_num'
-	stash='33006' #
-	run_script
+	#tag='coarse_num'
+	#stash='33006' #
+	#run_script
 
 # CCN number concentrations (more accurate than values calculated from monthly mean number size distributions)
 

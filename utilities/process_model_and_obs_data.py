@@ -9,7 +9,9 @@ from iris.cube import CubeList
 import matplotlib.pyplot as plt
 import os  ## to check existence of paths
 import sys
+import math
 from pathlib import Path
+from sklearn.metrics import mean_squared_error
 
 ## add parent of 'aerosol_evaluation_toolkit' to sys.path for easy relative import
 current_path = Path(__file__).resolve()
@@ -480,7 +482,7 @@ def average_model_years(suite_ids,l_average_model_years,model_years,season_list,
 
 def calculate_station_error_metrics_all_models(obs_dataframe,model_dictionary): ## all model dictionaries, nested 
     '''
-    Calculate model - observation NMBF (and other metrics - RMSE and coefficient of determination, Pearson) and returns nested dictionaries with identical naming convention
+    Calculate model - observation SNMB (and other metrics - RMSE and coefficient of determination, Pearson) and returns nested dictionaries with identical naming convention
     to nested dictionary containing model data for potentially multuiple models (each treated distinctly here)
 
     Nested dictionary model layers may have as their year layer, individual years, or averaged years, 
@@ -492,17 +494,21 @@ def calculate_station_error_metrics_all_models(obs_dataframe,model_dictionary): 
     obs_data_local= obs_dataframe['value']
     obs_ilat_local= obs_dataframe['ilat']
     obs_ilon_local= obs_dataframe['ilon']
+    l_ilev = 0 ## logical to determine nature of dataframe passed in and thus how to process observations and model data
+    if 'ilev' in obs_dataframe:
+        obs_ilev_local = obs_dataframe['ilev']
+        l_ilev = 1
     obs_month_season_local = obs_dataframe['month_season']
     model_dict_local = model_dictionary
-    nmbf_results= {} ## empty dictionary, which will be filled with keys matching the original nested dictionary
+    snmb_results= {} ## empty dictionary, which will be filled with keys matching the original nested dictionary
     rmse_results= {} ## empty dictionary, which will be filled with keys matching the original nested dictionary
     pearson_results= {} 
     for model_name, model_specific_data in model_dictionary.items():  ## model_name is 1st level of dictionary
-        nmbf_results[model_name]= {} ## 2nd nested layer of dictionary
+        snmb_results[model_name]= {} ## 2nd nested layer of dictionary
         rmse_results[model_name]= {} ## 2nd nested layer of dictionary
         pearson_results[model_name]= {} ## 2nd nested layer of dictionary
         for year in model_specific_data.keys():
-            nmbf_results[model_name][year]= {} ## 3rd and final layer of dictionary - nmbf values here will be comparison of model data at same layer depth and position, to obs that match month_season
+            snmb_results[model_name][year]= {} ## 3rd and final layer of dictionary - snmb values here will be comparison of model data at same layer depth and position, to obs that match month_season
             rmse_results[model_name][year]= {} ## 3rd and final layer of dictionary 
             pearson_results[model_name][year]= {} ## 3rd and final layer of dictionary 
             model_year_data= model_specific_data[year] 
@@ -518,13 +524,21 @@ def calculate_station_error_metrics_all_models(obs_dataframe,model_dictionary): 
                     ## Get observation value and ilat, ilon
                     ilat = int(obs_ilat_local[iobs])
                     ilon = int(obs_ilon_local[iobs])
+                    if l_ilev==1:
+                        ilev = int(obs_ilev_local[iobs])
                     obs_value = obs_data_local[iobs]
                     # Try to get the model value for this lat/lon and month/season
                     try:
                         # Access the model data for the given month_season in this year
                         model_month_season_data = model_year_data[month_season]
-                        # Extract the model value for the current lat/lon
-                        model_value = model_month_season_data[ilat, ilon]
+                        # Extract the model value for the current lat/lon and possibly ilev
+                        if model_month_season_data.ndim==2:
+                            model_value = model_month_season_data[ilat, ilon]
+                        else: ## assume 3D model data
+                            if l_ilev==1:
+                                model_value = model_month_season_data[ilat, ilon, ilev]
+                            else:
+                                model_value = model_month_season_data[ilat, ilon, 0]
                         # Append values to the lists for error calculation
                         model_values.append(model_value.data)
                         obs_values.append(obs_value)
@@ -535,14 +549,14 @@ def calculate_station_error_metrics_all_models(obs_dataframe,model_dictionary): 
                 # Convert to numpy arrays for easy calculations
                 model_values = np.array(model_values)
                 obs_values = np.array(obs_values)
-                # Calculate NMBF for this year and month_season if there are valid data points
+                # Calculate SNMB for this year and month_season if there are valid data points
                 if len(model_values) > 0 and len(obs_values) > 0:
-                    # NMBF positive implies model overestimates - (normalization equalizes differences in low/high obs value comparisons)
-                    nmbf = np.sum(model_values - obs_values) / np.sum(model_values + obs_values) *100
-                    nmbf_results[model_name][year][month_season] = nmbf
+                    # SNMB positive implies model overestimates - (normalization equalizes differences in low/high obs value comparisons)
+                    snmb = np.sum(model_values - obs_values) / np.sum(model_values + obs_values) *100
+                    snmb_results[model_name][year][month_season] = snmb
                     if len(model_values) > 6 and len(obs_values) > 6:
                         # RMSE - large error effects amplified by squaring
-                        rmse = np.sqrt(np.sum((model_values - obs_values)**2))
+                        rmse = np.sqrt(mean_squared_error(model_values,obs_values))
                         rmse_results[model_name][year][month_season] = rmse
                         # Pearson correlation coefficient - strength of linear relationship b/w obs and model values -- expect positive correlation
                         pearson = np.corrcoef(obs_values,model_values)[0,1]
@@ -551,10 +565,287 @@ def calculate_station_error_metrics_all_models(obs_dataframe,model_dictionary): 
                         rmse_results[model_name][year][month_season] = None  # No data for this month_season
                         pearson_results[model_name][year][month_season] = None  # No data for this month_season
                 else:
-                    nmbf_results[model_name][year][month_season] = None  # No data for this month_season
+                    snmb_results[model_name][year][month_season] = None  # No data for this month_season
                     rmse_results[model_name][year][month_season] = None  # No data for this month_season
                     pearson_results[model_name][year][month_season] = None  # No data for this month_season
-    return(nmbf_results,rmse_results,pearson_results)
+    return(snmb_results,rmse_results,pearson_results)
+
+
+def calculate_station_error_metrics_all_models_ignore_month_season(obs_dataframe,model_dictionary,obs_month_season_list): ## all model dictionaries, nested 
+    '''
+    Calculate model - observation SNMB (and other metrics - RMSE and coefficient of determination, Pearson) and returns 2-level dictionaries for model/suite-id and year (ignoring month/season)
+    Only strings that match items in 'obs_month_season_list' will be processed - to avoid duplication using 1/2 years !! Must be unique
+
+    Observations are passed in as a pandas dataframe,  where obs ilat and ilon values (N96 grid) are used to identify appropriate model values for error calculations
+    '''
+    # extract dataframe columns needed for co-loactions with obs
+    obs_data_local= obs_dataframe['value']
+    obs_ilat_local= obs_dataframe['ilat']
+    obs_ilon_local= obs_dataframe['ilon']
+    obs_month_season_local = obs_dataframe['month_season']
+    l_ilev = 0 ## logical to determine nature of dataframe passed in and thus how to process observations and model data
+    if 'ilev' in obs_dataframe:
+        obs_ilev_local = obs_dataframe['ilev']
+        l_ilev = 1
+    model_dict_local = model_dictionary
+    snmb_results= {} ## empty dictionary, which will be filled with keys matching the original nested dictionary
+    rmse_results= {} ## empty dictionary, which will be filled with keys matching the original nested dictionary
+    pearson_results= {} 
+    for model_name, model_specific_data in model_dictionary.items():  ## model_name is 1st level of dictionary
+        snmb_results[model_name]= {} ## 2nd nested layer of dictionary
+        rmse_results[model_name]= {} ## 2nd nested layer of dictionary
+        pearson_results[model_name]= {} ## 2nd nested layer of dictionary
+        for year in model_specific_data.keys():
+            #snmb_results[model_name][year]= {} ## 3rd and final layer of dictionary - snmb values here will be comparison of model data at same layer depth and position, to obs that match month_season
+            #rmse_results[model_name][year]= {} ## 3rd and final layer of dictionary 
+            #pearson_results[model_name][year]= {} ## 3rd and final layer of dictionary 
+            model_year_data = model_specific_data[year] 
+            model_values = []
+            obs_values = []
+            for month_season in obs_month_season_list: #set(obs_month_season_local): ## set used to identify unique elements of obs month_seasons df column
+                print(f'Processing model {model_name}, for year {year} and month_season {month_season}')
+                for iobs in np.arange(len(obs_data_local)):
+                    ## Only process model values where the observation matches the current month_season value
+                    if obs_month_season_local[iobs]!= month_season:
+                        continue
+                    ## Get observation value and ilat, ilon
+                    ilat = int(obs_ilat_local[iobs])
+                    ilon = int(obs_ilon_local[iobs])
+                    if l_ilev==1:
+                        ilev = int(obs_ilev_local[iobs])
+                    obs_value = obs_data_local[iobs]
+                    # Try to get the model value for this lat/lon and month/season
+                    try:
+                        # Access the model data for the given month_season in this year
+                        model_month_season_data = model_year_data[month_season]
+                        # Extract the model value for the current lat/lon and possibly ilev
+                        if model_month_season_data.ndim==2:
+                            model_value = model_month_season_data[ilat, ilon]
+                        else: ## assume 3D model data
+                            if l_ilev==1:
+                                model_value = model_month_season_data[ilat, ilon, ilev]
+                            else:
+                                model_value = model_month_season_data[ilat, ilon, 0]
+                        # Append values to the lists for error calculation
+                        model_values.append(model_value.data)
+                        obs_values.append(obs_value)
+                    except (KeyError, IndexError) as e:
+                        # Skip if there's an issue accessing model data
+                        print(f"Skipping: Model data not found for model: {model_name}, year: {year}, month_season: {month_season}, ilat: {ilat}, ilon: {ilon}")
+                        continue
+            # Convert to numpy arrays for easy calculations
+            model_values = np.array(model_values)
+            obs_values = np.array(obs_values)
+            # Calculate SNMB for this year if there are valid data points
+            if len(model_values) > 0 and len(obs_values) > 0:
+                # SNMB positive implies model overestimates - (normalization equalizes differences in low/high obs value comparisons)
+                snmb = np.sum(model_values - obs_values) / np.sum(model_values + obs_values) *100
+                snmb_results[model_name][year] = snmb
+                if len(model_values) > 6 and len(obs_values) > 6:
+                    # RMSE - large error effects amplified by squaring
+                    rmse = np.sqrt(mean_squared_error(model_values,obs_values))
+                    rmse_results[model_name][year] = rmse
+                    # Pearson correlation coefficient - strength of linear relationship b/w obs and model values -- expect positive correlation
+                    pearson = np.corrcoef(obs_values,model_values)[0,1]
+                    pearson_results[model_name][year] = pearson
+                else:
+                    rmse_results[model_name][year] = None  # No data
+                    pearson_results[model_name][year] = None  # No data
+            else:
+                snmb_results[model_name][year] = None  # No data
+                rmse_results[model_name][year] = None  # No data
+                pearson_results[model_name][year] = None  # No data
+    return(snmb_results,rmse_results,pearson_results)
+
+
+
+def calculate_station_error_metrics_all_models_with_log10(obs_dataframe,model_dictionary): ## all model dictionaries, nested 
+    '''
+    Calculate model - observation errors suitable for log10 space
+    1/ log_SNMB - similar to SNMB but in log10 space
+    2/ log_RMSE - just log10 before RMSE
+    3/ log_Pearson - just log10 prior to pearson correlation coefficient calculation. Suitable for verifying proportional relationships (across scales)
+
+    returns nested dictionaries with identical naming convention
+    to nested dictionary containing model data for potentially multuiple models (each treated distinctly here)
+
+    Nested dictionary model layers may have as their year layer, individual years, or averaged years, 
+    with appropriate string identifiers (see average_model_years and calculate_model_multiyear_mean functions)
+    
+    Observations are passed in as a pandas dataframe,  where obs ilat and ilon values (N96 grid) are used to identify appropriate model values for error calculations
+    '''
+    # extract dataframe columns needed for co-loactions with obs
+    obs_data_local= obs_dataframe['value']
+    obs_ilat_local= obs_dataframe['ilat']
+    obs_ilon_local= obs_dataframe['ilon']
+    l_ilev = 0 ## logical to determine nature of dataframe passed in and thus how to process observations and model data
+    if 'ilev' in obs_dataframe:
+        obs_ilev_local = obs_dataframe['ilev']
+        l_ilev = 1
+    obs_month_season_local = obs_dataframe['month_season']
+    model_dict_local = model_dictionary
+    log_snmb_results= {} ## empty dictionary, which will be filled with keys matching the original nested dictionary
+    log_rmse_results= {} ## empty dictionary, which will be filled with keys matching the original nested dictionary
+    log_pearson_results= {} 
+    for model_name, model_specific_data in model_dictionary.items():  ## model_name is 1st level of dictionary
+        log_snmb_results[model_name]= {} ## 2nd nested layer of dictionary
+        log_rmse_results[model_name]= {} ## 2nd nested layer of dictionary
+        log_pearson_results[model_name]= {} ## 2nd nested layer of dictionary
+        for year in model_specific_data.keys():
+            log_snmb_results[model_name][year]= {} ## 3rd and final layer of dictionary - snmb values here will be comparison of model data at same layer depth and position, to obs that match month_season, both on log10 scale
+            log_rmse_results[model_name][year]= {} ## 3rd and final layer of dictionary 
+            log_pearson_results[model_name][year]= {} ## 3rd and final layer of dictionary 
+            model_year_data= model_specific_data[year] 
+            for month_season in set(obs_month_season_local): ## set used to identify unique elements of obs month_seasons df column
+                print(f'Processing log10 values from model {model_name}, for year {year} and month_season {month_season}')
+                ## initialize lists for appending values that need comparison for this model / year / month_season comparison
+                log_model_values= []
+                log_obs_values= []
+                for iobs in np.arange(len(obs_data_local)):
+                    ## Only process model values where the observation matches the current month_season value
+                    if obs_month_season_local[iobs]!= month_season:
+                        continue
+                    ## Get observation value and ilat, ilon
+                    ilat = int(obs_ilat_local[iobs])
+                    ilon = int(obs_ilon_local[iobs])
+                    if l_ilev==1:
+                        ilev = int(obs_ilev_local[iobs])
+                    obs_value = obs_data_local[iobs]
+                    # Try to get the model value for this lat/lon and month/season
+                    try:
+                        # Access the model data for the given month_season in this year
+                        model_month_season_data = model_year_data[month_season]
+                        # Extract the model value for the current lat/lon and possibly ilev
+                        if model_month_season_data.ndim==2:
+                            model_value = model_month_season_data[ilat, ilon]
+                        else: ## assume 3D model data
+                            if l_ilev==1:
+                                model_value = model_month_season_data[ilat, ilon, ilev]
+                            else:
+                                model_value = model_month_season_data[ilat, ilon, 0]
+                        # Append values to the lists for error calculation
+                        log_model_values.append(math.log10(model_value.data))
+                        log_obs_values.append(math.log10(obs_value))
+                    except (KeyError, IndexError) as e:
+                        # Skip if there's an issue accessing model data
+                        print(f"Skipping: Model data not found for model: {model_name}, year: {year}, month_season: {month_season}, ilat: {ilat}, ilon: {ilon}")
+                        continue
+                # Convert to numpy arrays for easy calculations
+                model_values = np.array(log_model_values)
+                obs_values = np.array(log_obs_values)
+                # Calculate SNMB for this year and month_season if there are valid data points
+                if len(model_values) > 0 and len(obs_values) > 0:
+                    # SNMB positive implies model overestimates - (normalization equalizes differences in low/high obs value comparisons)
+                    log_snmb = np.sum(model_values - obs_values) / np.sum(model_values + obs_values) *100
+                    log_snmb_results[model_name][year][month_season] = log_snmb
+                    if len(model_values) > 6 and len(obs_values) > 6:
+                        # RMSE - large error effects amplified by squaring
+                        log_rmse = np.sqrt(mean_squared_error(model_values,obs_values))
+                        log_rmse_results[model_name][year][month_season] = log_rmse
+                        # Pearson correlation coefficient - strength of linear relationship b/w obs and model values -- expect positive correlation
+                        log_pearson = np.corrcoef(obs_values,model_values)[0,1]
+                        log_pearson_results[model_name][year][month_season] = log_pearson
+                    else:
+                        log_rmse_results[model_name][year][month_season] = None  # No data for this month_season
+                        log_pearson_results[model_name][year][month_season] = None  # No data for this month_season
+                else:
+                    log_snmb_results[model_name][year][month_season] = None  # No data for this month_season
+                    log_rmse_results[model_name][year][month_season] = None  # No data for this month_season
+                    log_pearson_results[model_name][year][month_season] = None  # No data for this month_season
+    return(log_snmb_results,log_rmse_results,log_pearson_results)
+
+
+def calculate_station_error_metrics_all_models_ignore_month_season_with_log10(obs_dataframe,model_dictionary,obs_month_season_list): ## all model dictionaries, nested 
+    '''
+    Calculate model - observation error metrics suitable for log10 space
+    1/ log_SNMB - similar to SNMB but in log10 space
+    2/ log_RMSE - just log10 before RMSE
+    3/ log_Pearson - just log10 prior to pearson correlation coefficient calculation. Suitable for verifying proportional relationships (across scales)
+
+    returns 2-level dictionaries for model/suite-id and year (ignoring month/season)
+    Only strings that match items in 'obs_month_season_list' will be processed - to avoid duplication using 1/2 years !! Must be unique
+
+    Observations are passed in as a pandas dataframe,  where obs ilat and ilon values (N96 grid) are used to identify appropriate model values for error calculations
+    '''
+    # extract dataframe columns needed for co-loactions with obs
+    obs_data_local= obs_dataframe['value']
+    obs_ilat_local= obs_dataframe['ilat']
+    obs_ilon_local= obs_dataframe['ilon']
+    obs_month_season_local = obs_dataframe['month_season']
+    l_ilev = 0 ## logical to determine nature of dataframe passed in and thus how to process observations and model data
+    if 'ilev' in obs_dataframe:
+        obs_ilev_local = obs_dataframe['ilev']
+        l_ilev = 1
+    model_dict_local = model_dictionary
+    log_snmb_results= {} ## empty dictionary, which will be filled with keys matching the original nested dictionary
+    log_rmse_results= {} ## empty dictionary, which will be filled with keys matching the original nested dictionary
+    log_pearson_results= {} 
+    for model_name, model_specific_data in model_dictionary.items():  ## model_name is 1st level of dictionary
+        log_snmb_results[model_name]= {} ## 2nd nested layer of dictionary
+        log_rmse_results[model_name]= {} ## 2nd nested layer of dictionary
+        log_pearson_results[model_name]= {} ## 2nd nested layer of dictionary
+        for year in model_specific_data.keys():
+            #log_snmb_results[model_name][year]= {} ## 3rd and final layer of dictionary - snmb values here will be comparison of model data at same layer depth and position, to obs that match month_season
+            #log_rmse_results[model_name][year]= {} ## 3rd and final layer of dictionary 
+            #log_pearson_results[model_name][year]= {} ## 3rd and final layer of dictionary 
+            model_year_data = model_specific_data[year] 
+            log_model_values = []
+            log_obs_values = []
+            for month_season in obs_month_season_list: #set(obs_month_season_local): ## set used to identify unique elements of obs month_seasons df column
+                print(f'Processing model {model_name}, for year {year} and month_season {month_season}')
+                for iobs in np.arange(len(obs_data_local)):
+                    ## Only process model values where the observation matches the current month_season value
+                    if obs_month_season_local[iobs]!= month_season:
+                        continue
+                    ## Get observation value and ilat, ilon
+                    ilat = int(obs_ilat_local[iobs])
+                    ilon = int(obs_ilon_local[iobs])
+                    if l_ilev==1:
+                        ilev = int(obs_ilev_local[iobs])
+                    obs_value = obs_data_local[iobs]
+                    # Try to get the model value for this lat/lon and month/season
+                    try:
+                        # Access the model data for the given month_season in this year
+                        model_month_season_data = model_year_data[month_season]
+                        # Extract the model value for the current lat/lon and possibly ilev
+                        if model_month_season_data.ndim==2:
+                            model_value = model_month_season_data[ilat, ilon]
+                        else: ## assume 3D model data
+                            if l_ilev==1:
+                                model_value = model_month_season_data[ilat, ilon, ilev]
+                            else:
+                                model_value = model_month_season_data[ilat, ilon, 0]
+                        # Append values to the lists for error calculation
+                        log_model_values.append(math.log10(model_value.data))
+                        log_obs_values.append(math.log10(obs_value))
+                    except (KeyError, IndexError) as e:
+                        # Skip if there's an issue accessing model data
+                        print(f"Skipping: Model data not found for model: {model_name}, year: {year}, month_season: {month_season}, ilat: {ilat}, ilon: {ilon}")
+                        continue
+            # Convert to numpy arrays for easy calculations
+            model_values = np.array(log_model_values)
+            obs_values = np.array(log_obs_values)
+            # Calculate SNMB for this year if there are valid data points
+            if len(model_values) > 0 and len(obs_values) > 0:
+                # SNMB positive implies model overestimates - (normalization equalizes differences in low/high obs value comparisons)
+                log_snmb = np.sum(model_values - obs_values) / np.sum(model_values + obs_values) *100
+                log_snmb_results[model_name][year] = log_snmb
+                if len(model_values) > 6 and len(obs_values) > 6:
+                    # RMSE - large error effects amplified by squaring
+                    log_rmse = np.sqrt(mean_squared_error(model_values,obs_values))
+                    log_rmse_results[model_name][year] = log_rmse
+                    # Pearson correlation coefficient - strength of linear relationship b/w obs and model values -- expect positive correlation
+                    log_pearson = np.corrcoef(obs_values,model_values)[0,1]
+                    log_pearson_results[model_name][year] = log_pearson
+                else:
+                    log_rmse_results[model_name][year] = None  # No data
+                    log_pearson_results[model_name][year] = None  # No data
+            else:
+                log_snmb_results[model_name][year] = None  # No data
+                log_rmse_results[model_name][year] = None  # No data
+                log_pearson_results[model_name][year] = None  # No data
+    return(log_snmb_results,log_rmse_results,log_pearson_results)
+
 
 
 

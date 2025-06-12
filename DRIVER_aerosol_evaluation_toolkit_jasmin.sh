@@ -57,13 +57,14 @@ module load jaspy
 
 export MPLBACKEND=agg #Needed for plotting to work on the queue machines (see https://help.jasmin.ac.uk/article/4733-matplotlib). Could instead put matplotlib.use('agg') after import matplotlib in the Python code
 
+python -m aerosol_evaluation_toolkit.evaluation_functions.plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter $2
 python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## -m runs script as a module, even though __init__.py indicates it is part of package
 python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
 python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2    
 python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_map $2
 python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
 python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
-
+python -m aerosol_evaluation_toolkit.utilities.merge_pdfs $2
 
 EOF1
 
@@ -73,13 +74,14 @@ echo N.B. Can use "squeue -u <USER>" to monitor the job. scancel to stop the job
 
 elif [[ $1 -eq 1 ]]; then ## slurm batch script (recommended)
     #Run the Python script directly on the interactive terminal
+    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter $2
     python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## additional functions follow or commented out. Currently no need for $2
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2    
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_map $2
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
-
+    python -m aerosol_evaluation_toolkit.utilities.merge_pdfs $2
 
 else
 	echo ERROR - Queue option $1 Not supported.

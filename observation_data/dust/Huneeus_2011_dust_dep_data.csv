@@ -1,0 +1,85 @@
+IDX,Location,Latitude,Longitude,Deposition,Period,DataSet,Region,IDX_2,Colour
+56,GBZ4,-2.18,-9.9,1.2,Present,SedimentTrap,EqAtlantic,21,Black
+59,GBN3upper,1.79,-11.13,4.3,Present,SedimentTrap,EqAtlantic,24,Black
+63,CV1upper,11.48,-21.02,22.62,Present,SedimentTrap,EqAtlantic,28,Black
+8,Fanning,3.9,-159.3,0.09,1981-1987,Ginoux,WPacific,B,Brown
+61,PB2,5.37,-85.58,4.8,Present,SedimentTrap,WPacific,26,Brown
+6,Oahu,21.3,-157.6,0.42,1981-1987,Ginoux,WPacific,D,Brown
+4,Midway,28.2,-177.35,0.6,1981-1987,Ginoux,WPacific,F,Brown
+91,P,50,-144.98,0.3,Present,SedimentTrap,WPacific,66,Brown
+26,RossSea3,-76.45,-175.52,0.003,Present,Mahowald,SOcean,1,Dark Blue
+38,PrinceElizabethLand5,-75.85,71.5,0.0009,Present,Mahowald,SOcean,2,Dark Blue
+25,RossSea2,-75,-170.67,0.003,Present,Mahowald,SOcean,3,Dark Blue
+37,PrinceElizabethLand4,-74.9,74.52,0.001,Present,Mahowald,SOcean,4,Dark Blue
+36,PrinceElizabethLand3,-73.43,76.52,0.002,Present,Mahowald,SOcean,5,Dark Blue
+35,PrinceElizabethLand2,-70.57,76.9,0.002,Present,Mahowald,SOcean,6,Dark Blue
+24,RossSea1,-69.52,170.6,0.002,Present,Mahowald,SOcean,7,Dark Blue
+34,PrinceElizabethLand1,-66.3,75.72,0.002,Present,Mahowald,SOcean,8,Dark Blue
+33,PrydzBay3,-66.12,75.32,0.002,Present,Mahowald,SOcean,9,Dark Blue
+31,PrydzBay1,-65.57,74.98,0.002,Present,Mahowald,SOcean,10,Dark Blue
+29,DumontAntartica3,-64.97,141.45,0.0009,Present,Mahowald,SOcean,11,Dark Blue
+30,DumontAntartica4,-64.93,141.25,0.0009,Present,Mahowald,SOcean,12,Dark Blue
+51,WeddellSea,-64.93,-2.59,0.52,Present,SedimentTrap,SOcean,13,Dark Blue
+32,PrydzBay2,-64.9,75,0.003,Present,Mahowald,SOcean,14,Dark Blue
+28,DumontAntartica2,-64.88,141.07,0.0009,Present,Mahowald,SOcean,15,Dark Blue
+27,DumontAntartica1,-64.6,140.33,0.0006,Present,Mahowald,SOcean,16,Dark Blue
+62,M5,10,65,1.5,Present,SedimentTrap,IndianOc,27,Dark Green
+65,Cast,14.48,64.77,4.3,Present,SedimentTrap,IndianOc,30,Dark Green
+66,East,15.47,68.75,7.4,Present,SedimentTrap,IndianOc,31,Dark Green
+67,M4,15.98,61.5,4.5,Present,SedimentTrap,IndianOc,32,Dark Green
+68,Wast,16.25,60.47,6.1,Present,SedimentTrap,IndianOc,33,Dark Green
+69,M2M3,17.4,58.8,12.4,Present,SedimentTrap,IndianOc,34,Dark Green
+53,WR1,-20.05,9.16,4.03,Present,SedimentTrap,SAtlantic,18,Light Blue
+40,Eilat,29.52,34.92,5.83,Present,Mahowald,Europe,44,Light Green
+42,DeadSea,31.5,35.3,44.57,Present,Mahowald,MEast,46,Light Green
+16,TelAviv,32,34.5,30,1972,Ginoux,Europe,G,Light Green
+43,LakeKinneret,32.7,35.5,285.71,Present,Mahowald,Europe,49,Light Green
+44,Crete,35.2,24.8,21.26,Present,Mahowald,Europe,53,Light Green
+47,Sspain,36.3,-5.4,22.8,Present,Mahowald,Europe,54,Light Green
+3,Spain,41.8,2.3,5.3,1987-1990,Ginoux,Europe,I,Light Green
+23,Corsica,42,9,15.43,Present,Mahowald,Europe,57,Light Green
+45,SEFrance1,43.5,4.8,11.31,Present,Mahowald,Europe,59,Light Green
+46,SEFrance2,43.6,7.3,1.8,Present,Mahowald,Europe,60,Light Green
+50,SEFrance3,43.6,7.3,32,Present,Mahowald,Europe,61,Light Green
+2,FrenchAlps,45.5,6.5,2.1,1955-1985,Ginoux,Europe,J,Light Green
+70,EumeliMesotropic,18.5,-21.08,18.74,Present,SedimentTrap,NAtlantic,35,Orange
+71,BOSF1,19,-20.17,21.55,Present,SedimentTrap,NAtlantic,36,Orange
+72,CB1-1,20.92,-19.74,20.17,Present,SedimentTrap,NAtlantic,37,Orange
+73,EumeliOligotropic,21.05,-31.17,3.73,Present,SedimentTrap,NAtlantic,38,Orange
+74,CB2-1,21.15,-20.69,20.09,Present,SedimentTrap,NAtlantic,39,Orange
+75,22N25W,21.93,-25.23,6.7,Present,SedimentTrap,NAtlantic,40,Orange
+76,25N23W,24.55,-22.83,5.21,Present,SedimentTrap,NAtlantic,41,Orange
+5,Miami,25.75,-80.25,1.62,1982-1983,Ginoux,NAtlantic,E,Orange
+77,28N22W,28,-21.98,2.4,Present,SedimentTrap,NAtlantic,42,Orange
+78,CI1upper,29.11,-15.45,4.15,Present,SedimentTrap,NAtlantic,43,Orange
+80,ST,31.55,-24.67,2.36,Present,SedimentTrap,NAtlantic,47,Orange
+81,Sargasso,32.08,-64.25,1.9,Present,SedimentTrap,NAtlantic,48,Orange
+82,L1-93,33.15,-21.98,1.76,Present,SedimentTrap,NAtlantic,50,Orange
+83,34N21W,33.82,-21.02,4.75,Present,SedimentTrap,NAtlantic,51,Orange
+89,48N21W-1,47.72,-20.87,3.1,Present,SedimentTrap,NAtlantic,64,Orange
+90,48N21W-2,47.83,-19.5,2.8,Present,SedimentTrap,NAtlantic,65,Orange
+49,Eiderstedt,54.3,-8.6,1.57,Present,Mahowald,NAtlantic,67,Orange
+48,Nordsea,54.42,-7.2,2.09,Present,Mahowald,NAtlantic,68,Orange
+21,Byrd,-75,-120,0.003,Present,IceCore,Antartica,a,Dark Blue
+22,Huascaran,-9,-78,0.2,Present,IceCore,SAmerica,b,Brown
+18,Dye3,65,-44,0.02,Present,IceCore,Greenland,c,Pink
+19,Renland,71,-27,0.06,Present,IceCore,Greenland,d,Pink
+20,GRIP,73,-38,0.008,Present,IceCore,Greenland,e,Pink
+17,CampCentury,77,-61,0.04,Present,IceCore,Greenland,f,Pink
+15,Taklimakan,40,85,450,1994,Ginoux,Asia,H,Purple
+52,Site13Shallow,-35.52,161,1.24,Present,SedimentTrap,EPacific,17,Red
+14,NewZealand,-34.5,172.75,0.14,1983,Ginoux,EPacific,A,Red
+54,Site12Shallow,-17.76,154.83,0.4,Present,SedimentTrap,EPacific,19,Red
+55,Site11Shallow,-12.99,155.99,0.73,Present,SedimentTrap,EPacific,20,Red
+57,CEPS03upper,0,175,0.825,Present,SedimentTrap,EPacific,22,Red
+58,Site10,1.22,160.57,0.84,Present,SedimentTrap,EPacific,23,Red
+60,ECC-T,5.01,138.83,0.57,Present,SedimentTrap,EPacific,25,Red
+7,Enewetak,11.3,162.3,0.44,1981-1987,Ginoux,EPacific,C,Red
+64,NEC-T,12.02,134.29,0.11,Present,SedimentTrap,EPacific,29,Red
+79,Site6,30,175,3,Present,SedimentTrap,EPacific,45,Red
+84,Site5upper,34.42,177.74,3.25,Present,SedimentTrap,EPacific,52,Red
+85,Site7upper,37.4,174.95,8.77,Present,SedimentTrap,EPacific,55,Red
+86,WP-3,40,145.43,7.32,Present,SedimentTrap,EPacific,56,Red
+41,Sapporo,43.1,141.3,5.2,Present,Mahowald,EPacific,58,Red
+87,Site8,46.12,175.03,4.09,Present,SedimentTrap,EPacific,62,Red
+88,NP-B,46.82,162.12,0.86,Present,SedimentTrap,EPacific,63,Red
