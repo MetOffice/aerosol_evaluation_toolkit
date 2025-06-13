@@ -45,8 +45,8 @@ if [[ $1 -eq 0 ]]; then ## command line (testing)
 #SBATCH --time=10:00:00
 #SBATCH --mem=1000000M
 #SBATCH --account=ukca
-#SBATCH --partition=highres
-#SBATCH --qos=memres
+#SBATCH --partition=standard
+#SBATCH --qos=standard
 #SBATCH --output=$work_dir/aerosol_evaluation_toolkit_queue_logs/%x.o
 #SBATCH --error=$work_dir/aerosol_evaluation_toolkit_queue_logs/%x.e
 
