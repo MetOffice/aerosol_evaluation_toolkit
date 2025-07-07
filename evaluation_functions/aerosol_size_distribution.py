@@ -440,7 +440,7 @@ def main():
                         if obs_lon>0:
                             lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon) ## any cube from model, but observations define the ilat, ilon pair
                         else:
-                            lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lon+360)
+                            lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon+360)
                         sum_index+=1
                     else: ## 2nd or further observations w/ same name/month combination
                         obs_year_str=obs_year_str+'_'+df_observations['year'][iobs]
@@ -463,7 +463,7 @@ def main():
                     model_year_list_for_plot=[model_year_str]
                     model_version_list_for_plot = [model_version[imodel]]
                     free_or_nudged_list_for_plot = [free_or_nudged[imodel]]
-                    mode_setups_list_for_plot = dict(zip(suite_id_list_for_plot,mode_setups[imodel]))
+                    mode_setups_list_for_plot = [dict(zip(suite_id_list_for_plot,mode_setups[imodel]))]
                     plot_number_size_distribution(diameters_all_models_obsmonths_w_averaging, number_conc_cubes_all_models_obsmonths_w_averaging, dust_bins_all_models_obsmonths_w_averaging, obs_ilev, obs_ilat, obs_ilon, pdf, mode_configurations, mode_setups_list_for_plot, bin_median_radii, bin_sigma_list, obs_name, month_title, obs_year_str, obs_dp_mid, obs_nsd, obs_nsd_16pc, obs_nsd_84pc, df_observations, l_plot_modes, model_colors, model_year_str, model_version_list_for_plot, model_year_list_for_plot, suite_id_list_for_plot, free_or_nudged_list_for_plot, iobs,bin_names_to_colors,bin_names)
         ###############################################################################################################
         ## 4th case; comparison_type=='model-obs' but treating l_average_obs_years cases that did not need averaging 
@@ -499,14 +499,14 @@ def main():
                 if obs_lon>0:
                     lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon) ## any cube from model, but observations define the ilat, ilon pair
                 else:
-                    lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lon+360)
+                    lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon+360)
                 for imodel,model_name in enumerate(suite_ids): 
                     model_year_str= model_years_w_averaging[imodel][0] ## b/c possilbe multi-year averaging occured above - no need for directly comparable obs/model years (to expand set of observations used)
                     suite_id_list_for_plot=[model_name] # overly complicated for this case, but fits complexity needed in general
                     model_year_list_for_plot=[model_year_str]
                     model_version_list_for_plot = [model_version[imodel]]
                     free_or_nudged_list_for_plot = [free_or_nudged[imodel]]
-                    mode_setups_list_for_plot = dict(zip(suite_id_list_for_plot,mode_setups[imodel]))
+                    mode_setups_list_for_plot = [dict(zip(suite_id_list_for_plot,mode_setups[imodel]))]
                     plot_number_size_distribution(diameters_all_models_obsmonths_w_averaging, number_conc_cubes_all_models_obsmonths_w_averaging, dust_bins_all_models_obsmonths_w_averaging, obs_ilev, obs_ilat, obs_ilon, pdf, mode_configurations, mode_setups_list_for_plot, bin_median_radii, bin_sigma_list, obs_name, month_title, obs_year_str, obs_dp_mid, obs_nsd, obs_nsd_16pc, obs_nsd_84pc, df_observations, l_plot_modes, model_colors, model_file_str, model_version_list_for_plot, model_year_list_for_plot, suite_id_list_for_plot, free_or_nudged_list_for_plot, iobs,bin_names_to_colors,bin_names)
     pdf.close()
 
