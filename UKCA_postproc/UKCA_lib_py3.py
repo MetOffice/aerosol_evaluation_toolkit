@@ -228,11 +228,15 @@ def Obtain_name(folder,string,end=0,just_one=0):
     else:
         return names
 
-#def get_label(mmr_stashcodes,cube): #DPG - function to replace this bit of code for easy changing in the future if needed.
+## some poorly-defined stash items do not have long_name, etc. in testing. So, return unknown if needed.
 def get_label(mode_names,cube): #DPG - function to replace this bit of code for easy changing in the future if needed.
-#        label = [mode for mode in mmr_stashcodes.keys() if "_"+mode.lower() in cube.long_name.lower()][0]
+    long_name = getattr(cube, 'long_name', None)
+    if long_name: 
         label = [mode for mode in mode_names if "_"+mode.lower() in cube.long_name.lower()][0]
-        return(label.lower())
+        if label:
+            #return label[0].lower()
+            return label.lower()
+    return "unknown"
 
 def convert_stash_mass(string):
     print('string='+string)

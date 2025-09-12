@@ -11,7 +11,8 @@
 ## For 'model_model' and 'model_model_obs' size distribution figures will both plot *all* models vs observed values - *without* modes, nor bins overlaid
 ## whereas 'model_obs' figures will plot *single* model vs observed values - *with* modes and bins if contributions are significant
 ##
-## b)  namelist item: l_average_obs_years cases (1st and 3rd cases deal with observations that have been averaged over at least 2 years, 2nd and 4th have no averaging of observations)
+## b)  namelist item: l_average_obs_years cases 
+## (1st and 3rd cases deal with observations that have been averaged over at least 2 years, 2nd and 4th have no averaging of observations)
 ##
 ############################################################################################################################################################
 
@@ -66,7 +67,6 @@ from aerosol_evaluation_toolkit.utilities.calculate_dust_6bin_number_concentrati
 from aerosol_evaluation_toolkit.utilities.get_lat_lon import * ## lat and lon cube indices from observation data lat/lon values, also 'example_N96_lat_lon'
 ## import ..aerosol_evaluation_toolkit.utilities.regional_markers as regional_markers # 'get_marker_index' -- needed for scatterplots
 from aerosol_evaluation_toolkit.utilities.read_namelist_mod import read_namelist ## Function to read namelist dictionary using path
-
 
 
 def main():
@@ -142,12 +142,19 @@ def main():
     bin_median_radii = [0.112/2,0.356/2,1.12/2,3.56/2,11.2/2,35.6/2] ## 6 bin radii (um) - again, may change. Values here from table 3 of AJones doc 'Dust_CLASSIC_into_modes.doc'
     #############################################################################################
     ## Specify mode widths and according to ukca_mode_setup.F90
-    ## These default values are for imode_setup==2, with options for 8 and 11 included
+    ## These default values are for imode_setup==2, with options for 8, 10, 11 and 12 included
     ## Mode_sigmas is a dictionary with keys (desriptors) for each mode with associated values
     #############################################################################################
+    ## mode choice [1,1,1,1,1,0,0,0] -- soluble modes [1,1,1,1,0,0,0,0] -- widths [1.59,1.59,1.40,2.0,1.59,1.59,2.0,1.8]
     mode_configurations = {2: {'mode_sigmas': {'soluble_nucleation': 1.59,'soluble_aitken': 1.59,'soluble_accumulation': 1.4,'soluble_coarse': 2.0,'insoluble_aitken': 1.59}, 'mode_names': ['soluble_nucleation', 'soluble_aitken', 'soluble_accumulation', 'soluble_coarse', 'insoluble_aitken'], 'mode_colors': ['palegreen','skyblue','pink','indianred','darkgoldenrod']},
-8: {'mode_sigmas': {'soluble_nucleation': 1.59,'soluble_aitken': 1.59,'soluble_accumulation': 1.4,'soluble_coarse': 2.0, 'insoluble_aitken': 1.59, 'insoluble_accumulation': 1.59, 'insoluble_coarse': 2.0}, 'mode_names': ['soluble_nucleation', 'soluble_aitken', 'soluble_accumulation', 'soluble_coarse', 'insoluble_aitken', 'insoluble_accumulation', 'insoluble_coarse'], 'mode_colors': ['palegreen','skyblue','pink','indianred','darkgoldenrod','red','orange']},
-11: {'mode_sigmas': {'soluble_nucleation': 1.59,'soluble_aitken': 1.59,'soluble_accumulation': 1.4,'soluble_coarse': 2.0,'insoluble_accumulation': 1.59, 'insoluble_coarse': 2.0}, 'mode_names': ['soluble_nucleation', 'soluble_aitken', 'soluble_accumulation', 'soluble_coarse', 'insoluble_accumulation', 'insoluble_coarse'], 'mode_colors': ['palegreen','skyblue','pink','indianred','red','orange']}}
+    ## mode_choice [1,1,1,1,1,1,1,0] -- soluble modes [1,1,1,1,0,0,0,0] -- widths [1.59,1.59,1.40,2.0,1.59,1.59,2.0,1.8]
+    8: {'mode_sigmas': {'soluble_nucleation': 1.59,'soluble_aitken': 1.59,'soluble_accumulation': 1.4,'soluble_coarse': 2.0, 'insoluble_aitken': 1.59}, 'mode_names': ['soluble_nucleation', 'soluble_aitken', 'soluble_accumulation', 'soluble_coarse', 'insoluble_aitken', 'insoluble_accumulation', 'insoluble_coarse'], 'mode_colors': ['palegreen','skyblue','pink','indianred','darkgoldenrod','red','orange']},
+    ## mode_choice [1,1,1,1,1,0,0,0] -- soluble modes [1,1,1,1,0,0,0,0] -- widths [1.59,1.59,1.40,2.0,1.59,1.59,2.0,1.8]
+    10: {'mode_sigmas': {'soluble_nucleation': 1.59,'soluble_aitken': 1.59,'soluble_accumulation': 1.4,'soluble_coarse': 2.0, 'insoluble_aitken': 1.59}, 'mode_names': ['soluble_nucleation', 'soluble_aitken', 'soluble_accumulation', 'soluble_coarse', 'insoluble_aitken'], 'mode_colors': ['palegreen','skyblue','pink','indianred','darkgoldenrod']},
+    ## mode_choice [1,1,1,1,0,1,1,0] -- soluble modes [1,1,1,1,0,0,0,0] -- widths [1.59,1.59,1.40,2.0,1.59,1.59,2.0,1.8]
+    11: {'mode_sigmas': {'soluble_nucleation': 1.59,'soluble_aitken': 1.59,'soluble_accumulation': 1.4,'soluble_coarse': 2.0,'insoluble_accumulation': 1.59, 'insoluble_coarse': 2.0}, 'mode_names': ['soluble_nucleation', 'soluble_aitken', 'soluble_accumulation', 'soluble_coarse', 'insoluble_accumulation', 'insoluble_coarse'], 'mode_colors': ['palegreen','skyblue','pink','indianred','red','orange']},
+    ## mode_choice [1,1,1,1,1,1,1,1] -- soluble modes [1,1,1,1,0,0,0,0] -- widths [1.59,1.59,1.40,2.0,1.59,1.59,1.59,1.8]
+    12: {'mode_sigmas': {'soluble_nucleation': 1.59,'soluble_aitken': 1.59,'soluble_accumulation': 1.4,'soluble_coarse': 2.0, 'insoluble_aitken': 1.59, 'insoluble_accumulation': 1.59, 'insoluble_coarse': 1.59, 'insoluble_supercoarse': 1.8 }, 'mode_names': ['soluble_nucleation', 'soluble_aitken', 'soluble_accumulation', 'soluble_coarse', 'insoluble_aitken', 'insoluble_accumulation', 'insoluble_coarse', 'insoluble_supercoarse'], 'mode_colors': ['palegreen','skyblue','pink','indianred','darkgoldenrod','red','orange', 'darkred']}}
     bin_names=['bin_1','bin_2','bin_3','bin_4','bin_5','bin_6']
     bin_colors=['lightcoral','wheat','darkseagreen','cornflowerblue','violet','darkgrey']
     bin_names_to_colors= dict(zip(bin_names, bin_colors))
@@ -258,7 +265,7 @@ def main():
     ## to identify month/year combinations where model data is needed
     ##############################################################################################################################
     N_total_all_models_obsmonths,N_total_w_dust_all_models_obsmonths,diameters_all_models_obsmonths,number_conc_cubes_all_models_obsmonths=dictionary_initialization(suite_ids,model_years,nobs)
-    dust_bins_all_models_obsmonths=dictionary_initialization_dust(suite_ids,model_years,nobs) ## distinct structure to accomodate bins - not used for suite-ids where mode_setup==8 or 11 (modal dust)
+    dust_bins_all_models_obsmonths=dictionary_initialization_dust(suite_ids,model_years,nobs) ## distinct structure to accomodate bins - not used for suite-ids where mode_setup uses MODAL dust (i.e. i_mode_setup==8, 11, or 12)
     #############################################################################################################
     ## Read model data that matches obervation month/year combinations (ignore other months)
     ## Write to file if 1st time calculating values, else read from file - no lazy loading, but faster overall
@@ -463,7 +470,8 @@ def main():
                     model_year_list_for_plot=[model_year_str]
                     model_version_list_for_plot = [model_version[imodel]]
                     free_or_nudged_list_for_plot = [free_or_nudged[imodel]]
-                    mode_setups_list_for_plot = [dict(zip(suite_id_list_for_plot,mode_setups[imodel]))]
+                    #mode_setups_list_for_plot = [dict(zip(suite_id_list_for_plot,mode_setups[imodel]))]
+                    mode_setups_list_for_plot = [{suite_id: mode_setups[imodel]} for suite_id in suite_id_list_for_plot]
                     plot_number_size_distribution(diameters_all_models_obsmonths_w_averaging, number_conc_cubes_all_models_obsmonths_w_averaging, dust_bins_all_models_obsmonths_w_averaging, obs_ilev, obs_ilat, obs_ilon, pdf, mode_configurations, mode_setups_list_for_plot, bin_median_radii, bin_sigma_list, obs_name, month_title, obs_year_str, obs_dp_mid, obs_nsd, obs_nsd_16pc, obs_nsd_84pc, df_observations, l_plot_modes, model_colors, model_year_str, model_version_list_for_plot, model_year_list_for_plot, suite_id_list_for_plot, free_or_nudged_list_for_plot, iobs,bin_names_to_colors,bin_names)
         ###############################################################################################################
         ## 4th case; comparison_type=='model-obs' but treating l_average_obs_years cases that did not need averaging 
@@ -506,7 +514,8 @@ def main():
                     model_year_list_for_plot=[model_year_str]
                     model_version_list_for_plot = [model_version[imodel]]
                     free_or_nudged_list_for_plot = [free_or_nudged[imodel]]
-                    mode_setups_list_for_plot = [dict(zip(suite_id_list_for_plot,mode_setups[imodel]))]
+                    #mode_setups_list_for_plot = [dict(zip(suite_id_list_for_plot,mode_setups[imodel]))]
+                    mode_setups_list_for_plot = [{suite_id: mode_setups[imodel]} for suite_id in suite_id_list_for_plot]
                     plot_number_size_distribution(diameters_all_models_obsmonths_w_averaging, number_conc_cubes_all_models_obsmonths_w_averaging, dust_bins_all_models_obsmonths_w_averaging, obs_ilev, obs_ilat, obs_ilon, pdf, mode_configurations, mode_setups_list_for_plot, bin_median_radii, bin_sigma_list, obs_name, month_title, obs_year_str, obs_dp_mid, obs_nsd, obs_nsd_16pc, obs_nsd_84pc, df_observations, l_plot_modes, model_colors, model_file_str, model_version_list_for_plot, model_year_list_for_plot, suite_id_list_for_plot, free_or_nudged_list_for_plot, iobs,bin_names_to_colors,bin_names)
     pdf.close()
 
@@ -701,7 +710,7 @@ def average_model_years(suite_ids,l_average_model_years,model_years,nobs,N_total
         mode_setup=int(mode_setups[imodel])
         if l_average_model_years[imodel]==True: ## calculate averages
             print('Calculating multiyear average for '+model+' '+year[0])
-            if mode_setup==2: ## dust is classic  ## HERE HERE - ADDED MODE SETUP CHECK, BUT NO REAL CHANGE YET!! (JUST NAME OF CUBE)
+            if mode_setup==2 or mode_setup==10: ## dust is classic
                 N_total_all_models_obsmonths_w_averaging[model][year[0]]=calculate_model_multiyear_mean(N_total_all_models_obsmonths[model],'total_aerosol_number_concentration_without_dust')
                 N_total_w_dust_all_models_obsmonths_w_averaging[model][year[0]]=calculate_model_multiyear_mean(N_total_w_dust_all_models_obsmonths[model],'total_aerosol_number_concentration') 
                 ## use more complex form to calculate means within modes/bins
@@ -733,7 +742,7 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
     '''
     Read ALL model data wherever there are obs
     If exists - load, else - calculate & save (!lazy)
-    mode_configurations is a dictionary (top level: 2,8,11 containing mode_sigmas, mode_names, mode_colors - which need to be mapped for use here)
+    mode_configurations is a dictionary (top level: 2,8,10,11, or 12 - containing mode_sigmas, mode_names, mode_colors - which are mapped for use here)
     mode_setups determines which of the above dictionary elements to use
     '''
     for imodel,model_path in enumerate(model_paths):
@@ -767,20 +776,24 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                 else:
                     air_density, particle_density_of_air= calc_air_density_cube_regrid(filepath_model_month, target_path)
                 ## Check if files have been created and if so just read in. Otherwise calculate and save for use elsewhere
-                if mode_setup!=2:
+                if mode_setup!=2 and mode_setup!=10: ## CLASSIC dust in 2,10
                     filename_model_N_total=outdir+'/N_total_'+model_year+month+'_mode_dust.nc'
                 else:
                     filename_model_N_total=outdir+'/N_total_'+model_year+month+'_no_dust.nc' ## dust to be added later
                 if os.path.exists(filename_model_N_total):
-                    N_total_all_models_obsmonths[suite_id][model_year][iobs]= iris.load(filename_model_N_total)[0] ## accessed this way ([0]) because these are lists of lists and walways will be b/c created here
-                else:
+                    N_total_all_models_obsmonths[suite_id][model_year][iobs]= iris.load(filename_model_N_total)[0] ## accessed this way ([0]) because these are lists of lists and always will be b/c created here - used for rerunning of scripts as requested by testing team
+                else: ## calculate number concentrations - using utilities/calculate_mode_number_concentration.py
                     if grid_resolution=='N96':
-                        if mode_setup==2:
+                        if mode_setup==2: 
                             number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_2(filepath_model_month,particle_density_of_air,modes) ## concentration cubes for each mode, stored in a list
                         elif mode_setup==8:
                             number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_8(filepath_model_month,particle_density_of_air,modes)
+                        elif mode_setup==10:
+                            number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_10(filepath_model_month,particle_density_of_air,modes)
                         elif mode_setup==11:
                             number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_11(filepath_model_month,particle_density_of_air,modes)
+                        elif mode_setup==12:
+                            number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_12(filepath_model_month,particle_density_of_air,modes)
                         else:
                             print('Attempt to use i_mode_setup not aligned to evaluation toolkit for model: '+model_path)
                     else:
@@ -788,12 +801,16 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                             number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_2_regrid(filepath_model_month,particle_density_of_air,modes) ## as above, but regrid to N96
                         elif mode_setup==8:
                             number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_8_regrid(filepath_model_month,particle_density_of_air,modes)
+                        elif mode_setup==10:
+                            number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_10_regrid(filepath_model_month,particle_density_of_air,modes)
                         elif mode_setup==11:
                             number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_11_regrid(filepath_model_month,particle_density_of_air,modes)
+                        elif mode_setup==12:
+                            number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_12_regrid(filepath_model_month,particle_density_of_air,modes)
                         else:
                             print('Attempt to use i_mode_setup not aligned to evaluation toolkit for model: '+model_path)
                     N_total_all_models_obsmonths[suite_id][model_year][iobs] = np.sum([cube for cube in number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs].values()])
-                    if mode_setup!=2:
+                    if mode_setup!=2 and mode_setup!=10: ## CLASSIC dust used for i_mode_setup 2/10
                         N_total_all_models_obsmonths[suite_id][model_year][iobs].long_name = 'total_aerosol_number_concentration'
                     else:
                         N_total_all_models_obsmonths[suite_id][model_year][iobs].long_name = 'total_aerosol_number_concentration_without_dust'
@@ -802,19 +819,21 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                     iris.FUTURE.save_split_attrs = True
                     iris.save(N_total_all_models_obsmonths[suite_id][model_year][iobs],filename_model_N_total)
                 ## end of 'if os.path.exists(filename_model_N_total)' block
-                ## Calculate or read mode number concentrations and diameters - here here
+                ## Calculate or read mode number concentrations and diameters - depends on mode_setup!
                 #concentrations
                 filename_model_mode_conc_sol_nuc=outdir+'/mode_conc_sol_nuc_'+model_year+month+'.nc'
                 filename_model_mode_conc_sol_ait=outdir+'/mode_conc_sol_ait_'+model_year+month+'.nc'
                 filename_model_mode_conc_sol_acc=outdir+'/mode_conc_sol_acc_'+model_year+month+'.nc'
                 filename_model_mode_conc_sol_coa=outdir+'/mode_conc_sol_coa_'+model_year+month+'.nc'
-                if mode_setup==2 or mode_setup==8:
+                if mode_setup!=11: ## only sol/insol neglects aitken insoluble
                     filename_model_mode_conc_ins_ait=outdir+'/mode_conc_ins_ait_'+model_year+month+'.nc'
-                if mode_setup!=2:
+                if mode_setup==8 or mode_setup==11 or mode_setup==12: ## sol/insol and nitrate mode setups w/ modal dust use accumulation and coarse insoluble
                     filename_model_mode_conc_ins_acc=outdir+'/mode_conc_ins_acc_'+model_year+month+'.nc'
                     filename_model_mode_conc_ins_coa=outdir+'/mode_conc_ins_coa_'+model_year+month+'.nc'
+                if mode_setup==12: ## super-coarse mode for modal dust with nitrates
+                    filename_model_mode_conc_ins_sup=outdir+'/mode_conc_ins_sup_'+model_year+month+'.nc'
                 # diameters require more nuanced approach, b/c species depend on i_mode_setup
-                if mode_setup==2: ## read or calculate for i_mode_setup==2
+                if mode_setup==2: ## read or calculate for i_mode_setup==2 - distinct input selection for each mode setup
                     filename_model_mode_diam_sol_nuc=outdir+'/mode_diam_sol_nuc_'+model_year+month+'.nc'
                     filename_model_mode_diam_sol_ait=outdir+'/mode_diam_sol_ait_'+model_year+month+'.nc'
                     filename_model_mode_diam_sol_acc=outdir+'/mode_diam_sol_acc_'+model_year+month+'.nc'
@@ -900,7 +919,7 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                         ins_coa_diam_cube = iris.load(filename_model_mode_diam_ins_coa)[0]
                         # Reconstruct the dictionaries
                         diameters_all_models_obsmonths[suite_id][model_year][iobs]= {'soluble_nucleation': sol_nuc_diam_cube, 'soluble_aitken': sol_ait_diam_cube, 'soluble_accumulation': sol_acc_diam_cube, 'soluble_coarse': sol_coa_diam_cube, 'insoluble_aitken': ins_ait_diam_cube, 'insoluble_accumulation': ins_acc_diam_cube, 'insoluble_coarse': ins_coa_diam_cube}
-                        number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]= {'soluble_nucleation': sol_nuc_conc_cube, 'soluble_aitken': sol_ait_conc_cube, 'soluble_accumulation': sol_acc_conc_cube, 'soluble_coarse': sol_coa_conc_cube, 'insoluble_aitken': ins_ait_conc_cube, 'insoluble_accumuation': ins_acc_conc_cube, 'insoluble_coarse': ins_coa_conc_cube}
+                        number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]= {'soluble_nucleation': sol_nuc_conc_cube, 'soluble_aitken': sol_ait_conc_cube, 'soluble_accumulation': sol_acc_conc_cube, 'soluble_coarse': sol_coa_conc_cube, 'insoluble_aitken': ins_ait_conc_cube, 'insoluble_accumulation': ins_acc_conc_cube, 'insoluble_coarse': ins_coa_conc_cube}
                     else: 
                         if number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs] is None: ## this cube hasn't been calculated when reading N_total_all_models_obsmonths[suite_id][model_year][iobs]
                             if grid_resolution=='N96':
@@ -946,6 +965,65 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                         iris.save(ins_coa_diam_cube,filename_model_mode_diam_ins_coa)
                     ## end of 'if os.path.exists(filename_model_mode_diam_ins_coa)' block 
                 ## end of i_mode_setup==8 block
+                if mode_setup==10: ## read or calculate for i_mode_setup==10
+                    filename_model_mode_diam_sol_nuc=outdir+'/mode_diam_sol_nuc_'+model_year+month+'.nc'
+                    filename_model_mode_diam_sol_ait=outdir+'/mode_diam_sol_ait_'+model_year+month+'.nc'
+                    filename_model_mode_diam_sol_acc=outdir+'/mode_diam_sol_acc_'+model_year+month+'.nc'
+                    filename_model_mode_diam_sol_coa=outdir+'/mode_diam_sol_coa_'+model_year+month+'.nc'
+                    filename_model_mode_diam_ins_ait=outdir+'/mode_diam_ins_ait_'+model_year+month+'.nc'
+                    if os.path.exists(filename_model_mode_diam_ins_ait): ## if the last of these files to be created exists, they all will. Need all mode data to recreate diameter and number dictionaries
+                        #concentrations
+                        sol_nuc_conc_cube = iris.load(filename_model_mode_conc_sol_nuc)[0]
+                        sol_ait_conc_cube = iris.load(filename_model_mode_conc_sol_ait)[0]
+                        sol_acc_conc_cube = iris.load(filename_model_mode_conc_sol_acc)[0]
+                        sol_coa_conc_cube = iris.load(filename_model_mode_conc_sol_coa)[0]
+                        ins_ait_conc_cube = iris.load(filename_model_mode_conc_ins_ait)[0]
+                        #diameters
+                        sol_nuc_diam_cube = iris.load(filename_model_mode_diam_sol_nuc)[0]
+                        sol_ait_diam_cube = iris.load(filename_model_mode_diam_sol_ait)[0]
+                        sol_acc_diam_cube = iris.load(filename_model_mode_diam_sol_acc)[0]
+                        sol_coa_diam_cube = iris.load(filename_model_mode_diam_sol_coa)[0]
+                        ins_ait_diam_cube = iris.load(filename_model_mode_diam_ins_ait)[0]
+                        # Reconstruct the dictionaries
+                        diameters_all_models_obsmonths[suite_id][model_year][iobs]= {'soluble_nucleation': sol_nuc_diam_cube, 'soluble_aitken': sol_ait_diam_cube, 'soluble_accumulation': sol_acc_diam_cube, 'soluble_coarse': sol_coa_diam_cube, 'insoluble_aitken': ins_ait_diam_cube}
+                        number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]= {'soluble_nucleation': sol_nuc_conc_cube, 'soluble_aitken': sol_ait_conc_cube, 'soluble_accumulation': sol_acc_conc_cube, 'soluble_coarse': sol_coa_conc_cube, 'insoluble_aitken': ins_ait_conc_cube}
+                    else: 
+                        if number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs] is None: ## this cube hasn't been calculated when reading N_total_all_models_obsmonths[suite_id][model_year][iobs]
+                            if grid_resolution=='N96':
+                                number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_10(filepath_model_month,particle_density_of_air,modes) ## concentration cubes for each mode, stored in a list
+                            else:
+                                number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_10_regrid(filepath_model_month,particle_density_of_air,modes,target_path)
+                        if diameters_all_models_obsmonths[suite_id][model_year][iobs] is None:
+                            if grid_resolution=='N96':
+                                diameters_all_models_obsmonths[suite_id][model_year][iobs]=calc_diameters_i_mode_setup_10(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]) ## mean diameter for each mode, based on number concentraitons per mode
+                            else:
+                                diameters_all_models_obsmonths[suite_id][model_year][iobs]=calc_diameters_i_mode_setup_10_regrid(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs],target_path) 
+                        ## save concentrations for later use
+                        # Enable the new split-attributes handling mode of iris
+                        iris.FUTURE.save_split_attrs = True
+                        sol_nuc_conc_cube=number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]['soluble_nucleation']
+                        iris.save(sol_nuc_conc_cube,filename_model_mode_conc_sol_nuc)
+                        sol_ait_conc_cube=number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]['soluble_aitken']
+                        iris.save(sol_ait_conc_cube,filename_model_mode_conc_sol_ait)
+                        sol_acc_conc_cube=number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]['soluble_accumulation']
+                        iris.save(sol_acc_conc_cube,filename_model_mode_conc_sol_acc)
+                        sol_coa_conc_cube=number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]['soluble_coarse']
+                        iris.save(sol_coa_conc_cube,filename_model_mode_conc_sol_coa)
+                        ins_ait_conc_cube=number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]['insoluble_aitken']
+                        iris.save(ins_ait_conc_cube,filename_model_mode_conc_ins_ait)
+                        ## save diameters for later use
+                        sol_nuc_diam_cube=diameters_all_models_obsmonths[suite_id][model_year][iobs]['soluble_nucleation']
+                        iris.save(sol_nuc_diam_cube,filename_model_mode_diam_sol_nuc)
+                        sol_ait_diam_cube=diameters_all_models_obsmonths[suite_id][model_year][iobs]['soluble_aitken']
+                        iris.save(sol_ait_diam_cube,filename_model_mode_diam_sol_ait)
+                        sol_acc_diam_cube=diameters_all_models_obsmonths[suite_id][model_year][iobs]['soluble_accumulation']
+                        iris.save(sol_acc_diam_cube,filename_model_mode_diam_sol_acc)
+                        sol_coa_diam_cube=diameters_all_models_obsmonths[suite_id][model_year][iobs]['soluble_coarse']
+                        iris.save(sol_coa_diam_cube,filename_model_mode_diam_sol_coa)
+                        ins_ait_diam_cube=diameters_all_models_obsmonths[suite_id][model_year][iobs]['insoluble_aitken']
+                        iris.save(ins_ait_diam_cube,filename_model_mode_diam_ins_ait)
+                    ## end of 'if os.path.exists(filename_model_mode_diam_ins_ait)' block 
+                ## end of i_mode_setup==10 block
                 if mode_setup==11: ## repeat above code block using imode==11
                     filename_model_mode_diam_sol_nuc=outdir+'/mode_diam_sol_nuc_'+model_year+month+'.nc'
                     filename_model_mode_diam_sol_ait=outdir+'/mode_diam_sol_ait_'+model_year+month+'.nc'
@@ -1010,11 +1088,92 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                         iris.save(ins_acc_diam_cube,filename_model_mode_diam_ins_acc)
                         ins_coa_diam_cube=diameters_all_models_obsmonths[suite_id][model_year][iobs]['insoluble_coarse']
                         iris.save(ins_coa_diam_cube,filename_model_mode_diam_ins_coa)
-                    ## end of 'if os.path.exists(filename_model_mode_diam_ins_ait)' block
+                    ## end of 'if os.path.exists(filename_model_mode_diam_ins_coa)' block
+                ## end of i_mode_setup==11 block
+                if mode_setup==12: ## read or calculate for i_mode_setup==12
+                    filename_model_mode_diam_sol_nuc=outdir+'/mode_diam_sol_nuc_'+model_year+month+'.nc'
+                    filename_model_mode_diam_sol_ait=outdir+'/mode_diam_sol_ait_'+model_year+month+'.nc'
+                    filename_model_mode_diam_sol_acc=outdir+'/mode_diam_sol_acc_'+model_year+month+'.nc'
+                    filename_model_mode_diam_sol_coa=outdir+'/mode_diam_sol_coa_'+model_year+month+'.nc'
+                    filename_model_mode_diam_ins_ait=outdir+'/mode_diam_ins_ait_'+model_year+month+'.nc'
+                    filename_model_mode_diam_ins_acc=outdir+'/mode_diam_ins_acc_'+model_year+month+'.nc'
+                    filename_model_mode_diam_ins_coa=outdir+'/mode_diam_ins_coa_'+model_year+month+'.nc'
+                    filename_model_mode_diam_ins_sup=outdir+'/mode_diam_ins_sup_'+model_year+month+'.nc'
+                    if os.path.exists(filename_model_mode_diam_ins_sup): ## if the last of these files to be created exists, they all will. Need all mode data to recreate diameter and number dictionaries
+                        #concentrations
+                        sol_nuc_conc_cube = iris.load(filename_model_mode_conc_sol_nuc)[0]
+                        sol_ait_conc_cube = iris.load(filename_model_mode_conc_sol_ait)[0]
+                        sol_acc_conc_cube = iris.load(filename_model_mode_conc_sol_acc)[0]
+                        sol_coa_conc_cube = iris.load(filename_model_mode_conc_sol_coa)[0]
+                        ins_ait_conc_cube = iris.load(filename_model_mode_conc_ins_ait)[0]
+                        ins_acc_conc_cube = iris.load(filename_model_mode_conc_ins_acc)[0]
+                        ins_coa_conc_cube = iris.load(filename_model_mode_conc_ins_coa)[0]
+                        ins_sup_conc_cube = iris.load(filename_model_mode_conc_ins_sup)[0]
+                        #diameters
+                        sol_nuc_diam_cube = iris.load(filename_model_mode_diam_sol_nuc)[0]
+                        sol_ait_diam_cube = iris.load(filename_model_mode_diam_sol_ait)[0]
+                        sol_acc_diam_cube = iris.load(filename_model_mode_diam_sol_acc)[0]
+                        sol_coa_diam_cube = iris.load(filename_model_mode_diam_sol_coa)[0]
+                        ins_ait_diam_cube = iris.load(filename_model_mode_diam_ins_ait)[0]
+                        ins_acc_diam_cube = iris.load(filename_model_mode_diam_ins_acc)[0]
+                        ins_coa_diam_cube = iris.load(filename_model_mode_diam_ins_coa)[0]
+                        ins_sup_diam_cube = iris.load(filename_model_mode_diam_ins_sup)[0]
+                        # Reconstruct the dictionaries
+                        diameters_all_models_obsmonths[suite_id][model_year][iobs]= {'soluble_nucleation': sol_nuc_diam_cube, 'soluble_aitken': sol_ait_diam_cube, 'soluble_accumulation': sol_acc_diam_cube, 'soluble_coarse': sol_coa_diam_cube, 'insoluble_aitken': ins_ait_diam_cube, 'insoluble_accumulation': ins_acc_diam_cube, 'insoluble_coarse': ins_coa_diam_cube, 'insoluble_supercoarse': ins_sup_diam_cube}
+                        number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]= {'soluble_nucleation': sol_nuc_conc_cube, 'soluble_aitken': sol_ait_conc_cube, 'soluble_accumulation': sol_acc_conc_cube, 'soluble_coarse': sol_coa_conc_cube, 'insoluble_aitken': ins_ait_conc_cube, 'insoluble_accumulation': ins_acc_conc_cube, 'insoluble_coarse': ins_coa_conc_cube, 'insoluble_supercoarse': ins_sup_conc_cube}
+                    else: 
+                        if number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs] is None: ## this cube hasn't been calculated when reading N_total_all_models_obsmonths[suite_id][model_year][iobs]
+                            if grid_resolution=='N96':
+                                number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_12(filepath_model_month,particle_density_of_air,modes) ## concentration cubes for each mode, stored in a list
+                            else:
+                                number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_12_regrid(filepath_model_month,particle_density_of_air,modes,target_path)
+                        if diameters_all_models_obsmonths[suite_id][model_year][iobs] is None:
+                            if grid_resolution=='N96':
+                                diameters_all_models_obsmonths[suite_id][model_year][iobs]=calc_diameters_i_mode_setup_12(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]) ## mean diameter for each mode, based on number concentraitons per mode
+                            else:
+                                diameters_all_models_obsmonths[suite_id][model_year][iobs]=calc_diameters_i_mode_setup_12_regrid(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs],target_path) 
+                        ## save concentrations for later use
+                        # Enable the new split-attributes handling mode of iris
+                        iris.FUTURE.save_split_attrs = True
+                        sol_nuc_conc_cube=number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]['soluble_nucleation']
+                        iris.save(sol_nuc_conc_cube,filename_model_mode_conc_sol_nuc)
+                        sol_ait_conc_cube=number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]['soluble_aitken']
+                        iris.save(sol_ait_conc_cube,filename_model_mode_conc_sol_ait)
+                        sol_acc_conc_cube=number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]['soluble_accumulation']
+                        iris.save(sol_acc_conc_cube,filename_model_mode_conc_sol_acc)
+                        sol_coa_conc_cube=number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]['soluble_coarse']
+                        iris.save(sol_coa_conc_cube,filename_model_mode_conc_sol_coa)
+                        ins_ait_conc_cube=number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]['insoluble_aitken']
+                        iris.save(ins_ait_conc_cube,filename_model_mode_conc_ins_ait)
+                        ins_acc_conc_cube=number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]['insoluble_accumulation']
+                        iris.save(ins_acc_conc_cube,filename_model_mode_conc_ins_acc)
+                        ins_coa_conc_cube=number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]['insoluble_coarse']
+                        iris.save(ins_coa_conc_cube,filename_model_mode_conc_ins_coa)
+                        ins_sup_conc_cube=number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]['insoluble_supercoarse']
+                        iris.save(ins_sup_conc_cube,filename_model_mode_conc_ins_sup)
+                        ## save diameters for later use
+                        sol_nuc_diam_cube=diameters_all_models_obsmonths[suite_id][model_year][iobs]['soluble_nucleation']
+                        iris.save(sol_nuc_diam_cube,filename_model_mode_diam_sol_nuc)
+                        sol_ait_diam_cube=diameters_all_models_obsmonths[suite_id][model_year][iobs]['soluble_aitken']
+                        iris.save(sol_ait_diam_cube,filename_model_mode_diam_sol_ait)
+                        sol_acc_diam_cube=diameters_all_models_obsmonths[suite_id][model_year][iobs]['soluble_accumulation']
+                        iris.save(sol_acc_diam_cube,filename_model_mode_diam_sol_acc)
+                        sol_coa_diam_cube=diameters_all_models_obsmonths[suite_id][model_year][iobs]['soluble_coarse']
+                        iris.save(sol_coa_diam_cube,filename_model_mode_diam_sol_coa)
+                        ins_ait_diam_cube=diameters_all_models_obsmonths[suite_id][model_year][iobs]['insoluble_aitken']
+                        iris.save(ins_ait_diam_cube,filename_model_mode_diam_ins_ait)
+                        ins_acc_diam_cube=diameters_all_models_obsmonths[suite_id][model_year][iobs]['insoluble_accumulation']
+                        iris.save(ins_acc_diam_cube,filename_model_mode_diam_ins_acc)
+                        ins_coa_diam_cube=diameters_all_models_obsmonths[suite_id][model_year][iobs]['insoluble_coarse']
+                        iris.save(ins_coa_diam_cube,filename_model_mode_diam_ins_coa)
+                        ins_sup_diam_cube=diameters_all_models_obsmonths[suite_id][model_year][iobs]['insoluble_supercoarse']
+                        iris.save(ins_sup_diam_cube,filename_model_mode_diam_ins_sup)
+                    ## end of 'if os.path.exists(filename_model_mode_diam_ins_sup)' block 
+                ## end of i_mode_setup==12 block
                 ############################################################
                 ## DUST number concentration, where 6-bin CLASSIC dust used
                 ############################################################
-                if mode_setup==2:
+                if mode_setup==2 or mode_setup==10:
                     filename_model_N_total_w_dust=outdir+'/N_conc_'+model_year+month+'_bin_dust.nc'
                     filename_model_dust_bin_N0=outdir+'/dust_bin_N0_conc_'+model_year+month+'.nc'
                     filename_model_dust_bin_N1=outdir+'/dust_bin_N1_conc_'+model_year+month+'.nc'
@@ -1183,7 +1342,7 @@ def plot_number_size_distribution(diameters_all_models_obsmonths_w_averaging, nu
         total_dist = np.zeros((n_bins))  # the collective distribution of all modes
         total_dist_w_dust= np.zeros((n_bins)) ## copy of above with additon dust bin data included
         number_conc_cubes= number_conc_cubes_all_models_obsmonths_w_averaging[suite_id][model_year][iobs]
-        if mode_setup==2:
+        if mode_setup==2 or mode_setup==10:
             N_bin_1=dust_bins_all_models_obsmonths_w_averaging[suite_id][model_year][iobs][0]
             N_bin_2=dust_bins_all_models_obsmonths_w_averaging[suite_id][model_year][iobs][1]
             N_bin_3=dust_bins_all_models_obsmonths_w_averaging[suite_id][model_year][iobs][2]
@@ -1213,14 +1372,14 @@ def plot_number_size_distribution(diameters_all_models_obsmonths_w_averaging, nu
                 if np.max(mode_proportion)>10.: ## ignore anything less than 5% of the total (in ANY of the nbin size bins)
                     plt.fill_between(diams,0,dist,label=mode,alpha=0.5,color=mode_names_to_colors[mode])
         # end for plot_modes
-        if mode_setup==2:
+        if mode_setup==2 or mode_setup==10:
             total_dist_w_dust += add_number_bin(0,N_bin_1,ilev,ilat,ilon,bin_median_radii,bin_sigma_list,diams)
             total_dist_w_dust += add_number_bin(1,N_bin_2,ilev,ilat,ilon,bin_median_radii,bin_sigma_list,diams)
             total_dist_w_dust += add_number_bin(2,N_bin_3,ilev,ilat,ilon,bin_median_radii,bin_sigma_list,diams)
             total_dist_w_dust += add_number_bin(3,N_bin_4,ilev,ilat,ilon,bin_median_radii,bin_sigma_list,diams)
             total_dist_w_dust += add_number_bin(4,N_bin_5,ilev,ilat,ilon,bin_median_radii,bin_sigma_list,diams)
             total_dist_w_dust += add_number_bin(5,N_bin_6,ilev,ilat,ilon,bin_median_radii,bin_sigma_list,diams)
-        if l_plot_modes and mode_setup==2: ## dust bins 
+        if l_plot_modes and (mode_setup==2 or mode_setup==10): ## dust bins 
             plot_number_bin(0,N_bin_1,ilev,ilat,ilon,'bin_1',bin_median_radii,bin_sigma_list,diams,total_dist,bin_names_to_colors,bin_names)
             plot_number_bin(1,N_bin_2,ilev,ilat,ilon,'bin_2',bin_median_radii,bin_sigma_list,diams,total_dist,bin_names_to_colors,bin_names)
             plot_number_bin(2,N_bin_3,ilev,ilat,ilon,'bin_3',bin_median_radii,bin_sigma_list,diams,total_dist,bin_names_to_colors,bin_names)
