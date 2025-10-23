@@ -52,8 +52,10 @@ def calc_air_density_cube(filepath):
     warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     # Load data
     potential_temperature = iris.load(ukl.Obtain_name(filepath,'m01s00i004')) #Finds filenames that contain the given string within the filepath folder.
-    if isinstance(potential_temperature, iris.cube.CubeList):
+    if isinstance(potential_temperature, iris.cube.CubeList) and potential_temperature:
         potential_temperature= potential_temperature[0]
+    else:
+        raise ValueError("No cubes found for m01s00i004, potential temperature in: "+filepath)
     air_pressure = iris.load(ukl.Obtain_name(filepath,'m01s00i408'))
     if isinstance(air_pressure, iris.cube.CubeList):
         air_pressure=air_pressure[0]
