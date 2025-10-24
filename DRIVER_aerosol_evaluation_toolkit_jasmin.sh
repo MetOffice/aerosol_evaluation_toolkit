@@ -35,9 +35,9 @@ cd ../../  # Need to be external to github_root_path so relative path imports wo
 
 if [[ $1 -eq 0 ]]; then ## command line (testing)
     #Submit to the slurm queue using sbatch. First cat the details below (up to EOF1) into a new file 
-    work_dir=namelists/ # put logs from SLURM queue into the same directory as the user-specified namelist - can change but should be external to github_root_path
-    mkdir -p $work_dir/aerosol_evaluation_toolkit_queue_logs
-    echo sbatch job .o and .e files will appear in $work_dir/aerosol_evaluation_toolkit_queue_logs/ directory.
+    work_dir=queue_logs_aerosol_evaluation/ # put logs from SLURM queue into a specific folder - user can rename but should be external to github_root_path
+    mkdir -p $work_dir
+    echo sbatch job .o and .e files will appear in $work_dir directory.
     #The folowing line causes everything after it, up to EOF1, to be put into the specified file, in its exact form
     cat > $work_dir/$sbatch_filename.sbatch << EOF1  ##!/bin/bash on first line
 #!/bin/bash
@@ -47,8 +47,8 @@ if [[ $1 -eq 0 ]]; then ## command line (testing)
 #SBATCH --account=ukca
 #SBATCH --partition=standard
 #SBATCH --qos=standard
-#SBATCH --output=$work_dir/aerosol_evaluation_toolkit_queue_logs/%x.o
-#SBATCH --error=$work_dir/aerosol_evaluation_toolkit_queue_logs/%x.e
+#SBATCH --output=$work_dir/%x.o
+#SBATCH --error=$work_dir/%x.e
 
 #set -o noglob #Prevents expansion of wildcards in PYARGS (e.g. *.nc which expands to include all .nc files in the calling directory). N.B. - this has to be below the sbatch commands, or the sbatch commands do not work.
 
