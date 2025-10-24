@@ -100,7 +100,8 @@ def main():
     extreme_value_for_diffs = 2 ## 0==normal distribution of model-obs or model-model differences expected. 1==extremes likely, 2==extremes are problematic - Used to set colorbar limits
     grid_resolutions =namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
     mode_setups = namelist_outputs['i_mode_setup'] ## list of i_mode_setup indices
-    dust_treatment_dictionary = dict(zip(['2','8','11'],['classic','mode','solinsol'])) ## for filename only
+    dust_treatment_dictionary = dict(zip(['2','8','10','11','12'],['classic','mode','classic','solinsol','mode'])) ## for filename only
+    print('\n Currently running plot_N_x_vs_GASSP_map.py \n')
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
     if any(x != 'N96' for x in grid_resolutions):
         print('Need to regrid detected')

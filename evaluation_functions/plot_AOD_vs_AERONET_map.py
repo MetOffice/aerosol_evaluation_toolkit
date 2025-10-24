@@ -93,6 +93,7 @@ def main():
     extreme_value_for_diffs=0 ## variable-specific. Sets colorbar limits on model-obs difference comparison figures
     grid_resolutions=namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
+    print('\n Currently running plot_AOD_vs_AERONET_map.py \n')
     if any(x != 'N96' for x in grid_resolutions):
         print('Need to regrid detected')
     warnings.filterwarnings("ignore", category=RuntimeWarning)

@@ -114,6 +114,7 @@ def main():
     extreme_value_for_diffs = 2 ## 0==normal distribution of model-obs or model-model differences expected. 1==extremes likely, 2==extremes are problematic - Used to set colorbar limits
     grid_resolutions = namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
     mode_setups = namelist_outputs['i_mode_setup'] ## indices matching i_mode_setup - used to determine plot methods
+    print('\n Currently running plot_dust_conc_Miami_and_Herbert_map_annual_cycle_scatter.py \n')
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
     if any(x != 'N96' for x in grid_resolutions):
         print('Need to regrid detected')
