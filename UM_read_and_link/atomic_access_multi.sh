@@ -53,6 +53,14 @@ for run in $runs; do
         stash='2303'
         run_script
 
+## dust aod for other i_mode_setup values where dust is modal
+
+        stash='2304'
+        run_script
+
+        stash='2305'
+        run_script
+
         stash='2306' # aod for supercoarse dust if modal
         run_script
 
