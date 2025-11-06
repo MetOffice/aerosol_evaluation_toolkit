@@ -92,7 +92,9 @@ def main():
     extreme_variable_values_expected =1 # variable-specific, used to adjust colorbar limits of model with obs overlaid 
     extreme_value_for_diffs=0 ## variable-specific. Sets colorbar limits on model-obs difference comparison figures
     grid_resolutions=namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
+    mode_setups = namelist_outputs['i_mode_setup'] ## indices matching i_mode_setup - used to identify appropriate AOD stash
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
+    print('\n Currently running plot_AOD_vs_AERONET_map.py \n')
     if any(x != 'N96' for x in grid_resolutions):
         print('Need to regrid detected')
     warnings.filterwarnings("ignore", category=RuntimeWarning)
@@ -149,13 +151,13 @@ def main():
     ## AOD data exists for all months, so UNLIKE aerosol_size_distribution.py (where model data only read at times where observations were available),
     ## this code reads all required model data for specified suite_id and model_year values, then average across SEASONS and retain KEY MONTHS
     ## Mar: b/c regional biases differ in North and South of Europe
-     ## Jul: b/c regional biases differ in North and South of North America - biases in Asia and South Europe contrast w/ Mar
+    ## Jul: b/c regional biases differ in North and South of North America - biases in Asia and South Europe contrast w/ Mar
     ##
     ## Initialize nested dictionaries with the desired structure to accomodate all model output across all years and seasons, then read all data and calculate multi-year averages as needed (default is to return original cubes)
     ###############################################################################################################################################################################
     AOD380_all_models_seasons= dictionary_initialization(suite_ids,model_years,season_list) ## function to return empty nested dictionary with 3 levels of names
     AOD1020_all_models_seasons= dictionary_initialization(suite_ids,model_years,season_list)
-    AOD380_all_models_seasons,AOD1020_all_models_seasons= get_all_AOD_model_data(AOD380_all_models_seasons,AOD1020_all_models_seasons,model_paths,month_list,model_years,suite_ids,model_version,namelist_outputs,grid_resolutions,target_cube) ## allocate model data
+    AOD380_all_models_seasons,AOD1020_all_models_seasons= get_all_AOD_model_data(AOD380_all_models_seasons,AOD1020_all_models_seasons,model_paths,month_list,model_years,suite_ids,model_version,namelist_outputs,grid_resolutions,target_cube, mode_setups) ## allocate model data
     AOD380_all_models_seasons_averaged_years= average_model_years(suite_ids,l_average_model_years,model_years,season_list,AOD380_all_models_seasons,'odtotal_380nm') ## average model data across years if user specified l_average_model_years
     AOD1020_all_models_seasons_averaged_years= average_model_years(suite_ids,l_average_model_years,model_years,season_list,AOD1020_all_models_seasons,'odtotal_1020nm')
     ## Calculating metrics used for calculation colorbar limits - will be consistent across set of figures (models, years, seasons)
@@ -667,42 +669,116 @@ def main():
 
 ## function to read each year of model data and calculate seasonal means. Averaging happens elsewhere if l_average_model_years -- AOD specific
 
-def get_all_AOD_model_data(AOD380_all_models_seasons,AOD1020_all_models_seasons,model_paths,month_list,model_years,suite_ids,model_version,namelist_outputs,grid_resolutions,target_cube):
+def get_all_AOD_model_data(AOD380_all_models_seasons,AOD1020_all_models_seasons,model_paths,month_list,model_years,suite_ids,model_version,namelist_outputs,grid_resolutions,target_cube, mode_setups):
     '''
     AOD*_all_models_seasons are nested dictionaries with keys representing suite-id (model), year (indiviedual years) and season (specific to variable, each season and 2 key months)
     Use 'ukl' to locate model files with specific stash identifier (in soft, symbolic link name)
+    mode_setups is a list of indices indicating which i_mode_setup used for each suite_id
     '''
     for imodel,model_path in enumerate(model_paths):
         model_years_local=model_years[imodel]
         suite_id=suite_ids[imodel]
         model_version_text=model_version[imodel]
         grid_resolution=grid_resolutions[imodel]
+        mode_setup=mode_setups[imodel]
         for imodel_year, model_year in enumerate(model_years_local):  ## Read model data for EACH YEAR (or single year) for EACH MODEL
             ## create a cubelist for all months, take subsets, merge and collapse into mean values for chosen wavelenths
             total_cube_list= CubeList() ## an empty cubelist for all 12 months of data, neeed for seasonal means
             for imonth,month in enumerate(month_list):
                 filepath_model_month = model_path +'/'+model_year+'/'+model_year+month+'/'  ## Atomic-MASS extraction, with soft, symbolic links
                 # above assumes 'mass' source for model data extraction
-                dust_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i285'))
-                if isinstance(dust_cube, iris.cube.CubeList):
-                    dust_cube = dust_cube[0]
-                aitsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i300'))
-                if isinstance(aitsol_cube, iris.cube.CubeList):
-                    aitsol_cube = aitsol_cube[0]
-                accsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i301'))
-                if isinstance(accsol_cube, iris.cube.CubeList):
-                    accsol_cube = accsol_cube[0]
-                corsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i302'))
-                if isinstance(corsol_cube, iris.cube.CubeList):
-                    corsol_cube = corsol_cube[0]
-                aitins_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i303'))
-                if isinstance(aitins_cube, iris.cube.CubeList):
-                    aitins_cube = aitins_cube[0]
-                ## total all aod cubes, across all wavelengths, lats, lons
-                total_cube=iris.analysis.maths.add(dust_cube,aitsol_cube)
-                total_cube=iris.analysis.maths.add(total_cube,accsol_cube)    
-                total_cube=iris.analysis.maths.add(total_cube,corsol_cube)
-                total_cube=iris.analysis.maths.add(total_cube,aitins_cube)
+                if mode_setup!='8' and mode_setup!='11' and mode_setup!='12': 
+                    dust_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i285'))
+                    if isinstance(dust_cube, iris.cube.CubeList):
+                       dust_cube = dust_cube[0]
+                    aitsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i300'))
+                    if isinstance(aitsol_cube, iris.cube.CubeList):
+                        aitsol_cube = aitsol_cube[0]
+                    accsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i301'))
+                    if isinstance(accsol_cube, iris.cube.CubeList):
+                        accsol_cube = accsol_cube[0]
+                    corsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i302'))
+                    if isinstance(corsol_cube, iris.cube.CubeList):
+                        corsol_cube = corsol_cube[0]
+                    aitins_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i303'))
+                    if isinstance(aitins_cube, iris.cube.CubeList):
+                        aitins_cube = aitins_cube[0]
+                    ## total all aod cubes, across all wavelengths, lats, lons
+                    total_cube=iris.analysis.maths.add(dust_cube,aitsol_cube)
+                    total_cube=iris.analysis.maths.add(total_cube,accsol_cube)    
+                    total_cube=iris.analysis.maths.add(total_cube,corsol_cube)
+                    total_cube=iris.analysis.maths.add(total_cube,aitins_cube)
+                elif mode_setup!='8':
+                    aitsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i300'))
+                    if isinstance(aitsol_cube, iris.cube.CubeList):
+                        aitsol_cube = aitsol_cube[0]
+                    accsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i301'))
+                    if isinstance(accsol_cube, iris.cube.CubeList):
+                        accsol_cube = accsol_cube[0]
+                    corsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i302'))
+                    if isinstance(corsol_cube, iris.cube.CubeList):
+                        corsol_cube = corsol_cube[0]
+                    aitins_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i303'))
+                    if isinstance(aitins_cube, iris.cube.CubeList):
+                        aitins_cube = aitins_cube[0]
+                    accins_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i304'))
+                    if isinstance(accins_cube, iris.cube.CubeList):
+                        accins_cube = accins_cube[0]
+                    corins_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i305'))
+                    if isinstance(corins_cube, iris.cube.CubeList):
+                        corins_cube = corins_cube[0]
+                    ## total all aod cubes, across all wavelengths, lats, lons
+                    total_cube=iris.analysis.maths.add(aitsol_cube, accsol_cube)
+                    total_cube=iris.analysis.maths.add(total_cube,corsol_cube)
+                    total_cube=iris.analysis.maths.add(total_cube,aitins_cube)
+                    total_cube=iris.analysis.maths.add(total_cube,accins_cube)
+                elif mode_setup!='11':
+                    aitsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i300'))
+                    if isinstance(aitsol_cube, iris.cube.CubeList):
+                        aitsol_cube = aitsol_cube[0]
+                    accsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i301'))
+                    if isinstance(accsol_cube, iris.cube.CubeList):
+                        accsol_cube = accsol_cube[0]
+                    corsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i302'))
+                    if isinstance(corsol_cube, iris.cube.CubeList):
+                        corsol_cube = corsol_cube[0]
+                    accins_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i304'))
+                    if isinstance(accins_cube, iris.cube.CubeList):
+                        accins_cube = accins_cube[0]
+                    corins_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i305'))
+                    if isinstance(corins_cube, iris.cube.CubeList):
+                        corins_cube = corins_cube[0]
+                    ## total all aod cubes, across all wavelengths, lats, lons
+                    total_cube=iris.analysis.maths.add(aitsol_cube, accsol_cube)
+                    total_cube=iris.analysis.maths.add(total_cube,corsol_cube)
+                    total_cube=iris.analysis.maths.add(total_cube,accins_cube)
+                    total_cube=iris.analysis.maths.add(total_cube,corins_cube)
+                    total_cube=iris.analysis.maths.add(total_cube,corins_cube)
+                else:  # mode_setup=='12'
+                    aitsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i300'))
+                    if isinstance(aitsol_cube, iris.cube.CubeList):
+                        aitsol_cube = aitsol_cube[0]
+                    accsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i301'))
+                    if isinstance(accsol_cube, iris.cube.CubeList):
+                        accsol_cube = accsol_cube[0]
+                    corsol_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i302'))
+                    if isinstance(corsol_cube, iris.cube.CubeList):
+                        corsol_cube = corsol_cube[0]
+                    accins_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i304'))
+                    if isinstance(accins_cube, iris.cube.CubeList):
+                        accins_cube = accins_cube[0]
+                    corins_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i305'))
+                    if isinstance(corins_cube, iris.cube.CubeList):
+                        corins_cube = corins_cube[0]
+                    supins_cube=iris.load(ukl.Obtain_name(filepath_model_month,'m01s02i306'))
+                    if isinstance(supins_cube, iris.cube.CubeList):
+                        supins_cube = supins_cube[0]
+                    ## total all aod cubes, across all wavelengths, lats, lons
+                    total_cube=iris.analysis.maths.add(aitsol_cube, accsol_cube)
+                    total_cube=iris.analysis.maths.add(total_cube,corsol_cube)
+                    total_cube=iris.analysis.maths.add(total_cube,accins_cube)
+                    total_cube=iris.analysis.maths.add(total_cube,corins_cube)
+                    total_cube=iris.analysis.maths.add(total_cube,supins_cube)
                 if grid_resolution!='N96':  ## regrid as needed
                     if target_cube.coord('latitude').bounds is None: ## all bounds must exist for regridding to target grid
                         target_cube.coord('latitude').guess_bounds()

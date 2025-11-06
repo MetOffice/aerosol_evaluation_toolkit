@@ -104,6 +104,7 @@ def main():
         else:
             model_file_names_combined_original += '_AND_'+model_name_local+'_'+model_version_local
     ## remove all solinsol models for this script - if no models remain, will skip all content
+    print('\n Currently running plot_species_OC_vs_GASSP_map.py \n')
     mode_setups = namelist_outputs['i_mode_setup'] ## indices matching i_mode_setup - used to remove model from figures if solinsol (i_mode_setup==11)
     if all(x == '11' for x in mode_setups):
         print('No OC figures created because all models utilize solinsol (i_mode_setup==11)')

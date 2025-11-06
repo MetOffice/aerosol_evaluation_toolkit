@@ -2,19 +2,19 @@
 
 # Usage - run this script directly from command line
 
-runs='u-df009'; mass_dir='crum'; stream='apm.pp' # New CCN STASH item test suite
+runs='u-ds757'; mass_dir='crum'; stream='apm.pp' # New CCN STASH item test suite
 
 
 echo runs=$runs
 
 # -- For savedir just put the stem directory since will then write to expt_ID/etc/etc.
-savedir='/gws/nopw/j04/acure/lregayre/aerosol_evaluation/model_output/'
+savedir='/data/users/leighton.regayre/aerosol_evaluation/model_output/'
 
 #T1="{1989/01/01 00:00:00}"
 #T2="{1989/12/31 23:59:59}" #Strange year choices for coupled runs
 
-T1="{2008/01/01}"
-T2="{2008/12/31}"
+T1="{2002/01/01}"
+T2="{2010/12/31}"
 
 echo 'Retrieving for runs :-'
 
@@ -53,9 +53,20 @@ for run in $runs; do
         stash='2303'
         run_script
 
+## dust aod for other i_mode_setup values where dust is modal
+
+        stash='2304'
+        run_script
+
+        stash='2305'
+        run_script
+
+        stash='2306' # aod for supercoarse dust if modal
+        run_script
+
 #        continue ## if 'continue' is commented out, this script will continue post this point. 'continue' acts as a break - user should ignore
         
-#'sulfuric_acid_in_soluble_nucleation': 'm01s34i102','sulfuric_acid_in_soluble_Aitken': 'm01s34i104', 'black_carbon_in_soluble_Aitken': 'm01s34i105','particulate_organic_matter_in_soluble_Aitken': 'm01s34i106','sulfuric_acid_in_soluble_accumulation': 'm01s34i108','black_carbon_in_soluble_accumulation': 'm01s34i109', 'particulate_organic_matter_in_soluble_accumulation': 'm01s34i110', 'seasalt_in_soluble_accumulation': 'm01s34i111', 'sulfuric_acid_in_soluble_coarse': 'm01s34i114', 'black_carbon_in_soluble_coarse': 'm01s34i115', 'particulate_organic_matter_in_soluble_coarse': 'm01s34i116', 'seasalt_in_soluble_coarse': 'm01s34i117', 'black_carbon_in_insoluble_Aitken': 'm01s34i120', 'particulate_organic_matter_in_insoluble_Aitken': 'm01s34i121', 'particulate_organic_matter_in_soluble_nucleation': 'm01s34i126' }
+#'sulfuric_acid_in_soluble_nucleation': 'm01s34i102','sulfuric_acid_in_soluble_Aitken': 'm01s34i104', 'black_carbon_in_soluble_Aitken': 'm01s34i105','particulate_organic_matter_in_soluble_Aitken': 'm01s34i106','sulfuric_acid_in_soluble_accumulation': 'm01s34i108','black_carbon_in_soluble_accumulation': 'm01s34i109', 'particulate_organic_matter_in_soluble_accumulation': 'm01s34i110', 'seasalt_in_soluble_accumulation': 'm01s34i111', 'sulfuric_acid_in_soluble_coarse': 'm01s34i114', 'black_carbon_in_soluble_coarse': 'm01s34i115', 'particulate_organic_matter_in_soluble_coarse': 'm01s34i116', 'seasalt_in_soluble_coarse': 'm01s34i117', 'black_carbon_in_insoluble_Aitken': 'm01s34i120', 'particulate_organic_matter_in_insoluble_Aitken': 'm01s34i121', 'particulate_organic_matter_in_soluble_nucleation': 'm01s34i126' } -- added nitrate MMRs -- 34132 to 139, 250,251
 
 
 	stash='34102' # 
@@ -103,9 +114,42 @@ for run in $runs; do
 	stash='34126' # 
 	run_script
 
+    stash='34132' # NH4 nuc sol MMR
+    run_script
+
+    stash='34133' # NH4 ait sol MMR
+    run_script
+
+    stash='34134' # NH4 acc sol MMR
+    run_script
+
+    stash='34135' # NH4 coa sol MMR
+    run_script
+
+    stash='34136' # NO3 nuc sol MMR !! NO3 is TOTAL nitrate from ammonium (NH4) and sodium (NANO3)
+    run_script
+
+    stash='34137' # NO3 ait sol MMR
+    run_script
+
+    stash='34138' # NO3 acc sol MMR
+    run_script
+
+    stash='34139' # NO3 coa sol MMR
+    run_script
+
+    stash='34250' # NANO3 acc sol MMR (is this NH4NO3?)
+    run_script
+
+    stash='34251' # NANO3 coa sol MMR
+    run_script
+
+
+
+
 #	continue
 
-# nuc_sol, ait_sol, acc_sol, cor_sol, ait_ins Number mixing ratios
+# nuc_sol, ait_sol, acc_sol, cor_sol, ait_ins, acc_ins, coa_ins, sup_ins - Number mixing ratios
 
 	stash='34101' # 
 	run_script
@@ -122,13 +166,14 @@ for run in $runs; do
 	stash='34119' # 
 	run_script
 
-	stash='34122' #  Acc Ins for modal dust
-	run_script
+    stash='34122' # modal dust -> accumulation total number conc.
+    run_script
 
-	stash='34124' # Coa Ins for modal dust
-	run_script
+    stash='34124' # modal dust -> coarse total number conc. 
+    run_script
 
-
+    stash='34262' # modal dust -> supercoarsetotal number conc. -- actually 34261 in test suite but the 262 value is correct FOR UKESM2 - MANUALLY CORRECT for testing
+    run_script
 
 #	continue
 
@@ -171,15 +216,12 @@ for run in $runs; do
 	stash='34125' # cor_ins
 	run_script
 
-	stash='34263' # sup_ins
+	stash='34263' # sup_ins -- ACTUALLY 34261 IN TEST SUITE BUT 263 IS CORRECT FOR UKESM2 - MANUALLY CORRECT
 	run_script
 
-    stash='34262' ## sup_cor number concentration
-    run_script
 
 
-
-## DUST mass concentration (stash says kg m-3, so need to convert to ug m-3) MODES (chemical timesteps only?)
+## DUST mass concentration (kg m-3) MODES (chemical timesteps only?)
     stash='38500' # acc_sol
     run_script
 
@@ -362,29 +404,6 @@ for run in $runs; do
 	stash='010' # specific humidity (water vapour mass mixing ratio) on theta levels
 	run_script
 
-#   tag='aitken_mass' -- these are now referred to as free-tracers so presumably not what expected
-	#stash='33001' #
-	#run_script
-
-	#tag='aitken_num'
-	#stash='33002' #
-	#run_script
-
-	#tag='accum_mass'
-	#stash='33003' #
-	#run_script
-
-	#tag='accum_num'
-	#stash='33004' #
-	#run_script
-
-	#tag='coarse_mass'
-	#stash='33005' #
-	#run_script
-
-	#tag='coarse_num'
-	#stash='33006' #
-	#run_script
 
 # CCN number concentrations (more accurate than values calculated from monthly mean number size distributions)
 
@@ -424,7 +443,7 @@ for run in $runs; do
 	#run_script
 
 
-        stash='1298' #cloud top CDNC * weight
+    stash='1298' #cloud top CDNC * weight
 	run_script
 
 	stash='1299' #cloud top CDNC weight

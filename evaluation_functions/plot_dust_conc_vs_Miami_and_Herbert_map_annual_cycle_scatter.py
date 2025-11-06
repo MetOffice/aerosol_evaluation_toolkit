@@ -114,6 +114,7 @@ def main():
     extreme_value_for_diffs = 2 ## 0==normal distribution of model-obs or model-model differences expected. 1==extremes likely, 2==extremes are problematic - Used to set colorbar limits
     grid_resolutions = namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
     mode_setups = namelist_outputs['i_mode_setup'] ## indices matching i_mode_setup - used to determine plot methods
+    print('\n Currently running plot_dust_conc_Miami_and_Herbert_map_annual_cycle_scatter.py \n')
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
     if any(x != 'N96' for x in grid_resolutions):
         print('Need to regrid detected')
@@ -664,7 +665,7 @@ def main():
 
 def read_and_calculate_species_cube(year,month,model_path,mode_setup,filepath_model_month,grid_resolution,target_cube,var_units):
     '''
-    Calculate dust species mass concentration from mode mass mixing ratios in stash items 'm01s00i431 to 436 IF i_mode_setup==2 (classic), else read modal stash 38500 to 503 and 38696
+    Calculate dust species mass concentration from mode mass mixing ratios in stash items 'm01s00i431 to 436 IF i_mode_setup==2, or 10 (classic), else read modal stash 38500 to 503 and 38696
     '''
     warnings.filterwarnings("ignore", category=UserWarning, message="Unable to create instance of HybridHeightFactory. The source data contains no field(s) for 'orography'.")
     ilev = 0 ## unless otherwise defined, consider concentrations at surface
@@ -679,7 +680,7 @@ def read_and_calculate_species_cube(year,month,model_path,mode_setup,filepath_mo
         if air_density.data.shape[0]==85:
             air_density = air_density[ilev,:]
         mass_conc_cubes = {}
-        if mode_setup=='2':
+        if mode_setup=='2' or mode_setup=='10':
             mmr_stashcodes = {'mass_fraction_of_dust_ukmo_division_1_dry_aerosol_in_air': 'm01s00i431', 'mass_fraction_of_dust_ukmo_division_2_dry_aerosol_in_air': 'm01s00i432', 'mass_fraction_of_dust_ukmo_division_3_dry_aerosol_in_air': 'm01s00i433', 'mass_fraction_of_dust_ukmo_division_4_dry_aerosol_in_air': 'm01s00i434', 'mass_fraction_of_dust_ukmo_division_5_dry_aerosol_in_air': 'm01s00i435', 'mass_fraction_of_dust_ukmo_division_6_dry_aerosol_in_air': 'm01s00i436'}
             ###################################################################################################
             ## Convert modal number mixing ratio (i.e. volume mixing ratio) values into concentrations (cm-3)
@@ -699,8 +700,42 @@ def read_and_calculate_species_cube(year,month,model_path,mode_setup,filepath_mo
                 mcon.data ## to load the actual data
                 mass_conc_cubes[label] = mcon
             dust_mass_conc_cube = sum(cube for cube in [mass_conc_cubes['mass_concentration_of_dust_ukmo_division_1_dry_aerosol'],mass_conc_cubes['mass_concentration_of_dust_ukmo_division_2_dry_aerosol'],mass_conc_cubes['mass_concentration_of_dust_ukmo_division_3_dry_aerosol'],mass_conc_cubes['mass_concentration_of_dust_ukmo_division_4_dry_aerosol'],mass_conc_cubes['mass_concentration_of_dust_ukmo_division_5_dry_aerosol'],mass_conc_cubes['mass_concentration_of_dust_ukmo_division_6_dry_aerosol']])
-        else: ## modal dust - conversion from kg.m-3 to ug.m-3; cubes have no original long_name and units have to be assigned
-            mass_stashcodes = {'mass_concentration_dust_acc_sol': 'm01s38i500', 'mass_concentration_dust_cor_sol': 'm01s38i501', 'mass_concentration_dust_acc_ins': 'm01s38i502', 'mass_concentration_dust_cor_ins': 'm01s38i503', 'mass_concentration_dust_sup_ins': 'm01s38i696'} ## actually in kg m-3 so need to multiple by 
+        elif mode_setup=='8': ## modal dust - conversion from kg.m-3 to ug.m-3; cubes have no original long_name and units have to be assigned. ait_ins dust not stashed
+            mass_stashcodes = {'mass_concentration_dust_acc_sol': 'm01s38i500', 'mass_concentration_dust_cor_sol': 'm01s38i501', 'mass_concentration_dust_acc_ins': 'm01s38i502', 'mass_concentration_dust_cor_ins': 'm01s38i503'} ## actually in kg m-3
+            mass_conc_cubes_list = iris.cube.CubeList([iris.load(ukl.Obtain_name(filepath_model_month,stash))[0] for stash in mass_stashcodes.values()])
+            mode_names = ['acc_sol','cor_sol','acc_ins','cor_ins']
+            ilabel=0
+            mass_conc_cubes={}
+            for cube in mass_conc_cubes_list:
+                if cube.data.shape[0]==85:
+                    cube = cube[ilev,:]
+                cube.units ='kg.m-3'
+                label = 'mass_concentration_dust_{}'.format(mode_names[ilabel])
+                cube.convert_units('ug.m-3')
+                cube.data ## to load the actual data
+                cube.long_name = label
+                mass_conc_cubes[label] = cube
+                ilabel+=1
+            dust_mass_conc_cube = sum(cube for cube in [mass_conc_cubes['mass_concentration_dust_acc_sol'],mass_conc_cubes['mass_concentration_dust_cor_sol'],mass_conc_cubes['mass_concentration_dust_acc_ins'],mass_conc_cubes['mass_concentration_dust_cor_ins']])
+        elif mode_setup=='11': ## modal dust (sol/ins so all dust ins) - conversion from kg.m-3 to ug.m-3; cubes have no original long_name and units have to be assigned
+            mass_stashcodes = {'mass_concentration_dust_acc_ins': 'm01s38i502', 'mass_concentration_dust_cor_ins': 'm01s38i503'} ## actually in kg m-3
+            mass_conc_cubes_list = iris.cube.CubeList([iris.load(ukl.Obtain_name(filepath_model_month,stash))[0] for stash in mass_stashcodes.values()])
+            mode_names = ['acc_ins','cor_ins']
+            ilabel=0
+            mass_conc_cubes={}
+            for cube in mass_conc_cubes_list:
+                if cube.data.shape[0]==85:
+                    cube = cube[ilev,:]
+                cube.units ='kg.m-3'
+                label = 'mass_concentration_dust_{}'.format(mode_names[ilabel])
+                cube.convert_units('ug.m-3')
+                cube.data ## to load the actual data
+                cube.long_name = label
+                mass_conc_cubes[label] = cube
+                ilabel+=1
+            dust_mass_conc_cube = sum(cube for cube in [mass_conc_cubes['mass_concentration_dust_acc_ins'],mass_conc_cubes['mass_concentration_dust_cor_ins']])
+        elif mode_setup=='12': ## modal dust - gold standard, so inc. sup_cor - conversion from kg.m-3 to ug.m-3; cubes have no original long_name and units have to be assigned
+            mass_stashcodes = {'mass_concentration_dust_acc_sol': 'm01s38i500', 'mass_concentration_dust_cor_sol': 'm01s38i501', 'mass_concentration_dust_acc_ins': 'm01s38i502', 'mass_concentration_dust_cor_ins': 'm01s38i503', 'mass_concentration_dust_sup_ins': 'm01s38i696'} ## actually in kg m-3
             mass_conc_cubes_list = iris.cube.CubeList([iris.load(ukl.Obtain_name(filepath_model_month,stash))[0] for stash in mass_stashcodes.values()])
             mode_names = ['acc_sol','cor_sol','acc_ins','cor_ins','sup_ins']
             ilabel=0

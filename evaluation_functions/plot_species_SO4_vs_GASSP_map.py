@@ -98,6 +98,7 @@ def main():
     extreme_value_for_diffs = 2 ## 0==normal distribution of model-obs or model-model differences expected. 1==extremes likely, 2==extremes are problematic - Used to set colorbar limits
     grid_resolutions = namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
+    print('\n Currently running plot_species_SO4_vs_GASSP_map.py \n')
     if any(x != 'N96' for x in grid_resolutions):
         print('Need to regrid detected')
     warnings.filterwarnings("ignore", category=RuntimeWarning)
@@ -983,6 +984,8 @@ def get_cbar_using_ratio_range_to_median_of_diff(dictionary_model_pair_differenc
 
 if __name__ == "__main__": #If called from the command line as a script then run the "main" function
         main()
+
+
 
 
 

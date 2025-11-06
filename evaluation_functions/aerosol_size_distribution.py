@@ -91,6 +91,7 @@ def main():
     grid_resolutions=namelist_outputs['grid_resolution']
     mode_setups = namelist_outputs['i_mode_setup'] 
     ## if any of the grid_resolutions list are not N96, an example target N96 cube will be used (later, where model data read) for regridding
+    print('\n Currently running aerosol_size_distribution.py \n')
     ## but as this target cube is passed into function to collate model data, it is read regardless, so outside test statement
     if any(x != 'N96' for x in grid_resolutions):
         print('Need to regrid detected')

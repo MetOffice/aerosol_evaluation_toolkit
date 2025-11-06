@@ -100,7 +100,8 @@ def main():
     extreme_value_for_diffs = 2 ## 0==normal distribution of model-obs or model-model differences expected. 1==extremes likely, 2==extremes are problematic - Used to set colorbar limits
     grid_resolutions =namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
     mode_setups = namelist_outputs['i_mode_setup'] ## list of i_mode_setup indices
-    dust_treatment_dictionary = dict(zip(['2','8','11'],['classic','mode','solinsol'])) ## for filename only
+    dust_treatment_dictionary = dict(zip(['2','8','10','11','12'],['classic','mode','classic','solinsol','mode'])) ## for filename only
+    print('\n Currently running plot_N_x_vs_GASSP_map.py \n')
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
     if any(x != 'N96' for x in grid_resolutions):
         print('Need to regrid detected')
@@ -1047,7 +1048,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
 
     Dry diameter can be 3, 30, 50 nm
     
-    mode_setup is an index that determines the mode_sigma dictionary to be passed to 'calculate_mode_Nx'
+    mode_setup is an integer index that determines the mode_sigma dictionary to be passed to 'calculate_mode_Nx'
     '''
     warnings.filterwarnings("ignore", category=UserWarning, message="Unable to create instance of HybridHeightFactory. The source data contains no field(s) for 'orography'.")
     ilev=0 ## unless otherwise defined, consider concentrations at surface
@@ -1087,15 +1088,17 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
     if any((l_calc_N_3,l_calc_N_30,l_calc_N_50))==1:
         ## READ MODE NUMBER CONCENTRATIONS AND POSSIBLY BIN CONCENTRATIONS, COMPILE AND CALCULATE AS NEEDED
         ## From ukca_mode_setup.F90 ! Specify fixed geometric standard deviation for each mode
-        ## glomap_variables_local%sigmag=[1.59,1.59,1.40,2.0,1.59,1.59,2.0,1.8]
-        if mode_setup==2:
+        ## glomap_variables_local%sigmag=[1.59,1.59,1.40,2.0,1.59,1.59,2.0,1.8] -- changes for i_mode_setup==12
+        if mode_setup==2 or mode_setup==10:
             mode_sigmas = {'soluble_nucleation': 1.59, 'soluble_aitken': 1.59, 'soluble_accumulation': 1.4, 'soluble_coarse': 2.0, 'insoluble_aitken': 1.59}    
         elif mode_setup==8:
             mode_sigmas = {'soluble_nucleation': 1.59, 'soluble_aitken': 1.59, 'soluble_accumulation': 1.4, 'soluble_coarse': 2.0, 'insoluble_aitken': 1.59, 'insoluble_accumulation': 1.59, 'insoluble_coarse': 2.0}
         elif mode_setup==11: ## solinsol, so ins_ait removed
             mode_sigmas = {'soluble_nucleation': 1.59, 'soluble_aitken': 1.59, 'soluble_accumulation': 1.4, 'soluble_coarse': 2.0, 'insoluble_accumulation': 1.59, 'insoluble_coarse': 2.0}
+        elif mode_setup==12:
+            mode_sigmas = {'soluble_nucleation': 1.59, 'soluble_aitken': 1.59, 'soluble_accumulation': 1.4, 'soluble_coarse': 2.0, 'insoluble_aitken': 1.59, 'insoluble_accumulation': 1.59, 'insoluble_coarse': 1.59, 'insoluble_supercoarse': 1.8} ## note ins_cor has 1.59 sigma
         else:
-            print('i_mode_setup: '+str(mode_setup)+' not aligned to aerosol evaluation toolkit')
+            print('i_mode_setup: '+str(mode_setup)+' not yet aligned to aerosol evaluation toolkit')
         modes = mode_sigmas.keys() # descriptors only
         ###################################################################################################
         ## Convert modal number mixing ratio (i.e. volume mixing ratio) values into concentrations (cm-3)
@@ -1108,10 +1111,16 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
         if mode_setup==8:
             number_conc_cubes=calc_N_conc_i_mode_setup_8(filepath_model_month,particle_density_of_air,modes)
             diameter_cubes=calc_diameters_i_mode_setup_8(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes) ## (m)
+        if mode_setup==10:
+            number_conc_cubes=calc_N_conc_i_mode_setup_10(filepath_model_month,particle_density_of_air,modes)
+            diameter_cubes=calc_diameters_i_mode_setup_10(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes) ## (m)
         if mode_setup==11:
             number_conc_cubes=calc_N_conc_i_mode_setup_11(filepath_model_month,particle_density_of_air,modes)
             diameter_cubes=calc_diameters_i_mode_setup_11(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes) ## (m)
-        if dust_treatment!='classic': ## Equivalent to i_mode_setup==8 or ==11 - read or calculate concentrations as needed
+        if mode_setup==12:
+            number_conc_cubes=calc_N_conc_i_mode_setup_12(filepath_model_month,particle_density_of_air,modes)
+            diameter_cubes=calc_diameters_i_mode_setup_12(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes) ## (m)
+        if dust_treatment!='classic': ## modal dust so read or calculate concentrations as needed (without dust bins) -- note "dust_treatment" no longer comes from namelist - defined here
             N_total_cube = np.sum([cube for cube in number_conc_cubes.values()])
             if l_calc_N_3: ## need to calculate b/c STASH was not present BUT may have already been post-processed elsewhere
                 model_N_3_file= model_path+'/python_processed/'+year+'/N_3_'+year+month+'_'+dust_treatment+'_dust.nc' 
