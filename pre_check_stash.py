@@ -10,6 +10,7 @@ import glob
 import re
 from collections import defaultdict
 from collections import OrderedDict
+from pathlib import Path
 
 ## add parent of 'aerosol_evaluation_toolkit' to sys.path for easy relative import
 current_path = Path(__file__).resolve()
