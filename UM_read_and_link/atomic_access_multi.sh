@@ -1,20 +1,34 @@
-#! /bin/bash
+#!/bin/bash
 
-# Usage - run this script directly from command line
+# Usage - run this script directly from command line using optional arguments or after editing variables in header
+#
+# e.g. ./atomic_access_multi.sh suite_id mass_dir stream T1 T2 savedir
+# e.g. ./atomic_access_multi.sh u-ds757 crum apm.pp 2002/01/01 2010/12/31 /data/users/leighton.regayre/aerosol_evaluation/model_output/
+#
+## where suite-id is the standard format for suite names
+## mass_dir refers to the location of this suite's data on mass
+## stream is the specific data stream required
+## T1 is start time {year/month/dat}
+## T2 is end time as above
+## savedir is the output path where .pp files are to be stored
 
-runs='u-ds757'; mass_dir='crum'; stream='apm.pp' # New CCN STASH item test suite
+
+# Check if exactly 6 options provided
+if [ $# -eq 6 ]; then
+    runs="$1"
+    mass_dir="$2"
+    stream="$3"
+    T1="{$4}"
+    T2="{$5}"
+    savedir="$6"
+else
+    runs="u-ds757"; mass_dir="crum"; stream="apm.pp"; T1="{2002/01/01}"; T2="{2010/12/31}"; savedir="/data/users/leighton.regayre/aerosol_evaluation/model_output/"
+fi
 
 
-echo runs=$runs
+printf "runs=%s\nmass_dir=%s\nstream=%s\nT1=%s\nT2=%s\nsavedir=%s\n" "$runs" "$mass_dir" "$stream" "$T1" "$T2" "$savedir"
 
-# -- For savedir just put the stem directory since will then write to expt_ID/etc/etc.
-savedir='/data/users/leighton.regayre/aerosol_evaluation/model_output/'
 
-#T1="{1989/01/01 00:00:00}"
-#T2="{1989/12/31 23:59:59}" #Strange year choices for coupled runs
-
-T1="{2002/01/01}"
-T2="{2010/12/31}"
 
 echo 'Retrieving for runs :-'
 
@@ -536,3 +550,5 @@ for run in $runs; do
 	echo 'Done atomic output for run ' $i
 
 done #End of loop over runs
+
+

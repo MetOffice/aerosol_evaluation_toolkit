@@ -9,8 +9,8 @@ This directory will be external to the aerosol evaluation toolkit git repository
 Steps include:
 1. Create a directory where you will extract model data
 2. Copy github_root_path/UM_read_and_link
-3. Edit stash item request file
-4. Extract pp diagnostics using atomic_access.sh
+3. [optional] Edit atomic_access_multi.sh stash item request file (though easier to run with command line options)
+4. Extract pp diagnostics using atomic_access_multi.sh
 5. link all files for evaluation toolkit use
 
 
@@ -33,26 +33,24 @@ These files will be edited and run to extract model output in the required form
 *cp -rf github_root_path/UM_read_and_link/link_model_output_files_for_aerosol_evaluation.sh github_root_path/../<user_path_to_model_data>/suite-id/.*
 
 
-## 3/ EDIT STASH REQUEST FILE
+## 3/ EDIT STASH REQUEST FILE [OPTIONAL]
 The atomic_access_multi.sh script runs the atomic_access_func.sh, looping over stash items - creates and updates a query file atomic_query.qry
 
 The script is set up to extract all stash items needed by the aerosol evaluation toolkit.
 Users may not have written some stash items (*such as 38700, 38701 for revised CCN at 30 and 50 nm*)
 which have alternative calculation methods in the toolkit if needed.
 
-User needs to edit *'runs'* to point to suite-id
+The file can be run from the command line using exactly 6 options (see step 4) but user may want to set up the script with hard-coded options
 
-Aerosol evaluation toolkit assumes output is stored on mass_dir crum, and assumes monthly mean output
-So, *'mass_dir'* and *'stream'* should not be altered
+If so, the user needs to edit the script so each of these options is set in advance, including *'runs'*, *'mass_dir'*, *'stream'*, *'T1'*, *'T2'* and *'save_dir'*
+where *'save_dir'* points to *github_root_path/../<user_path_to_model_data>/*
 
-However, *'save_dir'* should point to *github_root_path/../<user_path_to_model_data>/*
 Note: the user-specified 'runs' variable will be used to create a folder in the above save_dir
 and a sub-folder 'atomic_output' will be created within the 'runs' folder at:
 *github_root_path/../<user_path_to_model_data>/$runs/atomic_output/*
 
 
-Years and months covered by the data *'T1'* and *'T2'* should be specified. The toolkit requires all 12 months of model data.
-
+Years and months covered by the data *'T1'* and *'T2'* should be specified. The toolkit requires all 12 months of model data and assumes monthly mean output
 
 
 ## 4/ RUN atomic_access_multi.sh
@@ -60,27 +58,38 @@ atomic_access_multi.sh must be run on the command line with access to mass via m
 
 *e.g. within the directory github_root_path/../<user_path_to_model_data>/suite-id/*
 *./atomic_access_multi.sh*
+if all options are hard-coded, or
+*./atomic_access_multi.sh suite_id mass_dir stream T1 T2 savedir*
+if using command line options
+
+Specific example
+*./atomic_access_multi.sh u-ds757 crum apm.pp 2002/01/01 2010/12/31 /data/users/leighton.regayre/aerosol_evaluation/model_output/*
+
+where suite-id is the standard format for suite names
+mass_dir refers to the location of this suite's data on mass
+stream is the specific data stream required
+T1 is start time {year/month/dat}
+T2 is end time as above
+savedir is the output path where .pp files are to be stored
 
 
 
 ## 5/ LINK FILES
 for consistent use within toolkit. Stash items are extracted into folders labelled by stash id. 
-
 *github_root_path/../<user_path_to_model_data>/suite-id/atomic_output/STASH/<partial-suite-id>a.pm<year><month>.pp*
+
+No options are required to run this script if copied as described in step 2.
+In step 2 the script was copied to
+*github_root_path/../<user_path_to_model_data>/suite-id/link_model_output_files_for_aerosol_evaluation.sh*
+
 
 The aerosol evaluation toolkit expects files to be stored as
 *github_root_path/../<user_path_to_model_data>/suite-id/<year>/<year><month>/<full_stash>_<suite-id>a.pm<year><month>.pp*
 
 accessed using UKCA library *'ukl'* that locates filename with long-form stash identifiers.
 
-So, users will run a script to create soft, symbolic links to all files.
+So, users will run the script to create soft, symbolic links to all files.
 Links will contain the long-form stash identifiers needed by the toolkit
-
-In step 2 the script was copied to
-*github_root_path/../<user_path_to_model_data>/suite-id/link_model_output_files_for_aerosol_evaluation.sh*
-
-Edit *'model_descriptor'* to match the suite-id
-All other content remains unchanged
 
 Run from the command line from within the suite-id folder (above atomic_output)
 *./link_model_output_files_for_aerosol_evaluation.sh*

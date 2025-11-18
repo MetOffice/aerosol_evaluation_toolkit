@@ -5,10 +5,7 @@
 
 #Bash function to convert the stash number from the form of 04, 34021 etc. to e.g., m01s34i021
 
-model_descriptor='u-df009'
-
-
-run=$model_descriptor
+# Usage - run this script directly from command line - no optional arguments needed
 
 
 convert_stash () {
