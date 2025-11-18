@@ -228,6 +228,7 @@ def Obtain_name(folder,string,end=0,just_one=0):
     else:
         return names
 
+
 ## some poorly-defined stash items do not have long_name, etc. in testing. So, return unknown if needed.
 def get_label(mode_names,cube): #DPG - function to replace this bit of code for easy changing in the future if needed.
     long_name = getattr(cube, 'long_name', None)
@@ -237,6 +238,7 @@ def get_label(mode_names,cube): #DPG - function to replace this bit of code for 
             #return label[0].lower()
             return label.lower()
     return "unknown"
+
 
 def convert_stash_mass(string):
     print('string='+string)

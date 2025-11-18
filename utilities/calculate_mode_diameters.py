@@ -27,7 +27,7 @@ from aerosol_evaluation_toolkit.UKCA_postproc import UKCA_lib_py3 as ukl  ## UKC
 
 
 ## Specify species densities according to ukca_mode_setup.F90
-## Learning that nitrate (NO3) is likely the sum of ammonium (NH4) and sodium nitrate (NANO3)
+## Nitrate (NO3) is the sum of ammonium (NH4) and sodium nitrate (NANO3)
 
 species_densities = {
     'sulfuric_acid': iris.coords.AuxCoord(1769,units='kg m-3'),
@@ -338,6 +338,7 @@ def calc_diameters_i_mode_setup_8_regrid(filepath_month,mode_sigmas,cube_air_den
 ##
 ## note scaling for sodium nitrate applied
 ## to MMR values from stash 250 and 251
+## but not needed, so commented out
 
 def calc_diameters_i_mode_setup_10(filepath_month,mode_sigmas,cube_air_density,mode_names,cubelist_number_conc_cubes): ## where 'mode_names' are dictionary keys from dictionary of mode name and sigma values
     '''
@@ -353,22 +354,32 @@ def calc_diameters_i_mode_setup_10(filepath_month,mode_sigmas,cube_air_density,m
     warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     # load mass mixing ratios of each mode/species
     ## Revision based on understanding that nitrate (NO3) is the total of ammonium (NH4) and sodium nitrate (NANO3)
-    ##mmr_stashcodes = {'sulfuric_acid_in_soluble_nucleation': 'm01s34i102','sulfuric_acid_in_soluble_aitken': 'm01s34i104', 'black_carbon_in_soluble_aitken': 'm01s34i105','particulate_organic_matter_in_soluble_aitken': 'm01s34i106','sulfuric_acid_in_soluble_accumulation': 'm01s34i108','black_carbon_in_soluble_accumulation': 'm01s34i109', 'particulate_organic_matter_in_soluble_accumulation': 'm01s34i110', 'seasalt_in_soluble_accumulation': 'm01s34i111', 'sulfuric_acid_in_soluble_coarse': 'm01s34i114', 'black_carbon_in_soluble_coarse': 'm01s34i115', 'particulate_organic_matter_in_soluble_coarse': 'm01s34i116', 'seasalt_in_soluble_coarse': 'm01s34i117', 'black_carbon_in_insoluble_aitken': 'm01s34i120', 'particulate_organic_matter_in_insoluble_aitken': 'm01s34i121', 'particulate_organic_matter_in_soluble_nucleation': 'm01s34i126', 'ammonium_in_soluble_aitken': 'm01s34i133', 'ammonium_in_soluble_accumulation': '34134', 'ammonium_in_soluble_coarse': 'm01s34i135', 'sodium_nitrate_in_soluble_accumulation': 'm01s34i250', 'sodium_nitrate_in_soluble_coarse': 'm01s34i251', 'nitrate_in_soluble_aitken': 'm01s34i137', 'nitrate_in_soluble_accumulation': 'm01s34i138', 'nitrate_in_soluble_coarse': 'm01s34i139'} # dust classic for i_mode_setup==10.. 'dust_in_insoluble_accumulation': 'm01s34i123', 'dust_in_insoluble_coarse': 'm01s34i125'} #'dust_in_soluble_accumulation': 'm01s34i112', 'dust_in_soluble_coarse': 'm01s34i118' -- removed solube dust b/c not evident in sol/insol 
-    mmr_stashcodes = {'sulfuric_acid_in_soluble_nucleation': 'm01s34i102','sulfuric_acid_in_soluble_aitken': 'm01s34i104', 'black_carbon_in_soluble_aitken': 'm01s34i105','particulate_organic_matter_in_soluble_aitken': 'm01s34i106','sulfuric_acid_in_soluble_accumulation': 'm01s34i108','black_carbon_in_soluble_accumulation': 'm01s34i109', 'particulate_organic_matter_in_soluble_accumulation': 'm01s34i110', 'seasalt_in_soluble_accumulation': 'm01s34i111', 'sulfuric_acid_in_soluble_coarse': 'm01s34i114', 'black_carbon_in_soluble_coarse': 'm01s34i115', 'particulate_organic_matter_in_soluble_coarse': 'm01s34i116', 'seasalt_in_soluble_coarse': 'm01s34i117', 'black_carbon_in_insoluble_aitken': 'm01s34i120', 'particulate_organic_matter_in_insoluble_aitken': 'm01s34i121', 'particulate_organic_matter_in_soluble_nucleation': 'm01s34i126', 'nitrate_in_soluble_aitken': 'm01s34i137', 'nitrate_in_soluble_accumulation': 'm01s34i138', 'nitrate_in_soluble_coarse': 'm01s34i139','sodium_nitrate_in_soluble_accumulation': 'm01s34i250', 'sodium_nitrate_in_soluble_coarse': 'm01s34i251'} # dust classic for i_mode_setup==10.. 'dust_in_insoluble_accumulation': 'm01s34i123', 'dust_in_insoluble_coarse': 'm01s34i125'} #'dust_in_soluble_accumulation': 'm01s34i112', 'dust_in_soluble_coarse': 'm01s34i118' -- removed solube dust b/c not evident in sol/insol 
+    mmr_stashcodes = {'sulfuric_acid_in_soluble_nucleation': 'm01s34i102','sulfuric_acid_in_soluble_aitken': 'm01s34i104', 'black_carbon_in_soluble_aitken': 'm01s34i105','particulate_organic_matter_in_soluble_aitken': 'm01s34i106','sulfuric_acid_in_soluble_accumulation': 'm01s34i108','black_carbon_in_soluble_accumulation': 'm01s34i109', 'particulate_organic_matter_in_soluble_accumulation': 'm01s34i110', 'seasalt_in_soluble_accumulation': 'm01s34i111', 'sulfuric_acid_in_soluble_coarse': 'm01s34i114', 'black_carbon_in_soluble_coarse': 'm01s34i115', 'particulate_organic_matter_in_soluble_coarse': 'm01s34i116', 'seasalt_in_soluble_coarse': 'm01s34i117', 'black_carbon_in_insoluble_aitken': 'm01s34i120', 'particulate_organic_matter_in_insoluble_aitken': 'm01s34i121', 'particulate_organic_matter_in_soluble_nucleation': 'm01s34i126', 'nitrate_in_soluble_aitken': 'm01s34i137', 'nitrate_in_soluble_accumulation': 'm01s34i138', 'nitrate_in_soluble_coarse': 'm01s34i139'}
     ##
-    ## NOTE - Nitrate species concentrations in nucleation mode ammonium_nitrate_in_soluble_nucleation: 34132 and :34136 are currently only placeholds - can be added here later!
+    ## NOTE - Nitrate species concentrations in nucleation mode ammonium_nitrate_in_soluble_nucleation: 34132 and :34136 are currently only placeholds - can be added here later! Same for sodium nitrate if needed
     mmr_cubes_list = iris.cube.CubeList([iris.load(ukl.Obtain_name(filepath_month,stash))[0] for stash in mmr_stashcodes.values()])
     mass_conc_cubes = {}
+    #unknown_cube_label_tracker = 0
+    #unknown_cube_list = ['sodium_nitrate_in_soluble_accumulation', 'sodium_nitrate_in_soluble_coarse']
     for cube in mmr_cubes_list:
         ## scaling sodium nitrate
-        if "sodium_nitrate" in cube.name(): ## need to convert mass fraction by molar mass ratio
-            scaling_ratio = 62.0049 / 84.9947
-            print("rescaling sodium nitrate mass fraction using molar mass ratio")
-            cube = cube*scaling_ratio
+        #if "sodium_nitrate" in cube.name(): ## need to convert mass fraction by molar mass ratio
+        #    scaling_ratio = 62.0049 / 84.9947
+        #    print("rescaling sodium nitrate mass fraction using molar mass ratio")
+        #    cube = cube*scaling_ratio
         ## end scaling sodium nitrate
         label = ukl.get_label(mmr_stashcodes.keys(),cube)
+        #if label == 'unknown': ## safe to assume sodium_nitrate
+        #    label = unknown_cube_list[unknown_cube_label_tracker]
+        #    unknown_cube_label_tracker +=1
+        #if cube.units=='m-3.kg' or cube.units=='unknown': ## sodium nitrate stash mislabelled
+        #    print(f'Redefining cube units for {label} in {filepath_month}')
+        #    cube.units='kg kg-1'
         mcon = cube * cube_air_density # 3D data
         mcon.long_name = "mass_concentration_of_{}_mode".format(label)
+        #if mcon.units=='unknown': ## assuming units
+        #    print(f'Assuming units for {label} in {filepath_month}')
+        #    mcon.units = 'm-3.kg'
         mcon.convert_units('ug.m-3')
         mass_conc_cubes[label] = mcon
     ###############################################################
@@ -425,10 +436,9 @@ def calc_diameters_i_mode_setup_10_regrid(filepath_month,mode_sigmas,cube_air_de
     warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     # load mass mixing ratios of each mode/species
     ## Revision based on understanding that nitrate (NO3) is the total of ammonium (NH4) and sodium nitrate (NANO3)
-    ##mmr_stashcodes = {'sulfuric_acid_in_soluble_nucleation': 'm01s34i102','sulfuric_acid_in_soluble_aitken': 'm01s34i104', 'black_carbon_in_soluble_aitken': 'm01s34i105','particulate_organic_matter_in_soluble_aitken': 'm01s34i106','sulfuric_acid_in_soluble_accumulation': 'm01s34i108','black_carbon_in_soluble_accumulation': 'm01s34i109', 'particulate_organic_matter_in_soluble_accumulation': 'm01s34i110', 'seasalt_in_soluble_accumulation': 'm01s34i111', 'sulfuric_acid_in_soluble_coarse': 'm01s34i114', 'black_carbon_in_soluble_coarse': 'm01s34i115', 'particulate_organic_matter_in_soluble_coarse': 'm01s34i116', 'seasalt_in_soluble_coarse': 'm01s34i117', 'black_carbon_in_insoluble_aitken': 'm01s34i120', 'particulate_organic_matter_in_insoluble_aitken': 'm01s34i121', 'particulate_organic_matter_in_soluble_nucleation': 'm01s34i126', 'ammonium_in_soluble_aitken': 'm01s34i133', 'ammonium_in_soluble_accumulation': '34134', 'ammonium_in_soluble_coarse': 'm01s34i135', 'sodium_nitrate_in_soluble_accumulation': 'm01s34i250', 'sodium_nitrate_in_soluble_coarse': 'm01s34i251', 'nitrate_in_soluble_aitken': 'm01s34i137', 'nitrate_in_soluble_accumulation': 'm01s34i138', 'nitrate_in_soluble_coarse': 'm01s34i139'} # dust classic for i_mode_setup==10.. 'dust_in_insoluble_accumulation': 'm01s34i123', 'dust_in_insoluble_coarse': 'm01s34i125'} #'dust_in_soluble_accumulation': 'm01s34i112', 'dust_in_soluble_coarse': 'm01s34i118' -- removed solube dust b/c not evident in sol/insol 
-    mmr_stashcodes = {'sulfuric_acid_in_soluble_nucleation': 'm01s34i102','sulfuric_acid_in_soluble_aitken': 'm01s34i104', 'black_carbon_in_soluble_aitken': 'm01s34i105','particulate_organic_matter_in_soluble_aitken': 'm01s34i106','sulfuric_acid_in_soluble_accumulation': 'm01s34i108','black_carbon_in_soluble_accumulation': 'm01s34i109', 'particulate_organic_matter_in_soluble_accumulation': 'm01s34i110', 'seasalt_in_soluble_accumulation': 'm01s34i111', 'sulfuric_acid_in_soluble_coarse': 'm01s34i114', 'black_carbon_in_soluble_coarse': 'm01s34i115', 'particulate_organic_matter_in_soluble_coarse': 'm01s34i116', 'seasalt_in_soluble_coarse': 'm01s34i117', 'black_carbon_in_insoluble_aitken': 'm01s34i120', 'particulate_organic_matter_in_insoluble_aitken': 'm01s34i121', 'particulate_organic_matter_in_soluble_nucleation': 'm01s34i126', 'nitrate_in_soluble_aitken': 'm01s34i137', 'nitrate_in_soluble_accumulation': 'm01s34i138', 'nitrate_in_soluble_coarse': 'm01s34i139', 'sodium_nitrate_in_soluble_accumulation': 'm01s34i250', 'sodium_nitrate_in_soluble_coarse': 'm01s34i251'} # dust classic for i_mode_setup==10.. 'dust_in_insoluble_accumulation': 'm01s34i123', 'dust_in_insoluble_coarse': 'm01s34i125'} #'dust_in_soluble_accumulation': 'm01s34i112', 'dust_in_soluble_coarse': 'm01s34i118' -- removed solube dust b/c not evident in sol/insol 
+    mmr_stashcodes = {'sulfuric_acid_in_soluble_nucleation': 'm01s34i102','sulfuric_acid_in_soluble_aitken': 'm01s34i104', 'black_carbon_in_soluble_aitken': 'm01s34i105','particulate_organic_matter_in_soluble_aitken': 'm01s34i106','sulfuric_acid_in_soluble_accumulation': 'm01s34i108','black_carbon_in_soluble_accumulation': 'm01s34i109', 'particulate_organic_matter_in_soluble_accumulation': 'm01s34i110', 'seasalt_in_soluble_accumulation': 'm01s34i111', 'sulfuric_acid_in_soluble_coarse': 'm01s34i114', 'black_carbon_in_soluble_coarse': 'm01s34i115', 'particulate_organic_matter_in_soluble_coarse': 'm01s34i116', 'seasalt_in_soluble_coarse': 'm01s34i117', 'black_carbon_in_insoluble_aitken': 'm01s34i120', 'particulate_organic_matter_in_insoluble_aitken': 'm01s34i121', 'particulate_organic_matter_in_soluble_nucleation': 'm01s34i126', 'nitrate_in_soluble_aitken': 'm01s34i137', 'nitrate_in_soluble_accumulation': 'm01s34i138', 'nitrate_in_soluble_coarse': 'm01s34i139'}
     ##
-    ## NOTE - Nitrate species concentrations in nucleation mode ammonium_nitrate_in_soluble_nucleation: 34132 and :34136 are currently only placeholds - can be added here later!
+    ## NOTE - Nitrate species concentrations in nucleation mode ammonium_nitrate_in_soluble_nucleation: 34132 and :34136 are currently only placeholds - can be added here later - same for sodium nitrate
     mmr_cubes_list = iris.cube.CubeList([iris.load(ukl.Obtain_name(filepath_month,stash))[0] for stash in mmr_stashcodes.values()])
     ## Regrid all cubes
     ## SO4 NUC SOL
@@ -438,16 +448,27 @@ def calc_diameters_i_mode_setup_10_regrid(filepath_month,mode_sigmas,cube_air_de
     for i_cube, cube in enumerate(mmr_cubes_list):
         mmr_cubes_list[i_cube]= regrid_mmr_cube(mmr_cubes_list[i_cube],target_so4_cube)
     mass_conc_cubes = {}
+    #unknown_cube_label_tracker = 0
+    #unknown_cube_list = ['sodium_nitrate_in_soluble_accumulation', 'sodium_nitrate_in_soluble_coarse']
     for cube in mmr_cubes_list:
         ## scaling sodium nitrate
-        if "sodium_nitrate" in cube.name(): ## need to convert mass fraction by molar mass ratio
-            scaling_ratio = 62.0049 / 84.9947
-            print("rescaling sodium nitrate mass fraction using molar mass ratio")
-            cube = cube*scaling_ratio
+        #if "sodium_nitrate" in cube.name(): ## need to convert mass fraction by molar mass ratio
+        #    scaling_ratio = 62.0049 / 84.9947
+        #    print("rescaling sodium nitrate mass fraction using molar mass ratio")
+        #    cube = cube*scaling_ratio
         ## end scaling sodium nitrate
         label = ukl.get_label(mmr_stashcodes.keys(),cube)
+        #if label == 'unknown': ## safe to assume sodium_nitrate
+        #    label = unknown_cube_list[unknown_cube_label_tracker]
+        #    unknown_cube_label_tracker +=1
+        #if cube.units=='m-3.kg' or cube.units=='unknown': ## sodium nitrate stash mislabelled
+        #    print(f'Redefining cube units for {label} in {filepath_month}')
+        #    cube.units='kg kg-1'
         mcon = cube * cube_air_density # 3D data
         mcon.long_name = "mass_concentration_of_{}_mode".format(label)
+        #if mcon.units=='unknown': ## assuming units
+        #    print(f'Assuming units for {label} in {filepath_month}')
+        #    mcon.units = 'm-3.kg'
         mcon.convert_units('ug.m-3')
         mass_conc_cubes[label] = mcon
     ###############################################################
@@ -641,11 +662,13 @@ def calc_diameters_i_mode_setup_12(filepath_month,mode_sigmas,cube_air_density,m
     warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     # load mass mixing ratios of each mode/species
     ## Revision based on understanding that nitrate (NO3) is the total of ammonium (NH4) and sodium nitrate (NANO3)
-    mmr_stashcodes = {'sulfuric_acid_in_soluble_nucleation': 'm01s34i102','sulfuric_acid_in_soluble_aitken': 'm01s34i104', 'black_carbon_in_soluble_aitken': 'm01s34i105','particulate_organic_matter_in_soluble_aitken': 'm01s34i106','sulfuric_acid_in_soluble_accumulation': 'm01s34i108','black_carbon_in_soluble_accumulation': 'm01s34i109', 'particulate_organic_matter_in_soluble_accumulation': 'm01s34i110', 'seasalt_in_soluble_accumulation': 'm01s34i111', 'sulfuric_acid_in_soluble_coarse': 'm01s34i114', 'black_carbon_in_soluble_coarse': 'm01s34i115', 'particulate_organic_matter_in_soluble_coarse': 'm01s34i116', 'seasalt_in_soluble_coarse': 'm01s34i117', 'black_carbon_in_insoluble_aitken': 'm01s34i120', 'particulate_organic_matter_in_insoluble_aitken': 'm01s34i121', 'particulate_organic_matter_in_soluble_nucleation': 'm01s34i126', 'nitrate_in_soluble_aitken': 'm01s34i137', 'nitrate_in_soluble_accumulation': 'm01s34i138', 'nitrate_in_soluble_coarse': 'm01s34i139', 'dust_in_insoluble_accumulation': 'm01s34i123', 'dust_in_insoluble_coarse': 'm01s34i125', 'dust_in_soluble_accumulation': 'm01s34i112', 'dust_in_soluble_coarse': 'm01s34i118', 'dust_in_insoluble_supercoarse': 'm01s34i263', 'sodium_nitrate_in_soluble_accumulation': 'm01s34i250', 'sodium_nitrate_in_soluble_coarse': 'm01s34i251'}
+    mmr_stashcodes = {'sulfuric_acid_in_soluble_nucleation': 'm01s34i102','sulfuric_acid_in_soluble_aitken': 'm01s34i104', 'black_carbon_in_soluble_aitken': 'm01s34i105','particulate_organic_matter_in_soluble_aitken': 'm01s34i106','sulfuric_acid_in_soluble_accumulation': 'm01s34i108','black_carbon_in_soluble_accumulation': 'm01s34i109', 'particulate_organic_matter_in_soluble_accumulation': 'm01s34i110', 'seasalt_in_soluble_accumulation': 'm01s34i111', 'sulfuric_acid_in_soluble_coarse': 'm01s34i114', 'black_carbon_in_soluble_coarse': 'm01s34i115', 'particulate_organic_matter_in_soluble_coarse': 'm01s34i116', 'seasalt_in_soluble_coarse': 'm01s34i117', 'black_carbon_in_insoluble_aitken': 'm01s34i120', 'particulate_organic_matter_in_insoluble_aitken': 'm01s34i121', 'particulate_organic_matter_in_soluble_nucleation': 'm01s34i126', 'nitrate_in_soluble_aitken': 'm01s34i137', 'nitrate_in_soluble_accumulation': 'm01s34i138', 'nitrate_in_soluble_coarse': 'm01s34i139', 'dust_in_insoluble_accumulation': 'm01s34i123', 'dust_in_insoluble_coarse': 'm01s34i125', 'dust_in_soluble_accumulation': 'm01s34i112', 'dust_in_soluble_coarse': 'm01s34i118', 'dust_in_insoluble_supercoarse': 'm01s34i263'} #, 'sodium_nitrate_in_soluble_accumulation': 'm01s34i250', 'sodium_nitrate_in_soluble_coarse': 'm01s34i251'}
     ##
     ## NOTE - Nitrate species concentrations in nucleation mode ammonium_nitrate_in_soluble_nucleation: 34132 and :34136 are currently only placeholds - can be added here later!
     mmr_cubes_list = iris.cube.CubeList([iris.load(ukl.Obtain_name(filepath_month,stash))[0] for stash in mmr_stashcodes.values()])
     mass_conc_cubes = {}
+    #unknown_cube_label_tracker = 0
+    #unknown_cube_list = ['sodium_nitrate_in_soluble_accumulation', 'sodium_nitrate_in_soluble_coarse']
     for cube in mmr_cubes_list:
         ## Temporary fix for mode_setup==12 where science development suite had 262 instead of 263 for stash item insoluble supercoarse
         if cube.name() == 'm01s34i262': # temporary naming convention for supercoarse dust in i_mode_setup ==12 - should be 263 in future
@@ -655,16 +678,25 @@ def calc_diameters_i_mode_setup_12(filepath_month,mode_sigmas,cube_air_density,m
                 cube.units =  Unit('kg kg-1')
         ## end of Temporary fix
         ## scaling sodium nitrate
-        if "sodium_nitrate" in cube.name(): ## need to convert mass fraction by molar mass ratio
-            scaling_ratio = 62.0049 / 84.9947
-            print("rescaling sodium nitrate mass fraction using molar mass ratio")
-            cube = cube*scaling_ratio
+        #if "sodium_nitrate" in cube.name(): ## need to convert mass fraction by molar mass ratio
+        #    scaling_ratio = 62.0049 / 84.9947
+        #    print("rescaling sodium nitrate mass fraction using molar mass ratio")
+        #    cube = cube*scaling_ratio
         ## end scaling sodium nitrate
         label = ukl.get_label(mmr_stashcodes.keys(),cube)
+        #if label == 'unknown': ## safe to assume sodium_nitrate
+        #    label = unknown_cube_list[unknown_cube_label_tracker]
+        #    unknown_cube_label_tracker +=1
+        #if cube.units=='m-3.kg' or cube.units=='unknown': ## sodium nitrate stash mislabelled
+        #    print(f'Redefining cube units for {label} in {filepath_month}')
+        #    cube.units='kg kg-1'
         mcon = cube * cube_air_density # 3D data
         mcon.long_name = "mass_concentration_of_{}_mode".format(label)
-        if mcon.units.is_unknown():
-            mcon.units = Unit('ug.m-3')
+        #if mcon.units=='unknown': ## assuming units
+        #    print(f'Assuming units for {label} in {filepath_month}')
+        #    mcon.units = 'm-3.kg'
+        #if mcon.units.is_unknown(): ## consider alternative here - which species does this apply to? sodium nitrate or dust?
+        #    mcon.units = Unit('ug.m-3')
         mcon.convert_units('ug.m-3')
         mass_conc_cubes[label] = mcon
     ###############################################################
@@ -721,8 +753,7 @@ def calc_diameters_i_mode_setup_12_regrid(filepath_month,mode_sigmas,cube_air_de
     warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
     # load mass mixing ratios of each mode/species
     ## Revision based on understanding that nitrate (NO3) is the total of ammonium (NH4) and sodium nitrate (NANO3)
-    ##mmr_stashcodes = {'sulfuric_acid_in_soluble_nucleation': 'm01s34i102','sulfuric_acid_in_soluble_aitken': 'm01s34i104', 'black_carbon_in_soluble_aitken': 'm01s34i105','particulate_organic_matter_in_soluble_aitken': 'm01s34i106','sulfuric_acid_in_soluble_accumulation': 'm01s34i108','black_carbon_in_soluble_accumulation': 'm01s34i109', 'particulate_organic_matter_in_soluble_accumulation': 'm01s34i110', 'seasalt_in_soluble_accumulation': 'm01s34i111', 'sulfuric_acid_in_soluble_coarse': 'm01s34i114', 'black_carbon_in_soluble_coarse': 'm01s34i115', 'particulate_organic_matter_in_soluble_coarse': 'm01s34i116', 'seasalt_in_soluble_coarse': 'm01s34i117', 'black_carbon_in_insoluble_aitken': 'm01s34i120', 'particulate_organic_matter_in_insoluble_aitken': 'm01s34i121', 'particulate_organic_matter_in_soluble_nucleation': 'm01s34i126', 'ammonium_in_soluble_aitken': 'm01s34i133', 'ammonium_in_soluble_accumulation': '34134', 'ammonium_in_soluble_coarse': 'm01s34i135', 'sodium_nitrate_in_soluble_accumulation': 'm01s34i250', 'sodium_nitrate_in_soluble_coarse': 'm01s34i251', 'nitrate_in_soluble_aitken': 'm01s34i137', 'nitrate_in_soluble_accumulation': 'm01s34i138', 'nitrate_in_soluble_coarse': 'm01s34i139', 'dust_in_insoluble_accumulation': 'm01s34i123', 'dust_in_insoluble_coarse': 'm01s34i125', 'dust_in_soluble_accumulation': 'm01s34i112', 'dust_in_soluble_coarse': 'm01s34i118', 'dust_in_insoluble_supercoarse': 'm01s34i263'}
-    mmr_stashcodes = {'sulfuric_acid_in_soluble_nucleation': 'm01s34i102','sulfuric_acid_in_soluble_aitken': 'm01s34i104', 'black_carbon_in_soluble_aitken': 'm01s34i105','particulate_organic_matter_in_soluble_aitken': 'm01s34i106','sulfuric_acid_in_soluble_accumulation': 'm01s34i108','black_carbon_in_soluble_accumulation': 'm01s34i109', 'particulate_organic_matter_in_soluble_accumulation': 'm01s34i110', 'seasalt_in_soluble_accumulation': 'm01s34i111', 'sulfuric_acid_in_soluble_coarse': 'm01s34i114', 'black_carbon_in_soluble_coarse': 'm01s34i115', 'particulate_organic_matter_in_soluble_coarse': 'm01s34i116', 'seasalt_in_soluble_coarse': 'm01s34i117', 'black_carbon_in_insoluble_aitken': 'm01s34i120', 'particulate_organic_matter_in_insoluble_aitken': 'm01s34i121', 'particulate_organic_matter_in_soluble_nucleation': 'm01s34i126', 'nitrate_in_soluble_aitken': 'm01s34i137', 'nitrate_in_soluble_accumulation': 'm01s34i138', 'nitrate_in_soluble_coarse': 'm01s34i139', 'dust_in_insoluble_accumulation': 'm01s34i123', 'dust_in_insoluble_coarse': 'm01s34i125', 'dust_in_soluble_accumulation': 'm01s34i112', 'dust_in_soluble_coarse': 'm01s34i118', 'dust_in_insoluble_supercoarse': 'm01s34i263', 'sodium_nitrate_in_soluble_accumulation': 'm01s34i250', 'sodium_nitrate_in_soluble_coarse': 'm01s34i251'}
+    mmr_stashcodes = {'sulfuric_acid_in_soluble_nucleation': 'm01s34i102','sulfuric_acid_in_soluble_aitken': 'm01s34i104', 'black_carbon_in_soluble_aitken': 'm01s34i105','particulate_organic_matter_in_soluble_aitken': 'm01s34i106','sulfuric_acid_in_soluble_accumulation': 'm01s34i108','black_carbon_in_soluble_accumulation': 'm01s34i109', 'particulate_organic_matter_in_soluble_accumulation': 'm01s34i110', 'seasalt_in_soluble_accumulation': 'm01s34i111', 'sulfuric_acid_in_soluble_coarse': 'm01s34i114', 'black_carbon_in_soluble_coarse': 'm01s34i115', 'particulate_organic_matter_in_soluble_coarse': 'm01s34i116', 'seasalt_in_soluble_coarse': 'm01s34i117', 'black_carbon_in_insoluble_aitken': 'm01s34i120', 'particulate_organic_matter_in_insoluble_aitken': 'm01s34i121', 'particulate_organic_matter_in_soluble_nucleation': 'm01s34i126', 'nitrate_in_soluble_aitken': 'm01s34i137', 'nitrate_in_soluble_accumulation': 'm01s34i138', 'nitrate_in_soluble_coarse': 'm01s34i139', 'dust_in_insoluble_accumulation': 'm01s34i123', 'dust_in_insoluble_coarse': 'm01s34i125', 'dust_in_soluble_accumulation': 'm01s34i112', 'dust_in_soluble_coarse': 'm01s34i118', 'dust_in_insoluble_supercoarse': 'm01s34i263'} #, 'sodium_nitrate_in_soluble_accumulation': 'm01s34i250', 'sodium_nitrate_in_soluble_coarse': 'm01s34i251'}
     ##
     ## NOTE - Nitrate species concentrations in nucleation mode ammonium_nitrate_in_soluble_nucleation: 34132 and :34136 are currently only placeholds - can be added here later!
     mmr_cubes_list = iris.cube.CubeList([iris.load(ukl.Obtain_name(filepath_month,stash))[0] for stash in mmr_stashcodes.values()])
@@ -734,6 +765,8 @@ def calc_diameters_i_mode_setup_12_regrid(filepath_month,mode_sigmas,cube_air_de
     for i_cube, cube in enumerate(mmr_cubes_list):
         mmr_cubes_list[i_cube]= regrid_mmr_cube(mmr_cubes_list[i_cube],target_so4_cube)
     mass_conc_cubes = {}
+    #unknown_cube_label_tracker = 0
+    #unknown_cube_list = ['sodium_nitrate_in_soluble_accumulation', 'sodium_nitrate_in_soluble_coarse']
     for cube in mmr_cubes_list:
         ## Temporary fix for mode_setup==12 where science development suite had 262 instead of 263 for stash item insoluble supercoarse
         if cube.name() == 'm01s34i262': # temporary naming convention for supercoarse dust in i_mode_setup ==12 - should be 263 in future
@@ -743,14 +776,23 @@ def calc_diameters_i_mode_setup_12_regrid(filepath_month,mode_sigmas,cube_air_de
                 cube.units =  Unit('kg kg-1')
         ## end of Temporary fix
         ## scaling sodium nitrate
-        if "sodium_nitrate" in cube.name(): ## need to convert mass fraction by molar mass ratio
-            scaling_ratio = 62.0049 / 84.9947
-            print("rescaling sodium nitrate mass fraction using molar mass ratio")
-            cube = cube*scaling_ratio
+        #if "sodium_nitrate" in cube.name(): ## need to convert mass fraction by molar mass ratio
+        #    scaling_ratio = 62.0049 / 84.9947
+        #    print("rescaling sodium nitrate mass fraction using molar mass ratio")
+        #    cube = cube*scaling_ratio
         ## end scaling sodium nitrate
         label = ukl.get_label(mmr_stashcodes.keys(),cube)
+        #if label == 'unknown': ## safe to assume sodium_nitrate
+        #    label = unknown_cube_list[unknown_cube_label_tracker]
+        #    unknown_cube_label_tracker +=1
+        #if cube.units=='m-3.kg' or cube.units=='unknown': ## sodium nitrate stash mislabelled
+        #    print(f'Redefining cube units for {label} in {filepath_month}')
+        #    cube.units='kg kg-1'
         mcon = cube * cube_air_density # 3D data
         mcon.long_name = "mass_concentration_of_{}_mode".format(label)
+        #if mcon.units=='unknown': ## assuming units
+        #    print(f'Assuming units for {label} in {filepath_month}')
+        #    mcon.units = 'm-3.kg'
         mcon.convert_units('ug.m-3')
         mass_conc_cubes[label] = mcon
     ###############################################################
