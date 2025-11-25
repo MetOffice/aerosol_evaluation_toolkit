@@ -48,11 +48,10 @@ The aerosol evaluation toolkit accesses directories in the user's workspace rela
 contains scripts and a README.md file describing how to extract STASH items and prepare for use within the toolkit
 
 ### pre_check_stash.py
-can be run from the command line with individual suite id as $1 input
-e.g. >pre_check_stash.py u-XXxxx
-and will summarise details of any missing stash items
-(due to suite setup or extraction errors)
-Additional arguments $2, $3 and $4 are names of full, summarized and exceptions to stash error files (defaults exist)
+can be run from the command line where suite-ids and model years will be sourced from *namelist* file (see below)
+e.g. > python pre_check_stash.py
+and will summarise details of any missing stash items (due to suite setup or extraction errors)
+Additional arguments $1, $2 and $3 are names of full, summarized and exceptions to stash error files (default .txt files exist)
 
 ### The driver script 
 controls the aerosol evaluation toolkit. This script creates and submits a slurm batch file to the local queue

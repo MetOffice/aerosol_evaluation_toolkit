@@ -1,7 +1,15 @@
 #!/use/bin/python
 
 ## Pre-check of file creation b/c some suites will not have used all aerosol-related STASH
-## User will need to review outptu from this step, so should be run prior to DRIVER script
+## User will need to review output from this step, so should be run prior to DRIVER script
+
+## run from command line with $1 for suite id
+## e.g. > python pre_check_stash.py
+## and will summarise details of any missing stash items (due to suite setup or extraction errors)
+## uses namelist options for suite ids and model years
+## Additional arguments $1, $2 and $3 are names of full, summarized and exceptions to stash error files (default .txt filenames exist)
+
+
 
 import numpy as np
 import sys
