@@ -11,6 +11,12 @@ Model-to-model comparisons (monthly mean)
 
 ## Assumptions:
 All 12 months of model data will be available for specified model years
+If absent, user will need to create soft, symbolic links for each variable with naming convention that provides the toolkit with pseudo-month files
+
+## Diagnostics:
+STASH diagnostic outputs from Met Office model required to make efficient use of the toolkit are summarised in *'Stash_requirements_csv.csv'*
+Original Excel spreadsheet availble from contact - Excel spreadsheet allows for additions and sorting
+Contains use case and i_mode_setup dependencies
 
 ## Recommendations:
 For model-obs comparisons, recommend using nudged simulations (at least to horizontal winds above around 2km) for a single year

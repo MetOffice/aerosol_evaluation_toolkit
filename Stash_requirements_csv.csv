@@ -1,0 +1,58 @@
+﻿STASH,Description,Usage,i_mode_setup,Exempt i_mode_setup reasons
+m01s00i004,Potential temperature,MMR to concentration,All,N/A
+m01s00i010,Air pressure,MMR to concentration,All,N/A
+m01s00i408,Specific humidity,MMR to concentration,All,N/A
+m01s00i431,MMR dust bin 1 (classic),N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution; Dust if m01s17i257 missing,2. 10,8. 11. 12: Modal dust
+m01s00i432,MMR dust bin 2 (classic),N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution; Dust if m01s17i257 missing,2. 10,8. 11. 12: Modal dust
+m01s00i433,MMR dust bin 3 (classic),N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution; Dust if m01s17i257 missing,2. 10,8. 11. 12: Modal dust
+m01s00i434,MMR dust bin 4 (classic),N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution; Dust if m01s17i257 missing,2. 10,8. 11. 12: Modal dust
+m01s00i435,MMR dust bin 5 (classic),N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution; Dust if m01s17i257 missing,2. 10,8. 11. 12: Modal dust
+m01s00i436,MMR dust bin 6 (classic),N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution; Dust if m01s17i257 missing,2. 10,8. 11. 12: Modal dust
+m01s02i285,AOD classic dust,AOD,2. 10,8. 11. 12: Modal dust
+m01s02i300,AOD sol ait,AOD,All,N/A
+m01s02i301,AOD sol acc,AOD,All,N/A
+m01s02i302,AOD sol cor,AOD,All,N/A
+m01s02i303,AOD ins ait,AOD,All,N/A
+m01s02i304,AOD ins acc,AOD,8. 11. 12,2. 10: mode doesn't exist
+m01s02i305,AOD ins cor,AOD,8. 11. 12,2. 10: mode doesn't exist
+m01s02i306,AOD ins sup,AOD,12,2. 8. 10. 11: mode doesn't exist
+m01s17i257,Total du N,Dust (speeds up),2. 10,8. 11. 12: Modal dust
+m01s34i101,NMR sol nuc,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,All,N/A
+m01s34i102,MMR so4 in sol nuc,SO4 concentrations; N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,All,N/A
+m01s34i103,NMR sol ait,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,All,N/A
+m01s34i104,MMR so4 in sol ait,SO4 concentrations; N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,All,N/A
+m01s34i105,MMR bc in sol ait,BC concentrations; N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,2. 8. 10. 12,11: No BC
+m01s34i106,MMR oc in sol ait,OC concentrations; N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,2. 8. 10. 12,11: No OC
+m01s34i107,NMR sol acc,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,All,N/A
+m01s34i108,MMR so4 in sol acc,SO4 concentrations; N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,All,N/A
+m01s34i109,MMR bc in sol acc,BC concentrations; N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,2. 8. 10. 12,11: No BC
+m01s34i110,MMR oc in sol acc,OC concentrations; N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,2. 8. 10. 12,11: No OC
+m01s34i111,MMR ss in sol acc,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,2. 8. 10. 12,11: No SS
+m01s34i112,MMR du in sol acc,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,12,2. 8. 10: equivalent ins doesn't exist; 11: no aging
+m01s34i113,NMR sol cor,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,All,N/A
+m01s34i114,MMR so4 in sol coa,SO4 concentrations; N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,All,N/A
+m01s34i115,MMR bc in sol coa,BC concentrations; N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,2. 8. 10. 12,11: No BC
+m01s34i116,MMR oc in sol coa,OC concentrations; N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,2. 8. 10. 12,11: No OC
+m01s34i117,MMR ss in sol acor,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,2. 8. 10. 12,11: No SS
+m01s34i118,MMR du in ins cor,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,12,2. 8. 10: equivalent ins doesn't exist; 11: no aging
+m01s34i119,NMR ins ait,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,2. 8. 10. 12,11: mode doesn't exist
+m01s34i120,MMR bc in ins ait,BC concentrations; N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,2. 8. 10. 12,11: No BC
+m01s34i121,MMR oc in ins ait,OC concentrations; N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,2. 8. 10. 12,11: No OC
+m01s34i122,NMR in ins acc,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,8. 11. 12,2. 10: mode doesn't exist
+m01s34i123,MMR du in ins acc,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,8. 11. 12,2. 10: mode doesn't exist
+m01s34i124,NMR in ins cor,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,8. 11. 12,2. 10: mode doesn't exist
+m01s34i125,MMR du in ins cor,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,8. 11. 12,2. 10: mode doesn't exist
+m01s34i126,MMR oc in sol nuc,OC concentrations; N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,2. 8. 10. 12,11: No OC
+m01s34i137,MMR no3 in sol ait,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,10. 12,2. 8. 11: No NO3
+m01s34i138,MMR no3 in sol acc,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,10. 12,2. 8. 11: No NO3
+m01s34i139,MMR no3 in sol cor,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,10. 12,2. 8. 11: No NO3
+m01s34i262,NMR in ins sup,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,12,2. 8. 10. 11: mode doesn't exist
+m01s34i263,MMR du in ins sup,N3. N30. N50 (if m01s38i437/700/701 missing); N size distribution,12,2. 8. 10. 11: mode doesn't exist
+m01s38i437,N > 3 nm diameter,N3 (speeds up),All,N/A
+m01s38i500,Mass conc. Du sol acc,Dust (if m01s17i257 missing),8. 12,2. 10: Classic dust; 11: no aging
+m01s38i501,Mass conc. Du sol cor,Dust (if m01s17i257 missing),8. 12,2. 10: Classic dust; 11: no aging
+m01s38i502,Mass conc. Du ins acc,Dust (if m01s17i257 missing),8. 11. 12,2. 10: Classic dust
+m01s38i503,Mass conc. Du ins cor,Dust (if m01s17i257 missing),8. 11. 12,2. 10: Classic dust
+m01s38i696,Mass conc. Du ins sup,Dust (if m01s17i257 missing),12,2. 10: Classic dust; 8. 11: Mode doesn't exist
+m01s38i700,N > 30 nm diameter,N30 (speeds up),All,N/A
+m01s38i701,N > 50 nm diameter,N50 (speeds up),All,N/A
