@@ -1202,11 +1202,11 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
                         N_50_cube=regrid_cube(N_50_cube,target_cube)
                     N_50_cube.data
                     iris.save(N_50_cube,model_N_50_file)
-    if N_3_cube.data.shape[0]==85:
+    if N_3_cube.data.shape[0]==85 or N_3_cube.data.shape[0]==86:
         N_3_cube= N_3_cube[ilev,:]
-    if N_30_cube.data.shape[0]==85:
+    if N_30_cube.data.shape[0]==85 or N_30_cube.data.shape[0]==86:
         N_30_cube= N_30_cube[ilev,:]
-    if N_50_cube.data.shape[0]==85:
+    if N_50_cube.data.shape[0]==85 or N_50_cube.data.shape[0]==86:
         N_50_cube= N_50_cube[ilev,:]
     # standardize units before returning
     target_units = cf_units.Unit(var_units)

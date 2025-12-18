@@ -89,7 +89,7 @@ def main():
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file) # note lists embedded here
             else: ## a model with i_mode_setup == 11
-                stash_exceptions_path_file.write(f"{suite_ids[imodel]} has i_mode_setup==11 (sol/insol) so has no OC/BC \n which means atmospheric state STASH won't be needed for {suite_ids[imodel]} in ***{function_name}***")
+                stash_exceptions_path_file.write(f"{suite_ids[imodel]} has i_mode_setup==11 (sol/insol) so has no OC/BC which means atmospheric state STASH won't be needed for {suite_ids[imodel]} in ***{function_name}***")
     ## CHECK SO4 STASH
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
@@ -116,7 +116,7 @@ def main():
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             else: ## a model with i_mode_setup == 11
-                stash_exceptions_path_file.write(f"{suite_ids[imodel]} has i_mode_setup==11 (sol/insol) so has no OC \n but ***{function_name}*** deals with this so can be run as normal - though if this is the only model, there is no benefit")
+                stash_exceptions_path_file.write(f"{suite_ids[imodel]} has i_mode_setup==11 (sol/insol) so has no OC but ***{function_name}*** deals with this so can be run as normal - though if this is the only model, there is no benefit")
     ## CHECK BC STASH - some i_mode_setup dependence, so model_paths, model_years will ahve to be altered for multiple calls
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
@@ -132,7 +132,7 @@ def main():
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             else: ## a model with i_mode_setup == 11
-                stash_exceptions_path_file(f"{suite_ids[imodel]} has i_mode_setup==11 (sol/insol) so has no BC \n but ***{function_name}*** deals with this so can be run as normal - though if this is the only model, there is no benefit")
+                stash_exceptions_path_file(f"{suite_ids[imodel]} has i_mode_setup==11 (sol/insol) so has no BC but ***{function_name}*** deals with this so can be run as normal - though if this is the only model, there is no benefit")
     ## CHECK AOD STASH - some i_mode_setup dependence
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
@@ -143,28 +143,28 @@ def main():
             if mode_setup != '8' and mode_setup != '11' and mode_setup!= '12': ###### mode setup 2 or 10 - identical modes, so same AOD requirements
                 stash_list=["m01s02i285","m01s02i300","m01s02i301","m01s02i302", "m01s02i303"]
                 stash_long_name_list = ["dust_AOD", "aitsol_AOD", "accsol_AOD", "corsol_AOD", "aitins_AOD"]
-                error_message = f"AOD from dust and modes needed for ***{function_name}*** so consider suitability in use for "
+                error_message = f"AOD from dust and modes needed for ***{function_name}*** so do not use for "
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             elif mode_setup=='8': ## dust is modal and use 7 modes (skipping nucsol AOD) - all ins modes (except sup)
                 stash_list=["m01s02i300","m01s02i301","m01s02i302", "m01s02i303", "m01s02i304", "m01s02i305"]
                 stash_long_name_list = ["aitsol_AOD", "accsol_AOD", "corsol_AOD", "aitins_AOD", "accins_AOD", "corins_AOD"]
-                error_message = f"AOD from all modes needed for ***{function_name}*** so consider suitability in use for "
+                error_message = f"AOD from all modes needed for ***{function_name}*** so do not use for "
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             elif mode_setup=='11': ## dust is modal but only 6 modes (skipping nucsol_AOD here) - insoluble are accumulation and coarse
                 stash_list=["m01s02i300","m01s02i301","m01s02i302", "m01s02i304", "m01s02i305"]
                 stash_long_name_list = ["aitsol_AOD", "accsol_AOD", "corsol_AOD", "accins_AOD", "coarins_AOD"]
-                error_message = f"AOD from all modes needed for ***{function_name}*** so consider suitability in use for "
+                error_message = f"AOD from all modes needed for ***{function_name}*** so do not use for "
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             else: ## mode_setup==12 so dust is modal and using 8 modes (again skipping nucsol_AOD here) - insoluble are accumulation, coarse and supercoarse
                 stash_list=["m01s02i300","m01s02i301","m01s02i302", "m01s02i304", "m01s02i305", "m01s02i306"]
                 stash_long_name_list = ["aitsol_AOD", "accsol_AOD", "corsol_AOD", "accins_AOD", "corins_AOD", "supins_AOD"]
-                error_message = f"AOD from all modes needed for ***{function_name}*** so consider suitability in use for "
+                error_message = f"AOD from all modes needed for ***{function_name}*** so do not use for "
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
@@ -177,7 +177,7 @@ def main():
         for imodel, model_path in enumerate(model_paths):
             stash_list=["m01s38i437","m01s38i700","m01s38i701"]
             stash_long_name_list = ["aerosol_number_concentration_diameter_larger_than_3nm","aerosol_number_concentration_diameter_larger_than_30nm","aerosol_number_concentration_diameter_larger_than_50nm"]
-            error_message = f"Calculation of number concentrations in ***{function_name}*** (essential for basic aerosol evaluation) slows down the toolkit (still works) \n In future consider writing STASH m01s38i437, 700 and 701 which will speed up the process and increase accuracy of model-to-obs comparisons for "
+            error_message = f"Calculation of number concentrations in ***{function_name}*** (essential for basic aerosol evaluation) slows down the toolkit (still works) but in future consider writing STASH m01s38i437, 700 and 701 which will speed up the process and increase accuracy of model-to-obs comparisons for "
             error_count_new_N_conc_stash = 0
             for istash, stash in enumerate (stash_list):
                 stash_long_name = stash_long_name_list[istash]
@@ -189,35 +189,35 @@ def main():
                 if mode_setup=='2':
                     stash_list=["m01s34i101", "m01s34i103", "m01s34i107", "m01s34i113", "m01s34i119", "m01s34i102", "m01s34i104", "m01s34i105", "m01s34i106", "m01s34i108", "m01s34i109", "m01s34i110", "m01s34i111", "m01s34i114", "m01s34i115", "m01s34i116", "m01s34i117", "m01s34i120", "m01s34i121", "m01s34i126", "m01s00i431", "m01s00i432", "m01s00i433", "m01s00i434", "m01s00i435", "m01s00i436"]
                     stash_long_name_list = ["nucsol_nmr", "aitsol_nmr", "accsol_nmr", "corsol_nmr", "aitins_nmr", "sulfuric_acid_in_soluble_nucleation", "sulfuric_acid_in_soluble_aitken", "black_carbon_in_soluble_aitken", "particulate_organic_matter_in_soluble_aitken", "sulfuric_acid_in_soluble_accumulation", "black_carbon_in_soluble_accumulation", "particulate_organic_matter_in_soluble_accumulation", "seasalt_in_soluble_accumulation", "sulfuric_acid_in_soluble_coarse", "black_carbon_in_soluble_coarse", "particulate_organic_matter_in_soluble_coarse", "seasalt_in_soluble_coarse", "black_carbon_in_insoluble_aitken", "particulate_organic_matter_in_insoluble_aitken", "particulate_organic_matter_in_soluble_nucleation", "division_1_dry_aerosol_in_air", "division_2_dry_aerosol_in_air", "division_3_dry_aerosol_in_air", "division_4_dry_aerosol_in_air", "division_5_dry_aerosol_in_air", "division_6_dry_aerosol_in_air"]
-                    error_message = f"If any of m01s38i437, 700 and 701 are missing (above warning) then ***{function_name}*** will be slow \n because it will have to calculate using mode number concentrations and species concentrations per mode (for diameter) but missing stash for "
+                    error_message = f"If any of m01s38i437, 700 and 701 are missing (above warning) then ***{function_name}*** will be slow because it will have to calculate using mode number concentrations and species concentrations per mode (for diameter) and dust bins but missing stash for "
                     for istash, stash in enumerate (stash_list):
                         stash_long_name = stash_long_name_list[istash]
                         error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
                 elif mode_setup=='8': ## dust is modal and use 7 modes (skipping nucsol AOD) - all ins modes (except sup)
                     stash_list = ["m01s34i101", "m01s34i103", "m01s34i107", "m01s34i113", "m01s34i119", "m01s34i122", "m01s34i124", "m01s34i102", "m01s34i104", "m01s34i105", "m01s34i106", "m01s34i108", "m01s34i109", "m01s34i110", "m01s34i111", "m01s34i114", "m01s34i115", "m01s34i116", "m01s34i117", "m01s34i120", "m01s34i121", "m01s34i126", "m01s34i123", "m01s34i125"]
                     stash_long_name_list = ["nucsol_nmr", "aitsol_nmr", "accsol_nmr", "corsol_nmr", "aitins_nmr", "accins_nmr", "corins_nmr", "sulfuric_acid_in_soluble_nucleation", "sulfuric_acid_in_soluble_aitken", "black_carbon_in_soluble_aitken", "particulate_organic_matter_in_soluble_aitken", "sulfuric_acid_in_soluble_accumulation", "black_carbon_in_soluble_accumulation", "particulate_organic_matter_in_soluble_accumulation", "seasalt_in_soluble_accumulation", "sulfuric_acid_in_soluble_coarse", "black_carbon_in_soluble_coarse", "particulate_organic_matter_in_soluble_coarse", "seasalt_in_soluble_coarse", "black_carbon_in_insoluble_aitken", "particulate_organic_matter_in_insoluble_aitken", "particulate_organic_matter_in_soluble_nucleation", "dust_in_insoluble_accumulation", "dust_in_insoluble_coarse"]
-                    error_message = f"If any of m01s38i437, 700 and 701 are missing (above warning) then ***{function_name}*** \n will have to calculate using mode number concentrations and species concentrations per mode (for diameter) but missing stash for "
+                    error_message = f"If any of m01s38i437, 700 and 701 are missing (above warning) then ***{function_name}*** will have to calculate using mode number concentrations and species concentrations per mode (for diameter) but missing stash for "
                     for istash, stash in enumerate (stash_list):
                         stash_long_name = stash_long_name_list[istash]
                         error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
                 elif mode_setup=='10':
                     stash_list=["m01s34i101", "m01s34i103", "m01s34i107", "m01s34i113", "m01s34i119", "m01s34i102", "m01s34i104", "m01s34i105", "m01s34i106", "m01s34i108", "m01s34i109", "m01s34i110", "m01s34i111", "m01s34i114", "m01s34i115", "m01s34i116", "m01s34i117", "m01s34i120", "m01s34i121", "m01s34i126", "m01s34i137", "m01s34i138", "m01s34i139", "m01s00i431", "m01s00i432", "m01s00i433", "m01s00i434", "m01s00i435", "m01s00i436"]
                     stash_long_name_list = ["nucsol_nmr", "aitsol_nmr", "accsol_nmr", "corsol_nmr", "aitins_nmr", "sulfuric_acid_in_soluble_nucleation", "sulfuric_acid_in_soluble_aitken", "black_carbon_in_soluble_aitken", "particulate_organic_matter_in_soluble_aitken", "sulfuric_acid_in_soluble_accumulation", "black_carbon_in_soluble_accumulation", "particulate_organic_matter_in_soluble_accumulation", "seasalt_in_soluble_accumulation", "sulfuric_acid_in_soluble_coarse", "black_carbon_in_soluble_coarse", "particulate_organic_matter_in_soluble_coarse", "seasalt_in_soluble_coarse", "black_carbon_in_insoluble_aitken", "particulate_organic_matter_in_insoluble_aitken", "particulate_organic_matter_in_soluble_nucleation", "nitrate_in_soluble_aitken", "nitrate_in_soluble_accumulation", "nitrate_in_soluble_coarse", "division_1_dry_aerosol_in_air", "division_2_dry_aerosol_in_air", "division_3_dry_aerosol_in_air", "division_4_dry_aerosol_in_air", "division_5_dry_aerosol_in_air", "division_6_dry_aerosol_in_air"]
-                    error_message = f"If any of m01s38i437, 700 and 701 are missing (above warning) then ***{function_name}*** \n will have to calculate using mode number concentrations and species concentrations per mode (for diameter) but missing stash for "
+                    error_message = f"If any of m01s38i437, 700 and 701 are missing (above warning) then ***{function_name}*** will have to calculate using mode number concentrations and species concentrations per mode (for diameter) and dust bins but missing stash for "
                     for istash, stash in enumerate (stash_list):
                         stash_long_name = stash_long_name_list[istash]
                         error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
                 elif mode_setup=='11': ## dust is modal but only 6 modes (skipping nucsol_AOD here) - insoluble are accumulation and coarse
                     stash_list = ["m01s34i101", "m01s34i103", "m01s34i107", "m01s34i113", "m01s34i122", "m01s34i124", "m01s34i102", "m01s34i104", "m01s34i108", "m01s34i114", "m01s34i123", "m01s34i125"]
                     stash_long_name_list = ["nucsol_nmr", "aitsol_nmr", "accsol_nmr", "corsol_nmr", "accins_nmr", "coarins_nmr", "sulfuric_acid_in_soluble_nucleation", "sulfuric_acid_in_soluble_aitken", "sulfuric_acid_in_soluble_accumulation", "sulfuric_acid_in_soluble_coarse", "dust_in_insoluble_accumulation", "dust_in_insoluble_coarse"]
-                    error_message = f"If any of m01s38i437, 700 and 701 are missing (above warning) then ***{function_name}*** will be slow \n because it will have to calculate using mode number concentrations and species concentrations per mode (for diameter) but missing stash for "
+                    error_message = f"If any of m01s38i437, 700 and 701 are missing (above warning) then ***{function_name}*** will be slow because it will have to calculate using mode number concentrations and species concentrations per mode (for diameter) but missing stash for "
                     for istash, stash in enumerate (stash_list):
                         stash_long_name = stash_long_name_list[istash]
                         error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
                 elif mode_setup=='12': # so dust is modal and using 8 modes (again skipping nucsol_AOD here) - insoluble are accumulation, coarse and supercoarse
                     stash_list = ["m01s34i101", "m01s34i103", "m01s34i107", "m01s34i113", "m01s34i119", "m01s34i122", "m01s34i124", "m01s34i262", "m01s34i102", "m01s34i104", "m01s34i105", "m01s34i106", "m01s34i108", "m01s34i109", "m01s34i110", "m01s34i111", "m01s34i114", "m01s34i115", "m01s34i116", "m01s34i117", "m01s34i120", "m01s34i121", "m01s34i126", "m01s34i137", "m01s34i138", "m01s34i139", "m01s34i123", "m01s34i125", "m01s34i112", "m01s34i118", "m01s34i263"]
                     stash_long_name_list = ["nucsol_nmr", "aitsol_nmr", "accsol_nmr", "corsol_nmr", "aitins_nmr", "accins_nmr", "corins_nmr", "supins_nmr", "sulfuric_acid_in_soluble_nucleation", "sulfuric_acid_in_soluble_aitken", "black_carbon_in_soluble_aitken", "particulate_organic_matter_in_soluble_aitken", "sulfuric_acid_in_soluble_accumulation", "black_carbon_in_soluble_accumulation", "particulate_organic_matter_in_soluble_accumulation", "seasalt_in_soluble_accumulation", "sulfuric_acid_in_soluble_coarse", "black_carbon_in_soluble_coarse", "particulate_organic_matter_in_soluble_coarse", "seasalt_in_soluble_coarse", "black_carbon_in_insoluble_aitken", "particulate_organic_matter_in_insoluble_aitken", "particulate_organic_matter_in_soluble_nucleation", "nitrate_in_soluble_aitken", "nitrate_in_soluble_accumulation", "nitrate_in_soluble_coarse", "dust_in_insoluble_accumulation", "dust_in_insoluble_coarse", "dust_in_soluble_accumulation", "dust_in_soluble_coarse", "dust_in_insoluble_supercoarse"]
-                    error_message = f"If any of m01s38i437, 700 and 701 are missing (above warning) then ***{function_name}*** will be slow \n because it will have to calculate using mode number concentrations and species concentrations per mode (for diameter) but missing stash for "
+                    error_message = f"If any of m01s38i437, 700 and 701 are missing (above warning) then ***{function_name}*** will be slow because it will have to calculate using mode number concentrations and species concentrations per mode (for diameter) but missing stash for "
                     for istash, stash in enumerate (stash_list):
                         stash_long_name = stash_long_name_list[istash]
                         error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
@@ -235,35 +235,35 @@ def main():
             if mode_setup=='2':
                 stash_list=["m01s34i101", "m01s34i103", "m01s34i107", "m01s34i113", "m01s34i119", "m01s34i102", "m01s34i104", "m01s34i105", "m01s34i106", "m01s34i108", "m01s34i109", "m01s34i110", "m01s34i111", "m01s34i114", "m01s34i115", "m01s34i116", "m01s34i117", "m01s34i120", "m01s34i121", "m01s34i126", "m01s00i431", "m01s00i432", "m01s00i433", "m01s00i434", "m01s00i435", "m01s00i436"]
                 stash_long_name_list = ["nucsol_nmr", "aitsol_nmr", "accsol_nmr", "corsol_nmr", "aitins_nmr", "sulfuric_acid_in_soluble_nucleation", "sulfuric_acid_in_soluble_aitken", "black_carbon_in_soluble_aitken", "particulate_organic_matter_in_soluble_aitken", "sulfuric_acid_in_soluble_accumulation", "black_carbon_in_soluble_accumulation", "particulate_organic_matter_in_soluble_accumulation", "seasalt_in_soluble_accumulation", "sulfuric_acid_in_soluble_coarse", "black_carbon_in_soluble_coarse", "particulate_organic_matter_in_soluble_coarse", "seasalt_in_soluble_coarse", "black_carbon_in_insoluble_aitken", "particulate_organic_matter_in_insoluble_aitken", "particulate_organic_matter_in_soluble_nucleation", "division_1_dry_aerosol_in_air", "division_2_dry_aerosol_in_air", "division_3_dry_aerosol_in_air", "division_4_dry_aerosol_in_air", "division_5_dry_aerosol_in_air", "division_6_dry_aerosol_in_air"]
-                error_message = f"Mode and bin concentrations and diameters needed for ***{function_name}*** \n"
+                error_message = f"Mode and bin concentrations and diameters needed for ***{function_name}*** "
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             elif mode_setup=='8': ## dust is modal and use 7 modes (skipping nucsol AOD) - all ins modes (except sup)
                 stash_list = ["m01s34i101", "m01s34i103", "m01s34i107", "m01s34i113", "m01s34i119", "m01s34i122", "m01s34i124", "m01s34i102", "m01s34i104", "m01s34i105", "m01s34i106", "m01s34i108", "m01s34i109", "m01s34i110", "m01s34i111", "m01s34i114", "m01s34i115", "m01s34i116", "m01s34i117", "m01s34i120", "m01s34i121", "m01s34i126", "m01s34i123", "m01s34i125"]
                 stash_long_name_list = ["nucsol_nmr", "aitsol_nmr", "accsol_nmr", "corsol_nmr", "aitins_nmr", "accins_nmr", "corins_nmr", "sulfuric_acid_in_soluble_nucleation", "sulfuric_acid_in_soluble_aitken", "black_carbon_in_soluble_aitken", "particulate_organic_matter_in_soluble_aitken", "sulfuric_acid_in_soluble_accumulation", "black_carbon_in_soluble_accumulation", "particulate_organic_matter_in_soluble_accumulation", "seasalt_in_soluble_accumulation", "sulfuric_acid_in_soluble_coarse", "black_carbon_in_soluble_coarse", "particulate_organic_matter_in_soluble_coarse", "seasalt_in_soluble_coarse", "black_carbon_in_insoluble_aitken", "particulate_organic_matter_in_insoluble_aitken", "particulate_organic_matter_in_soluble_nucleation", "dust_in_insoluble_accumulation", "dust_in_insoluble_coarse"]
-                error_message = f"Mode concentrations and diameters needed for ***{function_name}*** \n"
+                error_message = f"Mode concentrations and diameters needed for ***{function_name}*** "
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             elif mode_setup=='10':
                 stash_list=["m01s34i101", "m01s34i103", "m01s34i107", "m01s34i113", "m01s34i119", "m01s34i102", "m01s34i104", "m01s34i105", "m01s34i106", "m01s34i108", "m01s34i109", "m01s34i110", "m01s34i111", "m01s34i114", "m01s34i115", "m01s34i116", "m01s34i117", "m01s34i120", "m01s34i121", "m01s34i126", "m01s34i137", "m01s34i138", "m01s34i139", "m01s00i431", "m01s00i432", "m01s00i433", "m01s00i434", "m01s00i435", "m01s00i436"]
                 stash_long_name_list = ["nucsol_nmr", "aitsol_nmr", "accsol_nmr", "corsol_nmr", "aitins_nmr", "sulfuric_acid_in_soluble_nucleation", "sulfuric_acid_in_soluble_aitken", "black_carbon_in_soluble_aitken", "particulate_organic_matter_in_soluble_aitken", "sulfuric_acid_in_soluble_accumulation", "black_carbon_in_soluble_accumulation", "particulate_organic_matter_in_soluble_accumulation", "seasalt_in_soluble_accumulation", "sulfuric_acid_in_soluble_coarse", "black_carbon_in_soluble_coarse", "particulate_organic_matter_in_soluble_coarse", "seasalt_in_soluble_coarse", "black_carbon_in_insoluble_aitken", "particulate_organic_matter_in_insoluble_aitken", "particulate_organic_matter_in_soluble_nucleation", "nitrate_in_soluble_aitken", "nitrate_in_soluble_accumulation", "nitrate_in_soluble_coarse", "division_1_dry_aerosol_in_air", "division_2_dry_aerosol_in_air", "division_3_dry_aerosol_in_air", "division_4_dry_aerosol_in_air", "division_5_dry_aerosol_in_air", "division_6_dry_aerosol_in_air"]
-                error_message = f"Mode and bin concentrations and diameters needed for ***{function_name}*** \n"
+                error_message = f"Mode and bin concentrations and diameters needed for ***{function_name}*** "
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             elif mode_setup=='11': ## dust is modal but only 6 modes (skipping nucsol_AOD here) - insoluble are accumulation and coarse
                 stash_list = ["m01s34i101", "m01s34i103", "m01s34i107", "m01s34i113", "m01s34i122", "m01s34i124", "m01s34i102", "m01s34i104", "m01s34i108", "m01s34i114", "m01s34i123", "m01s34i125"]
                 stash_long_name_list = ["nucsol_nmr", "aitsol_nmr", "accsol_nmr", "corsol_nmr", "accins_nmr", "coarins_nmr", "sulfuric_acid_in_soluble_nucleation", "sulfuric_acid_in_soluble_aitken", "sulfuric_acid_in_soluble_accumulation", "sulfuric_acid_in_soluble_coarse", "dust_in_insoluble_accumulation", "dust_in_insoluble_coarse"]
-                error_message = f"Mode concentrations and diameters needed for ***{function_name}*** \n"
+                error_message = f"Mode concentrations and diameters needed for ***{function_name}*** "
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             elif mode_setup=='12': # so dust is modal and using 8 modes (again skipping nucsol_AOD here) - insoluble are accumulation, coarse and supercoarse
                 stash_list = ["m01s34i101", "m01s34i103", "m01s34i107", "m01s34i113", "m01s34i119", "m01s34i122", "m01s34i124", "m01s34i262", "m01s34i102", "m01s34i104", "m01s34i105", "m01s34i106", "m01s34i108", "m01s34i109", "m01s34i110", "m01s34i111", "m01s34i114", "m01s34i115", "m01s34i116", "m01s34i117", "m01s34i120", "m01s34i121", "m01s34i126", "m01s34i137", "m01s34i138", "m01s34i139", "m01s34i123", "m01s34i125", "m01s34i112", "m01s34i118", "m01s34i263"]
                 stash_long_name_list = ["nucsol_nmr", "aitsol_nmr", "accsol_nmr", "corsol_nmr", "aitins_nmr", "accins_nmr", "corins_nmr", "supins_nmr", "sulfuric_acid_in_soluble_nucleation", "sulfuric_acid_in_soluble_aitken", "black_carbon_in_soluble_aitken", "particulate_organic_matter_in_soluble_aitken", "sulfuric_acid_in_soluble_accumulation", "black_carbon_in_soluble_accumulation", "particulate_organic_matter_in_soluble_accumulation", "seasalt_in_soluble_accumulation", "sulfuric_acid_in_soluble_coarse", "black_carbon_in_soluble_coarse", "particulate_organic_matter_in_soluble_coarse", "seasalt_in_soluble_coarse", "black_carbon_in_insoluble_aitken", "particulate_organic_matter_in_insoluble_aitken", "particulate_organic_matter_in_soluble_nucleation", "nitrate_in_soluble_aitken", "nitrate_in_soluble_accumulation", "nitrate_in_soluble_coarse", "dust_in_insoluble_accumulation", "dust_in_insoluble_coarse", "dust_in_soluble_accumulation", "dust_in_soluble_coarse", "dust_in_insoluble_supercoarse"]
-                error_message = f"Mode concentrations and diameters needed for ***{function_name}*** \n"
+                error_message = f"Mode concentrations and diameters needed for ***{function_name}*** "
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
@@ -281,7 +281,7 @@ def main():
             if mode_setup=='2' or mode_setup=='10': ## CLASSIC dust, so check for total, then check for bin concentrations if needed
                 stash_list=["m01s17i257"] ## check for dust total stash
                 stash_long_name_list = ["total_dust_concentration"]
-                error_message = f"Calculation of CLASSIC dust concentration in ***{function_name}*** (essential for basic aerosol evaluation) slows down the toolkit (still works) \n In future consider writing STASH m01s17i257 which will speed up "
+                error_message = f"Calculation of CLASSIC dust concentration in ***{function_name}*** (essential for basic aerosol evaluation) slows down the toolkit (still works) but in future consider writing STASH m01s17i257 which will speed up "
                 error_count_new_N_conc_stash = 0
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
@@ -303,7 +303,7 @@ def main():
                             error_local = stash_check(model_paths, model_years, month_list, suite_ids, stash, stash_long_name, function_name, error_message, stash_error_path_file)
                     stash_list = ["m01s00i431", "m01s00i432", "m01s00i433", "m01s00i434", "m01s00i435", "m01s00i436"]
                     stash_long_name_list = ["mass_fraction_of_dust_ukmo_division_1_dry_aerosol_in_air", "mass_fraction_of_dust_ukmo_division_2_dry_aerosol_in_air", "mass_fraction_of_dust_ukmo_division_3_dry_aerosol_in_air", "mass_fraction_of_dust_ukmo_division_4_dry_aerosol_in_air", "mass_fraction_of_dust_ukmo_division_5_dry_aerosol_in_air", "mass_fraction_of_dust_ukmo_division_6_dry_aerosol_in_air"]
-                    error_message = f"When CLASSIC dust total concentration m01s17i257 is missing (above warning) then ***{function_name}*** will be slow \n because it will have to calculate using bin number concentrations, but missing stash for "
+                    error_message = f"When CLASSIC dust total concentration m01s17i257 is missing (above warning) then ***{function_name}*** will be slow because it will have to calculate using bin number concentrations, but missing stash for "
                     for istash, stash in enumerate (stash_list):
                         stash_long_name = stash_long_name_list[istash]
                         error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
