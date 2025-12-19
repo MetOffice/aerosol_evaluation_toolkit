@@ -586,12 +586,14 @@ def read_and_calculate_species_cube(year,month,model_path,filepath_model_month,g
     ## 3D fields, or read in where available - first 3 lines calculated regardless
     ###################################################################################################
     air_density,particle_density_of_air = calc_air_density_cube(filepath_model_month)
-    if air_density.data.shape[0]==85 or air_density.data.shape==86:
+    if air_density.data.shape[0]==85 or air_density.data.shape==86: ## first layer at surface
         air_density = air_density[ilev,:]
     mass_conc_cubes = {}
     mmr_cubes_list = iris.cube.CubeList([iris.load(ukl.Obtain_name(filepath_model_month,stash))[0] for stash in mmr_stashcodes.values()])
     for cube in mmr_cubes_list:
-        if cube.data.shape[0]==85 or cube.data.shape[0]==86:
+        if cube.data.shape[0]==86:
+            cube.data = cube.data[1:, ...]  # removing first layer, which is an identical copy of the 2nd later - specified like this so shape matches pressure
+        if cube.data.shape[0]==85:
             cube = cube[ilev,:]
         label = [mode for mode in mmr_stashcodes.keys() if "_"+mode in cube.long_name][0]
         mcon = cube * air_density # 3D data

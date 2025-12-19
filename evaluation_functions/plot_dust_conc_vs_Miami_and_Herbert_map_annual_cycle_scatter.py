@@ -44,8 +44,7 @@ import os  ## directory structures / locate and read files
 from netCDF4 import Dataset as nd
 import importlib ## for reading namelist dictionary
 import pandas as pd
-import sys 
-from pathlib import Path
+import sys from pathlib import Path
 import matplotlib.backends.backend_pdf ## for saving all figures into single pdf
 from iris.analysis.maths import exponentiate, multiply, add, divide, IFunc, subtract ## most not used
 from matplotlib.colors import BoundaryNorm ## not currently used
@@ -677,7 +676,7 @@ def read_and_calculate_species_cube(year,month,model_path,mode_setup,filepath_mo
             l_calculate_total=0
     if l_calculate_total==1: ## b/c total mass concentration 17257 not available/useful
         air_density,particle_density_of_air = calc_air_density_cube(filepath_model_month)
-        if air_density.data.shape[0]==85 or air_density.data.shape[0]==86:
+        if air_density.data.shape[0]==85 or air_density.data.shape[0]==86: ## pressure levels from surface, regardless of code structure
             air_density = air_density[ilev,:]
         mass_conc_cubes = {}
         if mode_setup=='2' or mode_setup=='10':
@@ -688,7 +687,9 @@ def read_and_calculate_species_cube(year,month,model_path,mode_setup,filepath_mo
             ###################################################################################################
             mmr_cubes_list = iris.cube.CubeList([iris.load(ukl.Obtain_name(filepath_model_month,stash))[0] for stash in mmr_stashcodes.values()])
             for cube in mmr_cubes_list:
-                if cube.data.shape[0]==85 or cube.data.shape[0]==86:
+                if cube.data.shape[0]==86:
+                    cube.data = cube.data[1:, ...]  # removing first layer, which is an identical copy of the 2nd later - specified like this so shape matches pressure
+                if cube.data.shape[0]==85:
                     cube = cube[ilev,:]
                 mcon = cube * air_density # 3D data
                 if cube.long_name:
@@ -707,7 +708,9 @@ def read_and_calculate_species_cube(year,month,model_path,mode_setup,filepath_mo
             ilabel=0
             mass_conc_cubes={}
             for cube in mass_conc_cubes_list:
-                if cube.data.shape[0]==85 or cube.data.shape[0]==86:
+                if cube.data.shape[0]==86:
+                    cube.data = cube.data[1:, ...]  # removing first layer, which is an identical copy of the 2nd later - specified like this so shape matches pressure
+                if cube.data.shape[0]==85:
                     cube = cube[ilev,:]
                 cube.units ='kg.m-3'
                 label = 'mass_concentration_dust_{}'.format(mode_names[ilabel])
@@ -724,7 +727,9 @@ def read_and_calculate_species_cube(year,month,model_path,mode_setup,filepath_mo
             ilabel=0
             mass_conc_cubes={}
             for cube in mass_conc_cubes_list:
-                if cube.data.shape[0]==85 or cube.data.shape[0]==86:
+                if cube.data.shape[0]==86:
+                    cube.data = cube.data[1:, ...]  # removing first layer, which is an identical copy of the 2nd later - specified like this so shape matches pressure
+                if cube.data.shape[0]==85:
                     cube = cube[ilev,:]
                 cube.units ='kg.m-3'
                 label = 'mass_concentration_dust_{}'.format(mode_names[ilabel])
@@ -741,7 +746,9 @@ def read_and_calculate_species_cube(year,month,model_path,mode_setup,filepath_mo
             ilabel=0
             mass_conc_cubes={}
             for cube in mass_conc_cubes_list:
-                if cube.data.shape[0]==85 or cube.data.shape[0]==86:
+                if cube.data.shape[0]==86:
+                    cube.data = cube.data[1:, ...]  # removing first layer, which is an identical copy of the 2nd later - specified like this so shape matches pressure
+                if cube.data.shape[0]==85:
                     cube = cube[ilev,:]
                 cube.units ='kg.m-3'
                 label = 'mass_concentration_dust_{}'.format(mode_names[ilabel])
