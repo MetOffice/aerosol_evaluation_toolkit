@@ -61,7 +61,7 @@ module load scitools/default-current
 ## N.B. OC and BC scripts will exit if all models use i_mode_setup==11     
 
 python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
-python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2
+################################################################python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2
 python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_map $2
 python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
 python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
