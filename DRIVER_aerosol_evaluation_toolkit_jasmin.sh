@@ -15,7 +15,7 @@ cd $( dirname -- "$0"; ) # changes to the directory of where the script is locat
 ## python3 imposed limits on moving above working directory within code base, hence use of soft, symbolic links
 
 FILE=namelist_aerosol_evaluation_toolkit_symbolic_link.py
-sbatch_filename=aerosol_evaluation_toolkit_example_test
+sbatch_filename=aerosol_evaluation_toolkit_example_UKESM_single_year_2005
 cd namelists
 
 if [ -f "$FILE" ]; then
