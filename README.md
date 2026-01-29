@@ -22,6 +22,10 @@ Contains use case and i_mode_setup dependencies
 For model-obs comparisons, recommend using nudged simulations (at least to horizontal winds above around 2km) for a single year
 GASSP dataset has high concentration of observational data in some years (e.g. 2008)
 
+## Observation data:
+All observation data files have been processed from freely available sources and include metadata and filenames that direct
+users towards data providers. Data providers should be cited in any publications where results are significantly dependent on original data
+
 ## Protocols for using this repository:
 Callobrators will have read access to the repository
 If, as a collaborator, you are interested in helping improve the evaluation toolkit, 
