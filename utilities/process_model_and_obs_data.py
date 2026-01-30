@@ -849,22 +849,141 @@ def calculate_station_error_metrics_all_models_ignore_month_season_with_log10(ob
 
 
 
+#def regrid_cube(cube,target_cube):
+#    '''
+#    Regrid a cube onto target_cube dimensions using inbuilt iris functionality
+#    Add / guess bounds as needed in advance
+#    '''
+#    if target_cube.coord('latitude').bounds is None: ## all bounds must exist for regridding to target grid
+#        target_cube.coord('latitude').guess_bounds()
+#    if target_cube.coord('longitude').bounds is None:
+#        target_cube.coord('longitude').guess_bounds()
+#    if cube.coord('latitude').bounds is None: ## all bounds must exist for regridding to target grid
+#        cube.coord('latitude').guess_bounds()
+#    if cube.coord('longitude').bounds is None:
+#       cube.coord('longitude').guess_bounds()
+#    cube= cube.regrid(target_cube, iris.analysis.AreaWeighted())
+#    return(cube)
 
-def regrid_cube(cube,target_cube):
-    '''
-    Reegrid a cube onto target_cube dimensions using inbuilt iris functionality
-    Add / guess bounds as needed in advance
-    '''
-    if target_cube.coord('latitude').bounds is None: ## all bounds must exist for regridding to target grid
+
+## Not used because changes cube properties. Below used instead.
+#def normalise_longitude_in_place(cube, target='0_360'):
+#    lon = cube.coord('longitude')
+#    pts = lon.points.copy()
+#    if target == '0_360':
+#        pts = np.mod(pts, 360.0) # 0..360
+#        # If both 0 and 360 are present, drop the 360 duplicate
+#        if np.isclose(pts[0], 0) and np.isclose(pts[-1], 360):
+#            cube = cube[..., :, :-1] # drop last column
+#            lon = cube.coord('longitude')
+#            pts = lon.points
+#    else: # '-180_180'
+#        pts = ((pts + 180.) % 360.) - 180.
+#    lon.points = pts
+#    lon.circular = True
+#    return cube
+
+
+
+## NEW VERSION AFDTER COPILOT CHAT
+def match_lon_conventions(source_vals, target_points):
+    """Normalize longitude points or bounds to target convention."""
+    # source_vals can be 1D points or 2D bounds; operations are elementwise
+    source_vals = np.asarray(source_vals, dtype=float)
+    if np.min(target_points) < 0:
+        # target is [-180, 180)
+        out = ((source_vals + 180.0) % 360.0) - 180.0
+        # Make sure +180 doesn't linger; use -180 instead to avoid a seam
+        out = np.where(np.isclose(out, 180.0), -180.0, out)
+        return out
+    else:
+        # target is [0, 360)
+        out = np.mod(source_vals, 360.0)
+        # Replace 360 with 0 to avoid duplicate bin
+        out = np.where(np.isclose(out, 360.0), 0.0, out)
+        return out
+
+
+def ensure_lon_circular(cube, lon_name='longitude'):
+    """Mark longitude coordinate as circular and clean any duplicate edge column."""
+    lon = cube.coord(lon_name)
+    lon.circular = True
+    # Optional: remove a duplicate last column if present (rare, but safe).
+    # Only do this for regularly gridded cubes where longitude is the last axis.
+    # Commented by default—uncomment if seam persists.
+    # if lon.points.ndim == 1 and lon.points.size > 1:
+    #     first = lon.points[0]
+    #     last = lon.points[-1]
+    #     if np.isclose(((last - first) % 360.0), 0.0):
+    #         # Drop the last column that duplicates the first
+    #         cube = cube[..., :-1]
+    # return cube
+    return cube
+
+
+## NEW VERSION
+def regrid_cube(cube, target_cube):
+    """
+    Regrid a cube onto target_cube dimensions using area-weighted regridding.
+    Align longitude conventions for both points and bounds BEFORE guessing bounds.
+    Set longitude as circular to avoid seams at 0/360.
+    """
+    src_lon = cube.coord('longitude')
+    tgt_lon = target_cube.coord('longitude')
+    # Normalize points
+    src_lon.points = match_lon_conventions(src_lon.points, tgt_lon.points)
+    # Normalize bounds if present; otherwise guess bounds after normalization
+    if src_lon.bounds is not None:
+        src_lon.bounds = match_lon_conventions(src_lon.bounds, tgt_lon.points)
+    # Ensure target bounds exist (required by AreaWeighted)
+    if target_cube.coord('latitude').bounds is None:
         target_cube.coord('latitude').guess_bounds()
     if target_cube.coord('longitude').bounds is None:
         target_cube.coord('longitude').guess_bounds()
-    if cube.coord('latitude').bounds is None: ## all bounds must exist for regridding to target grid
+    # Ensure source bounds exist (after normalization!)
+    if cube.coord('latitude').bounds is None:
         cube.coord('latitude').guess_bounds()
     if cube.coord('longitude').bounds is None:
-       cube.coord('longitude').guess_bounds()
-    cube= cube.regrid(target_cube, iris.analysis.AreaWeighted())
-    return(cube)
+        cube.coord('longitude').guess_bounds()
+    # **Mark both as circular**, which tells Iris how to treat the wrap
+    cube = ensure_lon_circular(cube)
+    target_cube = ensure_lon_circular(target_cube)
+    # Regrid
+    cube = cube.regrid(target_cube, iris.analysis.AreaWeighted())
+    return cube
+
+
+
+
+#def match_lon_conventions(source_longitudes, target_longitudes):
+#    if target_longitudes.min() < 0: ## target cube is -180 to 180
+#        return((source_longitudes + 180.0) % 360.0) - 180.0
+#    else:
+#        points_clean = np.mod(source_longitudes, 360.0)
+#        points_clean[points_clean==360] = 0
+#        return points_clean
+
+
+#def regrid_cube(cube,target_cube):
+#    '''
+#    Regrid a cube onto target_cube dimensions using inbuilt iris functionality
+#    Align longitude conventions BEFORE guessing bounds
+#    Add / guess bounds as needed in advance
+#    Use missing data tolerance mdtol
+#    '''
+#    source_longitudes = cube.coord('longitude')
+#    target_longitudes = target_cube.coord('longitude')
+#    cube.coord('longitude').points = match_lon_conventions(source_longitudes.points, target_longitudes.points)
+#    if target_cube.coord('latitude').bounds is None: ## all bounds must exist for regridding to target grid
+#        target_cube.coord('latitude').guess_bounds()
+#    if target_cube.coord('longitude').bounds is None:
+#        target_cube.coord('longitude').guess_bounds()
+#    if cube.coord('latitude').bounds is None: ## all bounds must exist for regridding to target grid
+#        cube.coord('latitude').guess_bounds()
+#    if cube.coord('longitude').bounds is None:
+#       cube.coord('longitude').guess_bounds()
+#    cube= cube.regrid(target_cube, iris.analysis.AreaWeighted())
+#    return cube
 
 
 
