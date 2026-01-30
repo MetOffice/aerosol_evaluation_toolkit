@@ -908,20 +908,10 @@ def ensure_lon_circular(cube, lon_name='longitude'):
     """Mark longitude coordinate as circular and clean any duplicate edge column."""
     lon = cube.coord(lon_name)
     lon.circular = True
-    # Optional: remove a duplicate last column if present (rare, but safe).
-    # Only do this for regularly gridded cubes where longitude is the last axis.
-    # Commented by default—uncomment if seam persists.
-    # if lon.points.ndim == 1 and lon.points.size > 1:
-    #     first = lon.points[0]
-    #     last = lon.points[-1]
-    #     if np.isclose(((last - first) % 360.0), 0.0):
-    #         # Drop the last column that duplicates the first
-    #         cube = cube[..., :-1]
-    # return cube
     return cube
 
 
-## NEW VERSION
+## VERSION - avoids white space at 360 degrees longitude after cube time collapse
 def regrid_cube(cube, target_cube):
     """
     Regrid a cube onto target_cube dimensions using area-weighted regridding.
@@ -940,7 +930,7 @@ def regrid_cube(cube, target_cube):
         target_cube.coord('latitude').guess_bounds()
     if target_cube.coord('longitude').bounds is None:
         target_cube.coord('longitude').guess_bounds()
-    # Ensure source bounds exist (after normalization!)
+    # Ensure source bounds exist (after normalization)
     if cube.coord('latitude').bounds is None:
         cube.coord('latitude').guess_bounds()
     if cube.coord('longitude').bounds is None:
@@ -953,37 +943,6 @@ def regrid_cube(cube, target_cube):
     return cube
 
 
-
-
-#def match_lon_conventions(source_longitudes, target_longitudes):
-#    if target_longitudes.min() < 0: ## target cube is -180 to 180
-#        return((source_longitudes + 180.0) % 360.0) - 180.0
-#    else:
-#        points_clean = np.mod(source_longitudes, 360.0)
-#        points_clean[points_clean==360] = 0
-#        return points_clean
-
-
-#def regrid_cube(cube,target_cube):
-#    '''
-#    Regrid a cube onto target_cube dimensions using inbuilt iris functionality
-#    Align longitude conventions BEFORE guessing bounds
-#    Add / guess bounds as needed in advance
-#    Use missing data tolerance mdtol
-#    '''
-#    source_longitudes = cube.coord('longitude')
-#    target_longitudes = target_cube.coord('longitude')
-#    cube.coord('longitude').points = match_lon_conventions(source_longitudes.points, target_longitudes.points)
-#    if target_cube.coord('latitude').bounds is None: ## all bounds must exist for regridding to target grid
-#        target_cube.coord('latitude').guess_bounds()
-#    if target_cube.coord('longitude').bounds is None:
-#        target_cube.coord('longitude').guess_bounds()
-#    if cube.coord('latitude').bounds is None: ## all bounds must exist for regridding to target grid
-#        cube.coord('latitude').guess_bounds()
-#    if cube.coord('longitude').bounds is None:
-#       cube.coord('longitude').guess_bounds()
-#    cube= cube.regrid(target_cube, iris.analysis.AreaWeighted())
-#    return cube
 
 
 
