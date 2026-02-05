@@ -83,7 +83,7 @@ def main():
     nmodels= len(model_paths)
     model_years=namelist_outputs['model_years'] ## list of list(s) of model years to be processed for each model
     observation_years=namelist_outputs['observation_years'] ## single list of observation years to be processed
-    obs_type=namelist_outputs['obs_type'][0] ## e.g. 'station_data' -- currently the only viable type
+    obs_type = 'station_data' ## hard-coded to remove namelist item
     l_average_model_years= namelist_outputs['l_average_model_years'] ## True/False to indicate if specific model output requires average prior to plotting 
     comparison_type=namelist_outputs['comparison_type'][0] ## single element read from a list - options are 'model_obs', 'model_model' or 'model_model_obs'
     free_or_nudged= namelist_outputs['free_or_nudged'] ## list of descriptors for figure legends
@@ -161,7 +161,7 @@ def main():
     ########################################################################################################################################################
     obs_filenames=[]
     for iyear,obs_year in enumerate(observation_years):
-        obs_data_directory = github_root_path+'/aerosol_evaluation_toolkit/observation_data/GASSP_data/aerosol_size_distribution/'+'/'+obs_type+'/'+str(obs_year)+'/' ## processed (model ready) data from GASSP database  - spans multiple years to be used as specified in namelist object 'observation_years'
+        obs_data_directory = github_root_path+'/aerosol_evaluation_toolkit/observation_data/GASSP_data/aerosol_size_distribution/'+obs_type+'/'+str(obs_year)+'/' ## processed (model ready) data from GASSP database  - spans multiple years to be used as specified in namelist object 'observation_years'
         if os.path.exists(obs_data_directory): ## only exist if non-empty
             obs_filenames_local = [f for f in os.listdir(obs_data_directory) if os.path.isfile(os.path.join(obs_data_directory, f)) and f[-3:]=='.nc'] # select all .nc files for specific year
         else:

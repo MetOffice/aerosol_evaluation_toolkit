@@ -18,7 +18,6 @@ def run_namelist():
     namelist_outputs['l_average_obs_years']= [False,True] ## False/True for each model-obs comparison, overwritten as necessary
     namelist_outputs['l_average_model_years']= [False,False] ##  may be a list with distinct values for each model. If true, model_years should be consecutive
     namelist_outputs['i_mode_setup']=['2','2'] ## list of mode setups - for number concentrations and size distributions - options: 2==i_sussbcoc_5mode, 8==i_sussbcocdu_7mode, 10==ukca_mode_sussbcocntnh_5mode_7cpt, 11==i_solinsol_6mode, 12==ukca_mode_sussbcocduntnh_8mode_8cpt
-    namelist_outputs['obs_type'] = ['station_data'] ## future figures may use ship and/or flight campaign data subsets
     namelist_outputs['seasonal_only'] = ['T'] ## If T, will omit individual monthly mean figures for species concentrations (size distribution figures remain monthly)
     return (namelist_outputs)
 

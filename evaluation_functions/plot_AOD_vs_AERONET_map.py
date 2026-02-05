@@ -84,7 +84,7 @@ def main():
     nmodels= len(model_paths)
     model_years=namelist_outputs['model_years'] ## list of list(s) of model years to be processed for each model
     observation_years=namelist_outputs['observation_years'] ## single list of observation years to be processed
-    obs_type=namelist_outputs['obs_type'][0] ## e.g. 'station_data' -- currently the only viable type
+    obs_type = 'station_data' ## hard-coded to remove namelist item
     l_average_model_years= namelist_outputs['l_average_model_years'] ## True/False to indicate if specific model output is preferentially averaged across years prior to plotting 
     comparison_type=namelist_outputs['comparison_type'][0] ## single element read from a list - opions are 'model_obs', 'model_model' or 'model_model_obs' - see header of this file
     free_or_nudged= namelist_outputs['free_or_nudged'] ## list of descriptors for figure legends
@@ -173,7 +173,7 @@ def main():
         plot_dir= root_plot_path+'/evaluation_figures/'+model_file_names_combined+'/' #obs_'+obs_file_str+'_vs_models_'+model_file_str+'/'
         if not os.path.exists(plot_dir):
             make_path(plot_dir) ## only tries to make path  -- passes if exception raised due to prior, otherwise makes as needed
-        obs_data_directory = github_root_path+'/aerosol_evaluation_toolkit/observation_data/aeronet/AOD/'+'/'+obs_type+'/' ## processed (model ready) data from AeroNet database  - spans multiple years according to namelist object 'observation_years'
+        obs_data_directory = github_root_path+'/aerosol_evaluation_toolkit/observation_data/aeronet/AOD/'+obs_type+'/' ## processed (model ready) data from AeroNet database  - spans multiple years according to namelist object 'observation_years'
         ######################################################################
         ## Compile data into merged lists that align with month_season values
         obs_month_merged_list_380,obs_station_merged_list_380,obs_value_merged_list_380,obs_year_merged_list_380,obs_ilat_merged_list_380,obs_ilon_merged_list_380,obs_ilev_merged_list_380=obs_station_data_compilation('AOD380nm_','_AERONET.nc',observation_years,obs_data_directory,var_cube_name,month_season_mapping)
