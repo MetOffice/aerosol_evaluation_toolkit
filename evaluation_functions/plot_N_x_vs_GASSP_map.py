@@ -98,13 +98,10 @@ def main():
     root_plot_path = namelist_outputs['root_plot_path'][0] ## any path user has write access to - where sub-directories will be made and figures stored
     extreme_variable_values_expected = 1 # used to adjust colorbar limits of model with obs overlaid 
     extreme_value_for_diffs = 2 ## 0==normal distribution of model-obs or model-model differences expected. 1==extremes likely, 2==extremes are problematic - Used to set colorbar limits
-    grid_resolutions =namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
     mode_setups = namelist_outputs['i_mode_setup'] ## list of i_mode_setup indices
     dust_treatment_dictionary = dict(zip(['2','8','10','11','12'],['classic','mode','classic','solinsol','mode'])) ## for filename only
     print('\n Currently running plot_N_x_vs_GASSP_map.py \n')
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
-    if any(x != 'N96' for x in grid_resolutions):
-        print('Need to regrid detected')
     ## Other cubes available, but probably not needed - remove before publication if same structure since units and other metadata ignored.
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
@@ -167,7 +164,7 @@ def main():
     ## Initialize nested dictionaries with the desired structure to accomodate all model output across all years and seasons, 
     ## then read all data and calculate multi-year averages as needed (default is to return original cubes)
     ###############################################################################################################################################################################
-    CCN_3_all_models_months, CCN_30_all_models_months, CCN_50_all_models_months, CCN_3_all_models_seasons, CCN_30_all_models_seasons, CCN_50_all_models_seasons = get_all_aerosol_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,grid_resolutions,target_cube,dust_treatment_dictionary,var_cube_names,var_units, mode_setups)
+    CCN_3_all_models_months, CCN_30_all_models_months, CCN_50_all_models_months, CCN_3_all_models_seasons, CCN_30_all_models_seasons, CCN_50_all_models_seasons = get_all_aerosol_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,target_cube,dust_treatment_dictionary,var_cube_names,var_units, mode_setups)
     ## Replace any nan values w/ zero
     for isuite,suite_id in enumerate(suite_ids):
         model_years_local= model_years[isuite]
@@ -1039,7 +1036,7 @@ def main():
 ##############################################
 
 
-def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_month,grid_resolution,target_cube,var_units, mode_setup):
+def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_month,target_cube,var_units, mode_setup):
     '''
     Read number concentration greater than X dry diameter
     Either a) directly from stash items 38437, 38700 and 38701 (sourced automatically if available)
@@ -1066,7 +1063,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
         N_3_cube=iris.load(N_3_file)
         if isinstance(N_3_cube, iris.cube.CubeList):
             N_3_cube = N_3_cube[0]
-        if grid_resolution!='N96':
+        if N_3_cube.shape not in {(86,144,192), (85,144,192), (144,192)}:
             N_3_cube=regrid_cube(N_3_cube,target_cube)
     if len(N_30_file)==0:
         l_calc_N_30=1
@@ -1074,7 +1071,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
         N_30_cube=iris.load(N_30_file)
         if isinstance(N_30_cube, iris.cube.CubeList):
             N_30_cube = N_30_cube[0]
-        if grid_resolution!='N96':
+        if N_30_cube.shape not in {(86,144,192), (85,144,192), (144,192)}:
             N_30_cube=regrid_cube(N_30_cube,target_cube)
     if len(N_50_file)==0:
         l_calc_N_50=1
@@ -1082,7 +1079,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
         N_50_cube=iris.load(N_50_file)
         if isinstance(N_50_cube, iris.cube.CubeList):
             N_50_cube = N_50_cube[0]
-        if grid_resolution!='N96':
+        if N_50_cube.shape not in {(86,144,192), (85,144,192), (144,192)}:
             N_50_cube=regrid_cube(N_50_cube,target_cube)
     ## test for any case where values need to be calculated, then calculate size distribution and number concentrations as needed
     if any((l_calc_N_3,l_calc_N_30,l_calc_N_50))==1:
@@ -1130,7 +1127,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
                         N_3_cube = N_3_cube[0]
                 else:
                     N_3_cube= calculate_mode_Nx(1.5e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube)
-                    if grid_resolution!='N96':
+                    if N_3_cube.shape not in {(86,144,192), (85,144,192), (144,192)}:
                         N_3_cube=regrid_cube(N_3_cube,target_cube)
                     N_3_cube.data
                     iris.save(N_3_cube,model_N_3_file)
@@ -1142,7 +1139,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
                         N_30_cube = N_30_cube[0]
                 else:
                     N_30_cube= calculate_mode_Nx(15.0e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube)
-                    if grid_resolution!='N96':
+                    if N_30_cube.shape not in {(86,144,192), (85,144,192), (144,192)}:
                         N_30_cube=regrid_cube(N_30_cube,target_cube)
                     N_30_cube.data
                     iris.save(N_30_cube,model_N_30_file)
@@ -1154,7 +1151,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
                         N_50_cube = N_50_cube[0]
                 else:
                     N_50_cube= calculate_mode_Nx(25.0e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube)
-                    if grid_resolution!='N96':
+                    if N_50_cube.shape not in {(86,144,192), (85,144,192), (144,192)}:
                         N_50_cube=regrid_cube(N_50_cube,target_cube)
                     N_50_cube.data
                     iris.save(N_50_cube,model_N_50_file)
@@ -1174,7 +1171,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
                         N_3_cube = N_3_cube[0]
                 else:
                     N_3_cube= calculate_mode_6bin_Nx(1.5e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube,N_bin_1,N_bin_2,N_bin_3,N_bin_4,N_bin_5,N_bin_6,bin_median_radii,bin_sigma_list)
-                    if grid_resolution!='N96':
+                    if N_3_cube.shape not in {(86,144,192), (85,144,192), (144,192)}:
                         N_3_cube=regrid_cube(N_3_cube,target_cube)
                     N_3_cube.data
                     iris.save(N_3_cube,model_N_3_file)
@@ -1186,7 +1183,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
                         N_30_cube = N_30_cube[0]
                 else:
                     N_30_cube= calculate_mode_6bin_Nx(15.0e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube,N_bin_1,N_bin_2,N_bin_3,N_bin_4,N_bin_5,N_bin_6,bin_median_radii,bin_sigma_list)
-                    if grid_resolution!='N96':
+                    if N_30_cube.shape not in {(86,144,192), (85,144,192), (144,192)}:
                         N_30_cube=regrid_cube(N_30_cube,target_cube)
                     N_30_cube.data
                     iris.save(N_30_cube,model_N_30_file)
@@ -1198,7 +1195,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
                         N_50_cube = N_50_cube[0]
                 else:
                     N_50_cube= calculate_mode_6bin_Nx(25.0e-9,number_conc_cubes,diameter_cubes,mode_sigmas,N_total_cube,N_bin_1,N_bin_2,N_bin_3,N_bin_4,N_bin_5,N_bin_6,bin_median_radii,bin_sigma_list)
-                    if grid_resolution!='N96':
+                    if N_50_cube.shape not in {(86,144,192), (85,144,192), (144,192)}:
                         N_50_cube=regrid_cube(N_50_cube,target_cube)
                     N_50_cube.data
                     iris.save(N_50_cube,model_N_50_file)
@@ -1237,7 +1234,7 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
 
 
 
-def get_all_aerosol_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,grid_resolutions,target_cube,dust_treatment_dictionary,var_cube_names,var_units, mode_setups):
+def get_all_aerosol_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,target_cube,dust_treatment_dictionary,var_cube_names,var_units, mode_setups):
     '''
     Read each year of model data and calculate seasonal means. Averaging happens elsewhere if l_average_model_years
     This function call read_or_calculate_Nx (defined above) and inserts model data cubes into dictionary structure
@@ -1254,7 +1251,6 @@ def get_all_aerosol_concentration_model_data(model_paths,month_list,season_list,
         print(imodel)
         model_years_local=model_years[imodel]
         suite_id=suite_ids[imodel]
-        grid_resolution=grid_resolutions[imodel]
         model_path=model_paths[imodel]
         imode = int(mode_setups[imodel])
         dust_treatment=dust_treatment_dictionary[mode_setups[imodel]]
@@ -1263,7 +1259,7 @@ def get_all_aerosol_concentration_model_data(model_paths,month_list,season_list,
                 print(month)
                 filepath_model_month = model_path +'/'+model_year+'/'+model_year+month+'/'  ## Atomic-MASS extraction, with soft, symbolic links containing long-form stash identifiers
                 print(filepath_model_month)
-                N_3_cube,N_30_cube,N_50_cube=read_or_calculate_Nx(model_year,month,model_path,dust_treatment,filepath_model_month,grid_resolution,target_cube,var_units, imode)
+                N_3_cube,N_30_cube,N_50_cube=read_or_calculate_Nx(model_year,month,model_path,dust_treatment,filepath_model_month,target_cube,var_units, imode)
                 CCN_3_all_models_months[suite_id][model_year][month]=N_3_cube
                 CCN_30_all_models_months[suite_id][model_year][month]=N_30_cube
                 CCN_50_all_models_months[suite_id][model_year][month]=N_50_cube

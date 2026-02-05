@@ -6,15 +6,16 @@
 
 ## Each month plotted b/c ship campaigns need to be picked up and are observation year dependent
 
-################################################################################################################################
+###################################################################################################################################
 ## FIGURES
 ##
-## a) Monthly mean figures split over 2* 3x2 panels, then 3x2 maps of seasons and half-years
-## 
+## a) Monthly mean figures split over 2* 3x2 panels, then 3x2 maps of seasons and half-years - unless 'seasonal_only' boolean is T
+## in which case monthly mean figures will be omitted
+##
 ## b) bias maps (& if nudged or only a few years -> w/ proportion of observation years that overlap model year - marker overlay )
 ##
 ## c) If comparison_type is model_model, plot model differences as additional maps in seperate pdf
-################################################################################################################################
+####################################################################################################################################
 
 
 
@@ -96,11 +97,9 @@ def main():
     root_plot_path = namelist_outputs['root_plot_path'][0] ## any path user has write access to - where sub-directories will be made and figures stored
     extreme_variable_values_expected = 1 # used to adjust colorbar limits of model with obs overlaid 
     extreme_value_for_diffs = 2 ## 0==normal distribution of model-obs or model-model differences expected. 1==extremes likely, 2==extremes are problematic - Used to set colorbar limits
-    grid_resolutions = namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
+    seasonal_only = namelist_outputs['seasonal_only']
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
     print('\n Currently running plot_species_SO4_vs_GASSP_map.py \n')
-    if any(x != 'N96' for x in grid_resolutions):
-        print('Need to regrid detected')
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
     warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
@@ -162,7 +161,7 @@ def main():
     ## Initialize nested dictionaries with the desired structure to accomodate all model output across all years and seasons, 
     ## then read all data and calculate multi-year averages as needed (default is to return original cubes)
     #########################################################################################################################################################
-    species_all_models_months, species_all_models_seasons = get_all_aerosol_species_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,grid_resolutions,target_cube,var_cube_names,var_units)
+    species_all_models_months, species_all_models_seasons = get_all_aerosol_species_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,target_cube,var_cube_names,var_units)
     ## Replace any nan values w/ zero
     for isuite,suite_id in enumerate(suite_ids):
         model_years_local = model_years[isuite]
@@ -550,7 +549,7 @@ def main():
 ##############################################
 
 
-def read_and_calculate_species_cube(year,month,model_path,filepath_model_month,grid_resolution,target_cube,var_units):
+def read_and_calculate_species_cube(year,month,model_path,filepath_model_month,target_cube,var_units):
     '''
     Calculate sulfate species mass concentration from mode mass mixing ratios in stash items 'm01s34i102','m01s34i104','m01s34i108','m01s34i114'
     '''
@@ -567,10 +566,8 @@ def read_and_calculate_species_cube(year,month,model_path,filepath_model_month,g
     mass_conc_cubes = {}
     mmr_cubes_list = iris.cube.CubeList([iris.load(ukl.Obtain_name(filepath_model_month,stash))[0] for stash in mmr_stashcodes.values()])
     for cube in mmr_cubes_list:
-        if cube.data.shape[0]==86:
-            cube.data = cube.data[1:, ...]  # removing first layer, which is an identical copy of the 2nd later - specified like this so shape matches pressure
-        if cube.data.shape[0]==85:
-            cube = cube[ilev,:]
+        if cube.data.shape==85 or cube.data.shape[0]==86:
+            cube = cube[ilev, ...]  
         label = [mode for mode in mmr_stashcodes.keys() if "_"+mode in cube.long_name][0]
         mcon = cube * air_density # 3D data
         mcon.long_name = "mass_concentration_of_{}_mode".format(label)
@@ -580,7 +577,7 @@ def read_and_calculate_species_cube(year,month,model_path,filepath_model_month,g
     so4_mass_conc_cube = sum(cube for cube in [mass_conc_cubes['sulfuric_acid_in_soluble_nucleation'],mass_conc_cubes['sulfuric_acid_in_soluble_aitken'],mass_conc_cubes['sulfuric_acid_in_soluble_accumulation'],mass_conc_cubes['sulfuric_acid_in_soluble_coarse']])
     so4_mass_conc_cube.data
     so4_mass_conc_cube.rename('mass_concentration_of_sulfate_aerosol')
-    if grid_resolution!='N96':
+    if so4_mass_conc_cube.shape != (144,192): ## assumed N96 resolution
         so4_mass_conc_cube = regrid_cube(so4_mass_conc_cube,target_cube)
     so4_mass_conc_cube.data
     return(so4_mass_conc_cube)
@@ -588,7 +585,7 @@ def read_and_calculate_species_cube(year,month,model_path,filepath_model_month,g
 
 
 
-def get_all_aerosol_species_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,grid_resolutions,target_cube,var_cube_names,var_units):
+def get_all_aerosol_species_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,target_cube,var_cube_names,var_units):
     '''
     Read each year of model data and calculate seasonal means. Averaging happens elsewhere if l_average_model_years
     stash items for sulfate in each mode 'm01s34i102','m01s34i104','m01s34i108','m01s34i114'
@@ -601,15 +598,15 @@ def get_all_aerosol_species_concentration_model_data(model_paths,month_list,seas
         print(imodel)
         model_years_local = model_years[imodel]
         suite_id = suite_ids[imodel]
-        grid_resolution = grid_resolutions[imodel]
         model_path = model_paths[imodel]
         for imodel_year, model_year in enumerate(model_years_local):  ## Read model data for EACH YEAR (or single year) for EACH MODEL
             for imonth,month in enumerate(month_list):
                 print(month)
                 filepath_model_month = model_path +'/'+model_year+'/'+model_year+month+'/'  ## Atomic-MASS extraction, with soft, symbolic links containing long-form stash identifiers
                 print(filepath_model_month)
-                species_cube = read_and_calculate_species_cube(model_year,month,model_path,filepath_model_month,grid_resolution,target_cube,var_units)
-                species_all_models_months[suite_id][model_year][month] = species_cube
+                species_cube = read_and_calculate_species_cube(model_year,month,model_path,filepath_model_month,target_cube,var_units)
+                ##normalised_lon_species_cube = normalise_longitude_in_place(species_cube, target='0_360') ## to avoid white stripe after .collapse
+                species_all_models_months[suite_id][model_year][month] = species_cube #normalised_lon_species_cube
                 ## reneame month cubes
                 species_all_models_months[suite_id][model_year][month].rename(var_cube_names[0])
             ## seasonal means so outside month loop

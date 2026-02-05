@@ -100,7 +100,7 @@ def get_lat_lon_and_model_level_for_altitude(cube,lat,lon,altitude,surface_altit
 def example_N96_lat_lon(N96_file):
     if not os.path.exists(N96_file):
         print('Supplied file: '+N96_file+' does not exists. Using :'+'aerosol_evaluation_toolkit/utilities/N96_orography.nc'+' instead')
-        N96_file='aerosol_evaluation_toolkit/utilities/N96_orography.nc' ## mistake w/ Netherlands!
+        N96_file='aerosol_evaluation_toolkit/utilities/N96_orography.nc' ## example file only
     N96_dataframe=nd(N96_file,'r',format='NETCDF4')
     latitudes=N96_dataframe['latitude'][:]
     longitudes=N96_dataframe['longitude'][:]

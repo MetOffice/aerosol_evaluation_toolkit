@@ -95,7 +95,6 @@ def main():
     root_plot_path = namelist_outputs['root_plot_path'][0] ## any path user has write access to - where sub-directories will be made and figures stored
     extreme_variable_values_expected = 1 # used to adjust colorbar limits of model with obs overlaid 
     extreme_value_for_diffs = 2 ## 0==normal distribution of model-obs or model-model differences expected. 1==extremes likely, 2==extremes are problematic - Used to set colorbar limits
-    grid_resolutions = namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
     for model_name_local,model_version_local in zip(suite_ids,model_version): ## all model names (all mode setups) used here for plot directory only
         try:
             model_file_names_combined_original
@@ -114,13 +113,10 @@ def main():
     suite_ids = [x for x, mode_setup in zip(suite_ids,mode_setups) if mode_setup!='11']
     model_years = [x for x, mode_setup in zip(model_years,mode_setups) if mode_setup!='11']
     free_or_nudged = [x for x, mode_setup in zip(free_or_nudged,mode_setups) if mode_setup!='11']
-    grid_resolutions = [x for x, mode_setup in zip(grid_resolutions,mode_setups) if mode_setup!='11']
     l_average_model_years = [x for x, mode_setup in zip(l_average_model_years,mode_setups) if mode_setup!='11']
     mode_setups = [mode_setup for mode_setup in mode_setups if mode_setup!='11']
     nmodels = len(model_paths)
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
-    if any(x != 'N96' for x in grid_resolutions):
-        print('Need to regrid detected')
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
     warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
@@ -182,7 +178,7 @@ def main():
     ## Initialize nested dictionaries with the desired structure to accomodate all model output across all years and seasons, 
     ## then read all data and calculate multi-year averages as needed (default is to return original cubes)
     #########################################################################################################################################################
-    species_all_models_months, species_all_models_seasons = get_all_aerosol_species_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,grid_resolutions,target_cube,var_cube_names,var_units)
+    species_all_models_months, species_all_models_seasons = get_all_aerosol_species_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,target_cube,var_cube_names,var_units)
     ## Replace any nan values w/ zero
     for isuite,suite_id in enumerate(suite_ids):
         model_years_local = model_years[isuite]
@@ -574,7 +570,7 @@ def main():
 
 
 
-def read_and_calculate_species_cube(year,month,model_path,filepath_model_month,grid_resolution,target_cube,var_units):
+def read_and_calculate_species_cube(year,month,model_path,filepath_model_month,target_cube,var_units):
     '''
     Calculate sulfate species mass concentration from mode mass mixing ratios in stash items
     '''
@@ -604,14 +600,14 @@ def read_and_calculate_species_cube(year,month,model_path,filepath_model_month,g
     oc_mass_conc_cube = sum(cube for cube in [mass_conc_cubes['particulate_organic_matter_in_soluble_nucleation'] ,mass_conc_cubes['particulate_organic_matter_in_soluble_aitken'],mass_conc_cubes['particulate_organic_matter_in_soluble_accumulation'],mass_conc_cubes['particulate_organic_matter_in_soluble_coarse'],mass_conc_cubes['particulate_organic_matter_in_insoluble_aitken']])
     oc_mass_conc_cube.data
     oc_mass_conc_cube.rename('mass_concentration_of_organic_carbon')
-    if grid_resolution!='N96':
+    if oc_mass_conc_cube.shape != (144,192):
         oc_mass_conc_cube = regrid_cube(oc_mass_conc_cube,target_cube)
     oc_mass_conc_cube.data
     return(oc_mass_conc_cube)
 
 
 
-def get_all_aerosol_species_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,grid_resolutions,target_cube,var_cube_names,var_units):
+def get_all_aerosol_species_concentration_model_data(model_paths,month_list,season_list,model_years,suite_ids,target_cube,var_cube_names,var_units):
     '''
     Read each year of model data and calculate seasonal means. Averaging happens elsewhere if l_average_model_years
     stash items for OC in each mode 'm01s34i106','m01s34i110','m01s34i116', 'm01s34i121', 'm01s34i126'
@@ -624,14 +620,13 @@ def get_all_aerosol_species_concentration_model_data(model_paths,month_list,seas
         print(imodel)
         model_years_local = model_years[imodel]
         suite_id = suite_ids[imodel]
-        grid_resolution = grid_resolutions[imodel]
         model_path = model_paths[imodel]
         for imodel_year, model_year in enumerate(model_years_local):  ## Read model data for EACH YEAR (or single year) for EACH MODEL
             for imonth,month in enumerate(month_list):
                 print(month)
                 filepath_model_month = model_path +'/'+model_year+'/'+model_year+month+'/'  ## Atomic-MASS extraction, with soft, symbolic links containing long-form stash identifiers
                 print(filepath_model_month)
-                species_cube = read_and_calculate_species_cube(model_year,month,model_path,filepath_model_month,grid_resolution,target_cube,var_units)
+                species_cube = read_and_calculate_species_cube(model_year,month,model_path,filepath_model_month,target_cube,var_units)
                 species_all_models_months[suite_id][model_year][month] = species_cube
                 ## reneame month cubes
                 species_all_models_months[suite_id][model_year][month].rename(var_cube_names[0])

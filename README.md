@@ -118,11 +118,8 @@ The following should be edited:
 - *free\_or\_nudged* (text used in figure titles due to its importance for interpretation of toolkit figures)
 - *l\_average\_obs\_years* (list of logicals that determine if observation data will be averaged across years \- may vary b/w model suite\-id and sometimes overwritten as needed (e.g. for aerosol size distribution, always plot against observations, though with less detail for model\-model)
 - *l\_average\_model\_years* (list of logicals to determine if model output will be averaged across years) \- again, may be overwritten as needed, but default used where appropriate
-- *grid\_resolution* (list of strings indicating horizontal resolution) \- any output not on N96 grid will be degraded
 - *dust\_treatment* (bin or modal dust \- toolkit works with both)
-
-No need to change:
-- *obs\_type* (only option in current evaluation toolkit)
+- *seasonal_only* (T/F to indicate if figures should be seasonal mean only, or all months and seasons)
 
 
 

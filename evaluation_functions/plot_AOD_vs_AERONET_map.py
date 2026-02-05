@@ -91,12 +91,9 @@ def main():
     root_plot_path=namelist_outputs['root_plot_path'][0] ## any path user has write access to - where sub-directories will be made and figures stored
     extreme_variable_values_expected =1 # variable-specific, used to adjust colorbar limits of model with obs overlaid 
     extreme_value_for_diffs=0 ## variable-specific. Sets colorbar limits on model-obs difference comparison figures
-    grid_resolutions=namelist_outputs['grid_resolution'] ## 'N96' or other. Used to regrid onto N96 (using target cube) if needed
     mode_setups = namelist_outputs['i_mode_setup'] ## indices matching i_mode_setup - used to identify appropriate AOD stash
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
     print('\n Currently running plot_AOD_vs_AERONET_map.py \n')
-    if any(x != 'N96' for x in grid_resolutions):
-        print('Need to regrid detected')
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
     warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
@@ -157,7 +154,7 @@ def main():
     ###############################################################################################################################################################################
     AOD380_all_models_seasons= dictionary_initialization(suite_ids,model_years,season_list) ## function to return empty nested dictionary with 3 levels of names
     AOD1020_all_models_seasons= dictionary_initialization(suite_ids,model_years,season_list)
-    AOD380_all_models_seasons,AOD1020_all_models_seasons= get_all_AOD_model_data(AOD380_all_models_seasons,AOD1020_all_models_seasons,model_paths,month_list,model_years,suite_ids,model_version,namelist_outputs,grid_resolutions,target_cube, mode_setups) ## allocate model data
+    AOD380_all_models_seasons,AOD1020_all_models_seasons= get_all_AOD_model_data(AOD380_all_models_seasons,AOD1020_all_models_seasons,model_paths,month_list,model_years,suite_ids,model_version,namelist_outputs,target_cube, mode_setups) ## allocate model data
     AOD380_all_models_seasons_averaged_years= average_model_years(suite_ids,l_average_model_years,model_years,season_list,AOD380_all_models_seasons,'odtotal_380nm') ## average model data across years if user specified l_average_model_years
     AOD1020_all_models_seasons_averaged_years= average_model_years(suite_ids,l_average_model_years,model_years,season_list,AOD1020_all_models_seasons,'odtotal_1020nm')
     ## Calculating metrics used for calculation colorbar limits - will be consistent across set of figures (models, years, seasons)
@@ -669,7 +666,7 @@ def main():
 
 ## function to read each year of model data and calculate seasonal means. Averaging happens elsewhere if l_average_model_years -- AOD specific
 
-def get_all_AOD_model_data(AOD380_all_models_seasons,AOD1020_all_models_seasons,model_paths,month_list,model_years,suite_ids,model_version,namelist_outputs,grid_resolutions,target_cube, mode_setups):
+def get_all_AOD_model_data(AOD380_all_models_seasons,AOD1020_all_models_seasons,model_paths,month_list,model_years,suite_ids,model_version,namelist_outputs,target_cube, mode_setups):
     '''
     AOD*_all_models_seasons are nested dictionaries with keys representing suite-id (model), year (indiviedual years) and season (specific to variable, each season and 2 key months)
     Use 'ukl' to locate model files with specific stash identifier (in soft, symbolic link name)
@@ -679,7 +676,6 @@ def get_all_AOD_model_data(AOD380_all_models_seasons,AOD1020_all_models_seasons,
         model_years_local=model_years[imodel]
         suite_id=suite_ids[imodel]
         model_version_text=model_version[imodel]
-        grid_resolution=grid_resolutions[imodel]
         mode_setup=mode_setups[imodel]
         for imodel_year, model_year in enumerate(model_years_local):  ## Read model data for EACH YEAR (or single year) for EACH MODEL
             ## create a cubelist for all months, take subsets, merge and collapse into mean values for chosen wavelenths
@@ -779,7 +775,7 @@ def get_all_AOD_model_data(AOD380_all_models_seasons,AOD1020_all_models_seasons,
                     total_cube=iris.analysis.maths.add(total_cube,accins_cube)
                     total_cube=iris.analysis.maths.add(total_cube,corins_cube)
                     total_cube=iris.analysis.maths.add(total_cube,supins_cube)
-                if grid_resolution!='N96':  ## regrid as needed
+                if total_cube.shape != (144,192): ## regrid to N96
                     if target_cube.coord('latitude').bounds is None: ## all bounds must exist for regridding to target grid
                         target_cube.coord('latitude').guess_bounds()
                     if target_cube.coord('longitude').bounds is None:
