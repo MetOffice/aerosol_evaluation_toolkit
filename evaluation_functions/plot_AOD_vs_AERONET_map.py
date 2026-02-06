@@ -48,6 +48,14 @@ from iris.warnings import IrisUserWarning
 from iris.warnings import IrisVagueMetadataWarning
 import itertools ## to efficiently handle model suite-id pairs
 
+
+warnings.filterwarnings("ignore",message=".*'partition' will ignore the 'mask' of the MaskedArray.*",category=UserWarning)
+warnings.filterwarnings("ignore", category=RuntimeWarning)
+warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
+warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
+warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
+
+
 ## add parent of 'aerosol_evaluation_toolkit' to sys.path for easy relative import
 current_path = Path(__file__).resolve()
 for parent in current_path.parents:
@@ -91,6 +99,7 @@ def main():
     root_plot_path=namelist_outputs['root_plot_path'][0] ## any path user has write access to - where sub-directories will be made and figures stored
     extreme_variable_values_expected =1 # variable-specific, used to adjust colorbar limits of model with obs overlaid 
     extreme_value_for_diffs=0 ## variable-specific. Sets colorbar limits on model-obs difference comparison figures
+    seasonal_only = namelist_outputs['seasonal_only'][0] ## T/True/TRUE of other
     mode_setups = namelist_outputs['i_mode_setup'] ## indices matching i_mode_setup - used to identify appropriate AOD stash
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
     print('\n Currently running plot_AOD_vs_AERONET_map.py \n')
@@ -283,7 +292,10 @@ def main():
                 l_sci_format5 = l_sci_format6 = l_sci_format_month
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
                 float_dp_list=automate_rounding(levels_list,suggested_AOD_dp) ## Function automates increment of dp's until no repetition, or reaches 3 dp (max size available)
-                plot_3x2_map_obs_overlay(pdf,obs_subsets_380,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val,1)  ## only obs_subsets specifically 380 nm as defined outside loop, other lists defined within; 1 for l_float
+                if seasonal_only not in ('T', 'True', 'TRUE'):
+                    plot_3x2_map_obs_overlay(pdf,obs_subsets_380,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val,1)  ## only obs_subsets specifically 380 nm as defined outside loop, other lists defined within; 1 for l_float
+                else:
+                    plot_3x2_map_obs_overlay_blanks(pdf,obs_subsets_380,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val,1)  ## only obs_subsets specifically 380 nm as defined outside loop, other lists defined within; 1 for l_float
                 #####################################################################################
                 ## plot map of biases in AOD 380 nm -- proportion of model years spanned by observations overlaid
                 ## needs ilat, ilon and diff lists, as well as obs_marker_overlay_list 
@@ -318,7 +330,10 @@ def main():
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
                 title_list[6]='AOD 380 nm bias  ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')' ## replacing overarching figure supertitle
                 float_dp_list=automate_rounding(levels_list,suggested_AOD_dp)
-                plot_3x2_map_obs_diff(pdf,obs_ilat_list_380,obs_ilon_list_380,obs_diff_list,obs_marker_list,title_list,levels_list,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val,1)
+                if seasonal_only not in ('T', 'True', 'TRUE'):
+                    plot_3x2_map_obs_diff(pdf,obs_ilat_list_380,obs_ilon_list_380,obs_diff_list,obs_marker_list,title_list,levels_list,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val,1)
+                else:
+                    plot_3x2_map_obs_diff_blanks(pdf,obs_ilat_list_380,obs_ilon_list_380,obs_diff_list,obs_marker_list,title_list,levels_list,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val,1)
         ################################################
         ## repeat all figures w/ AOD 1020 nm (same file)
         ################################################
@@ -340,7 +355,10 @@ def main():
                 l_sci_format5 = l_sci_format6 = l_sci_format_month
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
                 float_dp_list=automate_rounding(levels_list,suggested_AOD_dp)
-                plot_3x2_map_obs_overlay(pdf,obs_subsets_1020,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val,1)
+                if seasonal_only not in ('T', 'True', 'TRUE'):
+                    plot_3x2_map_obs_overlay(pdf,obs_subsets_1020,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val,1)
+                else:
+                    plot_3x2_map_obs_overlay_blanks(pdf,obs_subsets_1020,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val,1)
                 ##################################
                 ## AOD model-observation differences
                 ## cbar limits calculated within loop
@@ -372,7 +390,10 @@ def main():
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
                 title_list[6]='AOD 1020 nm  ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')'
                 float_dp_list=automate_rounding(levels_list,suggested_AOD_dp)
-                plot_3x2_map_obs_diff(pdf,obs_ilat_list_1020,obs_ilon_list_1020,obs_diff_list,obs_marker_list,title_list,levels_list,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val,1)
+                if seasonal_only not in ('T', 'True', 'TRUE'):
+                    plot_3x2_map_obs_diff(pdf,obs_ilat_list_1020,obs_ilon_list_1020,obs_diff_list,obs_marker_list,title_list,levels_list,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val,1)
+                else:
+                    plot_3x2_map_obs_diff_blanks(pdf,obs_ilat_list_1020,obs_ilon_list_1020,obs_diff_list,obs_marker_list,title_list,levels_list,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val,1)
         pdf.close()
     ###################################################
     ## model - vs - model maps where requested
@@ -600,7 +621,10 @@ def main():
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
                 l_reverse_lat_lon_shift=True
                 float_dp_list=automate_rounding(levels_list,suggested_AOD_dp)
-                plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val,1)  
+                if seasonal_only not in ('T', 'True', 'TRUE'):
+                    plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val,1)  
+                else:
+                    plot_3x2_map_model_differences_blanks(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val,1)  
         ## AOD 380 nm proportional differences
         for model,year_dictionaries in model_pair_actual_differences_AOD380.items():
             for year, month_season_dictionaries in year_dictionaries.items():
@@ -616,7 +640,10 @@ def main():
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
                 l_reverse_lat_lon_shift=True
                 float_dp_list=automate_rounding(levels_list,suggested_AOD_dp)
-                plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val,1)  
+                if seasonal_only not in ('T', 'True', 'TRUE'):
+                    plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val,1)  
+                else:
+                    plot_3x2_map_model_differences_blanks(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val,1)  
         ## AOD 1020 nm actual differences
         for model,year_dictionaries in model_pair_actual_differences_AOD1020.items():
             for year, month_season_dictionaries in year_dictionaries.items():
@@ -632,7 +659,10 @@ def main():
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
                 l_reverse_lat_lon_shift=True
                 float_dp_list=automate_rounding(levels_list,suggested_AOD_dp)
-                plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val,1)  
+                if seasonal_only not in ('T', 'True', 'TRUE'):
+                    plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val,1)  
+                else:
+                    plot_3x2_map_model_differences_blanks(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val,1)  
         ## AOD 1020 nm proportional differences
         for model,year_dictionaries in model_pair_actual_differences_AOD1020.items():
             for year, month_season_dictionaries in year_dictionaries.items():
@@ -648,7 +678,10 @@ def main():
                 l_sci_format_list=[l_sci_format1,l_sci_format2,l_sci_format3,l_sci_format4,l_sci_format5,l_sci_format6]
                 l_reverse_lat_lon_shift=True
                 float_dp_list=automate_rounding(levels_list,suggested_AOD_dp)
-                plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val,1) 
+                if seasonal_only not in ('T', 'True', 'TRUE'):
+                    plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val,1) 
+                else:
+                    plot_3x2_map_model_differences_blanks(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val,1) 
         pdf.close()
 
 
@@ -927,12 +960,12 @@ def make_model_difference_lists(model_nested_dictionary,model_nested_dictionary_
     '''
     Returns lists of lists of cubes and titles for plotting uses only
     '''
-    cube0= model_nested_dictionary[model][year]['Dec-Feb']
-    cube1= model_nested_dictionary[model][year]['Mar-May']
-    cube2= model_nested_dictionary[model][year]['Jun-Aug']
-    cube3= model_nested_dictionary[model][year]['Sep-Nov']
-    cube4= model_nested_dictionary[model][year]['Mar']
-    cube5= model_nested_dictionary[model][year]['Jul']
+    cube0 = model_nested_dictionary[model][year]['Dec-Feb']
+    cube1 = model_nested_dictionary[model][year]['Mar-May']
+    cube2 = model_nested_dictionary[model][year]['Jun-Aug']
+    cube3 = model_nested_dictionary[model][year]['Sep-Nov']
+    cube4 = model_nested_dictionary[model][year]['Mar']
+    cube5 = model_nested_dictionary[model][year]['Jul']
     cube_list= [cube0,cube1,cube2,cube3,cube4,cube5]
     if hasattr(model_nested_dictionary_metric[model][year]['Dec-Feb'], "data"):
         title0=f' [Dec-Feb]  \n Mean {diff_type_text}. difference: '+str(np.round(model_nested_dictionary_metric[model][year]['Dec-Feb'].data,accuracy))

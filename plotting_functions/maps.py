@@ -625,6 +625,11 @@ def plot_2x2_map(cube1,cube2,filename,title1,title2,levels_in,levels_in_diff,lev
     plt.close()
 
 
+
+
+
+
+
 ##########################################
 ## 3x2 plot
 ## w/ cubes for 6 distinct comparisons
@@ -931,10 +936,324 @@ def plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_uni
     plt.close()
 
 
+#######################################
+#######################################
+## 3x2 figues with blank final panels
+#######################################
+#######################################
 
-#######################
+def plot_3x2_map_obs_overlay_blanks(pdf,obs_subsets,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val,l_float):
+    font_size=6
+    mp.rcParams['axes.labelsize'] = font_size*0.6
+    mp.rcParams['axes.linewidth'] = font_size*0.005
+    mp.rcParams['legend.fontsize'] = font_size*0.8
+    if hspace_val>0.25:
+        mp.rcParams['xtick.labelsize'] = font_size*0.8
+        mp.rcParams['axes.titlesize'] = font_size*1.1
+        cbar_label_pad=0.03
+        cbar_units_pad=3.
+        bottom_pad=0.05
+        top_pad=0.93
+        suptitle_position=0.995
+    elif hspace_val>0.1:
+        mp.rcParams['xtick.labelsize'] = font_size*0.8
+        mp.rcParams['axes.titlesize'] = font_size*1.15
+        cbar_label_pad=0.04
+        cbar_units_pad=3.5
+        bottom_pad=0.05
+        top_pad=0.94
+        suptitle_position=0.995
+    else:
+        mp.rcParams['xtick.labelsize'] = font_size*0.9
+        mp.rcParams['axes.titlesize'] = font_size*1.2
+        cbar_label_pad=0.05
+        cbar_units_pad=4.
+        top_pad=0.96
+        bottom_pad=0.05
+        suptitle_position=0.995
+    mp.rcParams['ytick.labelsize'] = font_size*1
+    ## Essential to fix matplotlib rendering issues with rotated axis labels
+    plt.rcParams['text.usetex'] =False # disable tex rendering
+    plt.rcParams['svg.fonttype'] = 'path' # render text as paths in vector graphics
+    plt.rcParams['pdf.fonttype']= 42 # ensure compatibility with PDF rendering
+    marker_size=25
+    norm1=BoundaryNorm(levels_list[0], ncolors=cmap_list[0].N, clip=True)
+    norm2=BoundaryNorm(levels_list[1], ncolors=cmap_list[1].N, clip=True)
+    norm3=BoundaryNorm(levels_list[2], ncolors=cmap_list[2].N, clip=True)
+    norm4=BoundaryNorm(levels_list[3], ncolors=cmap_list[3].N, clip=True)
+    norm5=BoundaryNorm(levels_list[4], ncolors=cmap_list[4].N, clip=True)
+    norm6=BoundaryNorm(levels_list[5], ncolors=cmap_list[5].N, clip=True)
+    norm_list=[norm1,norm2,norm3,norm4,norm5,norm6]
+    label_fontsize=8
+    cbar_shrink=0.9
+    axes=[]
+    fig=plt.figure(figsize=(6,7))
+    gs= gridspec.GridSpec(3,2,width_ratios=[1,1],height_ratios=[1,1,1], wspace=0.1, hspace=hspace_val) ## hspace 0.14 (>>0.08) b/c units overlap w/ titles
+    for iaxis in range(6):
+        ax=fig.add_subplot(gs[iaxis],projection=ccrs.Mollweide())
+        # ---- blank last two panels ----
+        if iaxis >= 4:
+            ax.set_visible(False)
+            continue
+        ax.set_global()
+        ax.set_facecolor(cmap_list[iaxis](0))
+        if l_reverse_lat_lon_shift:
+            cubea= reverse_lat_lon_shift(cube_list[iaxis])
+            CS = ax.imshow(cubea.data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree())
+        else:
+            CS = ax.imshow(cube_list[iaxis].data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree())
+        if l_sci_format_list[iaxis]: 
+            CB = plt.colorbar(CS, ticks=levels_list[iaxis], shrink= cbar_shrink, orientation= 'horizontal', pad=cbar_label_pad,use_gridspec=True,format='%.1e')
+        else:
+            CB = fig.colorbar(CS, ax=ax, ticks=levels_list[iaxis], shrink= cbar_shrink, orientation= 'horizontal', pad=cbar_label_pad,use_gridspec=True,format='%.3g')
+        ## Add station overlay
+        obs_lat_indices= obs_subsets[iaxis]['ilat'].astype(int).tolist()
+        obs_lon_indices= obs_subsets[iaxis]['ilon'].astype(int).tolist()
+        plt.scatter(x=[lon_list[ilon] for ilon in obs_lon_indices], y=[lat_list[ilat] for ilat in obs_lat_indices], s=marker_size, c=obs_subsets[iaxis]['value'].astype(float).tolist(), cmap=cmap_list[iaxis], norm=norm_list[iaxis], marker='.', transform=ccrs.PlateCarree(), alpha=0.8, edgecolor='k',zorder=10, linewidths=0.1) ## same transform to match cube data coordinates. Lon before lat as x-coordinate
+        ## only show every 2nd tick label
+        #for label in CB.ax.xaxis.get_ticklabels()[1::2]:
+        #    label.set_visible(False)
+        if l_float:
+            rounded_tick_values= [f"{tick:.{float_dp_list[iaxis]}f}" for tick in CB.ax.get_xticks()] ## float_dp_list is passed in - round each tick label to this many decimal places
+        else:
+            rounded_tick_values= CB.ax.get_xticks()
+        CB.ax.set_xticklabels(rounded_tick_values)
+        ax.coastlines(linewidth=0.2)
+        for label in CB.ax.get_xticklabels():
+            label.set_rotation(45) ## rotate ticks by 45 degrees, so need to realign
+            label.set_ha('right')
+        CB.ax.set_xlabel(cbar_units_list[iaxis],fontsize=label_fontsize,labelpad=cbar_units_pad)
+        if l_sci_format_list[iaxis]:
+            ax.ticklabel_format(axis='both',style='sci',scilimits=(0,0))
+        else:
+            ax.ticklabel_format(axis='both')
+        ax.set_title(title_list[iaxis],pad=2)
+    fig.suptitle(title_list[6], fontsize=12,y=suptitle_position)
+    plt.subplots_adjust(left=0.02,right=0.98,top=top_pad,bottom=bottom_pad) ## increase top_pad, bottom_pad where more space needed
+    pdf.savefig(fig,dpi=300)
+    plt.close()
+
+
+##########################################
+## 3x2 plot
+## w/ cubes for 6 distinct OBS DIFFERENCE MAPS
+## WITH LEGEND FOR % OBS YEARS USED
+## variation in figures may be from e.g.
+## months, seasons, models, variables, etc...
+##########################################
+
+# 'l_reverse_latlon' is logical to invert the latitudes and longitudes of cube data for plotting (recommended if following L0_processing)
+# l_sci_format is logical for scientific notation in colorbar
+
+
+
+def plot_3x2_map_obs_diff_blanks(pdf,obs_ilat_list,obs_ilon_list,obs_diff_list,obs_marker_list,title_list,levels_list,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val,l_float):
+    '''
+    obs_ilat, obs_ilon, obs_idiff, are lists OF LISTS -- all the same length for each distinct index, but may very betweenindices to suit individual figure differences
+    obs_marker_overlay and legend text not assumed to vary between figures, since list of proportions (0 to 100) - legend only included in first sub-figure
+    marker_size used for observation points
+    '''
+    overlay_color='k'
+    font_size=6
+    marker_size=25
+    mp.rcParams['axes.labelsize'] = font_size*0.9
+    mp.rcParams['axes.linewidth'] = font_size*0.005
+    mp.rcParams['legend.fontsize'] = font_size*0.8
+    if hspace_val>0.25:
+        mp.rcParams['xtick.labelsize'] = font_size*0.8
+        mp.rcParams['axes.titlesize'] = font_size*1.1
+        cbar_label_pad=0.03
+        cbar_units_pad=3.
+        bottom_pad=0.05
+        top_pad=0.93
+        suptitle_position=0.995
+    elif hspace_val>0.1:
+        mp.rcParams['xtick.labelsize'] = font_size*0.8
+        mp.rcParams['axes.titlesize'] = font_size*1.15
+        cbar_label_pad=0.04
+        cbar_units_pad=3.5
+        bottom_pad=0.05
+        top_pad=0.94
+        suptitle_position=0.995
+    else:
+        mp.rcParams['xtick.labelsize'] = font_size*0.9
+        mp.rcParams['axes.titlesize'] = font_size*1.2
+        cbar_label_pad=0.05
+        cbar_units_pad=4.
+        bottom_pad=0.05
+        top_pad=0.95
+        suptitle_position=0.995
+    mp.rcParams['ytick.labelsize'] = font_size*1.2
+    ## Essential to fix matplotlib rendering issues with rotated axis labels
+    plt.rcParams['text.usetex'] =False # disable tex rendering
+    plt.rcParams['svg.fonttype'] = 'path' # render text as paths in vector graphics
+    plt.rcParams['pdf.fonttype']= 42 # ensure compatibility with PDF rendering
+    label_fontsize=8
+    norm1=BoundaryNorm(levels_list[0], ncolors=cmap_list[0].N, clip=True)
+    norm2=BoundaryNorm(levels_list[1], ncolors=cmap_list[1].N, clip=True)
+    norm3=BoundaryNorm(levels_list[2], ncolors=cmap_list[2].N, clip=True)
+    norm4=BoundaryNorm(levels_list[3], ncolors=cmap_list[3].N, clip=True)
+    norm5=BoundaryNorm(levels_list[4], ncolors=cmap_list[4].N, clip=True)
+    norm6=BoundaryNorm(levels_list[5], ncolors=cmap_list[5].N, clip=True)
+    norm_list=[norm1,norm2,norm3,norm4,norm5,norm6]
+    cbar_shrink=0.9
+    axes=[]
+    fig=plt.figure(figsize=(6,7))
+    gs= gridspec.GridSpec(3,2,width_ratios=[1,1],height_ratios=[1,1,1], wspace=0.1, hspace=hspace_val) #0.08) ## hspace 0.08 is larger than other 3x2 figures b/c bottom axis contains a title
+    for iaxis in range(6):
+        ax=fig.add_subplot(gs[iaxis],projection=ccrs.Mollweide())
+        # ---- blank last two panels ----
+        if iaxis >= 4:
+            ax.set_visible(False)
+            continue
+        for imarker in np.arange(len(obs_ilon_list[iaxis])): 
+            plt.scatter(x=lon_list[obs_ilon_list[iaxis][imarker]], y=lat_list[obs_ilat_list[iaxis][imarker]], s=marker_size, c=obs_diff_list[iaxis][imarker], cmap=cmap_list[iaxis], norm=norm_list[iaxis], marker='.', transform=ccrs.PlateCarree(), alpha=0.9, edgecolor='k',zorder=10, linewidths=0.05) ## same transform to match cube data coordinates. Lon before lat as x-coordinate
+            #if imarker!=0:
+            if obs_marker_list[iaxis][imarker]=='o': ## same as standard, but different overlay_color to avoid blacking out difference
+                plt.scatter(x=lon_list[obs_ilon_list[iaxis][imarker]], y=lat_list[obs_ilat_list[iaxis][imarker]], s=marker_size/4, c='none', marker=obs_marker_list[iaxis][imarker], transform=ccrs.PlateCarree(), alpha=0.7,zorder=11, linewidths=0.005,edgecolor=overlay_color) ## OVERLAY
+            elif obs_marker_list[iaxis][imarker]!='x':
+                plt.scatter(x=lon_list[obs_ilon_list[iaxis][imarker]], y=lat_list[obs_ilat_list[iaxis][imarker]], s=marker_size/4, c=overlay_color, marker=obs_marker_list[iaxis][imarker], transform=ccrs.PlateCarree(), alpha=0.7,zorder=11, linewidths=0.005) ## OVERLAY
+            else:
+                plt.scatter(x=lon_list[obs_ilon_list[iaxis][imarker]], y=lat_list[obs_ilat_list[iaxis][imarker]], s=marker_size/8, c=overlay_color, marker=obs_marker_list[iaxis][imarker], transform=ccrs.PlateCarree(), alpha=0.7,zorder=11, linewidths=0.005) ## OVERLAY for 'x' with reduced markersize
+        plt.scatter([0,0],[-90,90],c='w',transform=ccrs.PlateCarree(),alpha=0.0)
+        plt.scatter([360,180,181,179],[0,0,0,0],c='w',transform=ccrs.PlateCarree(),alpha=0.0)
+        if iaxis==0:
+            ## plot markers distinctly for each set and create legend items that correspond, using legend_text_list
+            legend_handle_list=[]
+            for imarker in np.arange(len(legend_text_list)):  ## first subplot only
+                legend_handle_list.append(mlines.Line2D([],[],marker=legend_marker_list[imarker],linestyle='',label=legend_text_list[imarker],color='k',alpha=1.0))
+            plt.legend(handles=legend_handle_list,loc='lower left',fontsize=6)  ## FIRST SUB-FIGURE ONLY
+        ax.coastlines(linewidth=0.2)  # Adds default coastlines onto the data. Make sure the longitudes match your expectations. Sometimes the data is 180 degrees out from the coastlines
+        sm = plt.cm.ScalarMappable(cmap=cmap_list[iaxis], norm=norm_list[iaxis]) ## ScalarMappable color set for colorbar (without depending on plotting routine, which is chunked)
+        sm.set_array([])
+        if l_sci_format_list[iaxis]:
+            CB = plt.colorbar(sm, ticks=levels_list[iaxis], ax=ax, shrink=  cbar_shrink, orientation= 'horizontal', pad=cbar_label_pad,use_gridspec=True,format='%.1e')
+        else:
+            CB = plt.colorbar(sm, ticks=levels_list[iaxis], ax=ax, shrink=  cbar_shrink, orientation= 'horizontal', pad=cbar_label_pad,use_gridspec=True,format='%.3g')
+        if iaxis>=4:
+            CB.ax.set_xlabel('Model - observation '+cbar_units_list[iaxis],fontsize=label_fontsize,labelpad=cbar_label_pad)
+        else:
+            CB.ax.set_xlabel(cbar_units_list[iaxis],fontsize=label_fontsize,labelpad=cbar_label_pad)
+        if l_float:
+            rounded_tick_values= [f"{tick:.{float_dp_list[iaxis]}f}" for tick in CB.ax.get_xticks()] ## float_dp_list is passed in - round each tick label to this many decimal places
+        else:
+            rounded_tick_values= CB.ax.get_xticks()
+        for label in CB.ax.get_xticklabels():
+            label.set_rotation(45) ## rotate ticks by 45 degrees, so need to realign
+            label.set_ha('right')
+        CB.ax.set_xticklabels(rounded_tick_values)
+        if l_sci_format_list[iaxis]:
+            ax.ticklabel_format(axis='both',style='sci',scilimits=(0,0))
+        else:
+            ax.ticklabel_format(axis='both')
+        ax.set_title(title_list[iaxis],pad=2)
+    fig.suptitle(title_list[6], fontsize=12,y=suptitle_position)
+    plt.subplots_adjust(left=0.02,right=0.98,top=top_pad,bottom=bottom_pad) ## increase bottom_pad where more space needed
+    pdf.savefig(fig,dpi=300)
+    plt.close()
+
+
+
+##########################################
+## 3x2 plot for model differences
+## w/ cubes for 6 distinct comparisons
+## variation in figures may be from e.g.
+## months, seasons, models, variables, etc...
+##########################################
+
+
+def plot_3x2_map_model_differences_blanks(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list, float_dp_list,hspace_val,l_float):
+    font_size=6
+    mp.rcParams['axes.labelsize'] = font_size*0.6
+    mp.rcParams['axes.linewidth'] = font_size*0.005
+    mp.rcParams['legend.fontsize'] = font_size*0.8
+    if hspace_val>0.25:
+        mp.rcParams['xtick.labelsize'] = font_size*0.8
+        mp.rcParams['axes.titlesize'] = font_size*1.1
+        cbar_label_pad=0.03
+        cbar_units_pad=3.
+        bottom_pad=0.05
+        top_pad=0.93
+        suptitle_position=0.995
+    elif hspace_val>0.1:
+        mp.rcParams['xtick.labelsize'] = font_size*0.8
+        mp.rcParams['axes.titlesize'] = font_size*1.15
+        cbar_label_pad=0.04
+        cbar_units_pad=3.5
+        bottom_pad=0.06
+        top_pad=0.94
+        suptitle_position=0.995
+    else:
+        mp.rcParams['xtick.labelsize'] = font_size*0.9
+        mp.rcParams['axes.titlesize'] = font_size*1.2
+        cbar_label_pad=0.05
+        cbar_units_pad=4.
+        bottom_pad=0.05
+        top_pad=0.95
+        suptitle_position=0.995
+    mp.rcParams['ytick.labelsize'] = font_size*1.2
+    ## Essential to fix matplotlib rendering issues with rotated axis labels
+    plt.rcParams['text.usetex'] =False # disable tex rendering
+    plt.rcParams['svg.fonttype'] = 'path' # render text as paths in vector graphics
+    plt.rcParams['pdf.fonttype']= 42 # ensure compatibility with PDF rendering
+    norm1=BoundaryNorm(levels_list[0], ncolors=cmap_list[0].N, clip=True)
+    norm2=BoundaryNorm(levels_list[1], ncolors=cmap_list[1].N, clip=True)
+    norm3=BoundaryNorm(levels_list[2], ncolors=cmap_list[2].N, clip=True)
+    norm4=BoundaryNorm(levels_list[3], ncolors=cmap_list[3].N, clip=True)
+    norm5=BoundaryNorm(levels_list[4], ncolors=cmap_list[4].N, clip=True)
+    norm6=BoundaryNorm(levels_list[5], ncolors=cmap_list[5].N, clip=True)
+    norm_list=[norm1,norm2,norm3,norm4,norm5,norm6]
+    label_fontsize=8
+    cbar_shrink=0.9
+    axes=[]
+    fig=plt.figure(figsize=(6,7))
+    gs= gridspec.GridSpec(3,2,width_ratios=[1,1],height_ratios=[1,1,1], wspace=0.1, hspace=hspace_val)
+    for iaxis in range(6):
+        ax=fig.add_subplot(gs[iaxis],projection=ccrs.Mollweide())
+        # ---- blank last two panels ----
+        if iaxis >= 4:
+            ax.set_visible(False)
+            continue
+        ax.set_global()
+        ax.set_facecolor(cmap_list[iaxis](0))
+        if l_reverse_lat_lon_shift:
+            cubea= reverse_lat_lon_shift(cube_list[iaxis])
+            CS = ax.imshow(cubea.data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree())
+        else:
+            CS = ax.imshow(cube_list[iaxis].data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree())
+        if l_sci_format_list[iaxis]: 
+            CB = plt.colorbar(CS, ticks=levels_list[iaxis], shrink= cbar_shrink, orientation= 'horizontal', pad=cbar_label_pad,use_gridspec=True,format='%.1e')
+        else:
+            CB = fig.colorbar(CS, ax=ax, ticks=levels_list[iaxis], shrink= cbar_shrink, orientation= 'horizontal', pad=cbar_label_pad,use_gridspec=True,format='%.3g')
+        if l_float:
+            rounded_tick_values= [f"{tick:.{float_dp_list[iaxis]}f}" for tick in CB.ax.get_xticks()] ## float_dp_list is passed in - round each tick label to this many decimal places
+        else:
+            rounded_tick_values= CB.ax.get_xticks()
+        CB.ax.set_xticklabels(rounded_tick_values)
+        for label in CB.ax.get_xticklabels():
+            label.set_rotation(45) ## rotate ticks by 45 degrees, so need to realign
+            label.set_ha('right')
+        ax.coastlines(linewidth=0.2)
+        if iaxis>=4:
+            CB.ax.set_xlabel(cbar_units_list[iaxis],fontsize=label_fontsize,labelpad=cbar_label_pad)
+        if l_sci_format_list[iaxis]:
+            ax.ticklabel_format(axis='both',style='sci',scilimits=(0,0))
+        else:
+            ax.ticklabel_format(axis='both')
+        ax.set_title(title_list[iaxis],pad=2)
+    fig.suptitle(title_list[6], fontsize=12,y=suptitle_position)
+    plt.subplots_adjust(left=0.02,right=0.98,top=0.96,bottom=bottom_pad) ## increase bottom_pad where more space needed
+    pdf.savefig(fig,dpi=300)
+    plt.close()
+
+
+
+
+
+
+############################
 ## Polar plotting functions
-#######################
+############################
 
 
 def plot_polar(cube1, obs_lat, obs_lon, obs_var, filename, title1, levels_in, cbar_units, marker_size, southern_limit, l_show, l_save, l_sci_format, l_suppress_label):

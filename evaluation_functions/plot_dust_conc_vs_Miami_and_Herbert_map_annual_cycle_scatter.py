@@ -61,6 +61,12 @@ from matplotlib.colors import ListedColormap ## for log-log
 from matplotlib.lines import Line2D ## for log-log
 
 
+warnings.filterwarnings("ignore",message=".*'partition' will ignore the 'mask' of the MaskedArray.*",category=UserWarning)
+warnings.filterwarnings("ignore", category=RuntimeWarning)
+warnings.filterwarnings("ignore", category=UserWarning, message="Saving to netcdf with legacy-style attribute handling for backwards compatibility")
+warnings.filterwarnings("ignore", category=IrisUserWarning, message=r".*HybridHeightFactory.*")
+warnings.filterwarnings("ignore", category=IrisVagueMetadataWarning)
+
 
 ## add parent of 'aerosol_evaluation_toolkit' to sys.path for easy relative import
 current_path = Path(__file__).resolve()
@@ -111,6 +117,7 @@ def main():
     root_plot_path = namelist_outputs['root_plot_path'][0] ## any path user has write access to - where sub-directories will be made and figures stored
     extreme_variable_values_expected = 1 # used to adjust colorbar limits of model with obs overlaid 
     extreme_value_for_diffs = 2 ## 0==normal distribution of model-obs or model-model differences expected. 1==extremes likely, 2==extremes are problematic - Used to set colorbar limits
+    seasonal_only = namelist_outputs['seasonal_only'][0] ## T/True/TRUE of other
     mode_setups = namelist_outputs['i_mode_setup'] ## indices matching i_mode_setup - used to determine plot methods
     print('\n Currently running plot_dust_conc_Miami_and_Herbert_map_annual_cycle_scatter.py \n')
     ## Target cube is passed into function to collate model data, so is read here even though may not be used
@@ -382,7 +389,7 @@ def main():
         ## Create 3x2 figures for
         ## 1/ months_part1 0-6 (Jan-Jun) - skip for dust 
         ## 2/ months_part2 6-12 (Jul-Dec) - skip for dust
-        ## 3/ seasons (4 w/ 2 half-years)
+        ## 3/ seasons (4 w/ 2 half-years) - half years omitted if seasonal_only set
         ##
         ## Each figure shows either a) actual values with observations overlaid (for full map)
         ##                                          b) bias with proportion of years used
@@ -416,7 +423,10 @@ def main():
                 month_season_list = season_list
                 cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(species_all_models_seasons_averaged_years,log_SNMB_season_species,log_RMSE_season_species,log_pearson_season_species,'$dust$ mass ('+mu+'g $m^{-3}$) ['+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+']',model,year,obs_ilat_list_species_season,obs_ilon_list_species_season,obs_subsets_species_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list = prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_species,colorbar_ticks_month6_species,cmap_season_species,cmap_month6_species,cube_units_label,cube_units_label,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
-                plot_3x2_map_obs_overlay(pdf,obs_subsets_species_season,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
+                if seasonal_only not in ('T', 'True', 'TRUE'):
+                    plot_3x2_map_obs_overlay(pdf,obs_subsets_species_season,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
+                else:
+                    plot_3x2_map_obs_overlay_blanks(pdf,obs_subsets_species_season,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
                 ## (species season and half-year) bias maps w/ proportion of model years spanned by observations overlaid
                 levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list = prepare_bias_lists_distinct_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_season,l_sci_format_season,'$dust$ mass ('+mu+'g $m^{-3}$)',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp,suggested_var_dp,cube_units_label)
                 ## levels need to be rounded to 2 sf, but not integers for species mass concentrations
@@ -427,7 +437,10 @@ def main():
                 ## update cbar_units_list b/c final subfigures prepended with text
                 cbar_units_list[4]='('+cbar_units_list[4]+')'
                 cbar_units_list[5]='('+cbar_units_list[5]+')'
-                plot_3x2_map_obs_diff(pdf,obs_ilat_list_species_season,obs_ilon_list_species_season,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
+                if seasonal_only not in ('T', 'True', 'TRUE'):
+                    plot_3x2_map_obs_diff(pdf,obs_ilat_list_species_season,obs_ilon_list_species_season,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
+                else:
+                    plot_3x2_map_obs_diff_blanks(pdf,obs_ilat_list_species_season,obs_ilon_list_species_season,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
         pdf.close()
         ###########################################################################
         ## Mass conc. scatter - following AJones2022 Fig. 7g-i
@@ -626,7 +639,10 @@ def main():
                 l_reverse_lat_lon_shift = True
                 l_float = 0 ## will force ignore of float_dp_list
                 float_dp_list = automate_rounding(levels_list,suggested_var_dp)
-                plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val_diff,l_float)  
+                if seasonal_only not in ('T', 'True', 'TRUE'):
+                    plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val_diff,l_float)  
+                else:
+                    plot_3x2_map_model_differences_blanks(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val_diff,l_float)  
         ## species seasons proportional differences
         for model,year_dictionaries in model_pair_actual_differences_species_seasons.items():
             for year, month_season_dictionaries in year_dictionaries.items():
@@ -642,7 +658,10 @@ def main():
                 l_reverse_lat_lon_shift = True
                 l_float = 0
                 float_dp_list = automate_rounding(levels_list,suggested_var_dp)
-                plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val_diff,l_float)  
+                if seasonal_only not in ('T', 'True', 'TRUE'):
+                    plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val_diff,l_float)  
+                else:
+                    plot_3x2_map_model_differences_blanks(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,float_dp_list,hspace_val_diff,l_float)  
         pdf.close()
     ## end '!=model_obs'
 
@@ -884,6 +903,9 @@ def make_model_lists_w_obs_diffs(model_nested_dictionary,log_SNMB_dictionary,log
     obs_marker_list = []
     for imonth_season, month_season in enumerate(month_season_list):
         cube_local = model_nested_dictionary[model][year][month_season]
+        ## Test cube shape
+        if cube_local.data.shape[0] == 85 or cube_local.data.shape[0] == 86:
+            cube_local = cube_local[0,:]
         cube_list.append(cube_local)
         ## Sometimes no values, so do not print if missing
         if month_season in log_SNMB_dictionary[model][year]:
