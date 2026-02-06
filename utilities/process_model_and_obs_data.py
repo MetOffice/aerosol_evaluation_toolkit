@@ -534,11 +534,17 @@ def calculate_station_error_metrics_all_models(obs_dataframe,model_dictionary): 
                         # Extract the model value for the current lat/lon and possibly ilev
                         if model_month_season_data.ndim==2:
                             model_value = model_month_season_data[ilat, ilon]
-                        else: ## assume 3D model data
-                            if l_ilev==1:
-                                model_value = model_month_season_data[ilat, ilon, ilev]
-                            else:
-                                model_value = model_month_season_data[ilat, ilon, 0]
+                        else: ## assume 3D model data and force to surface
+                            if model_month_season_data.shape[0] == 144: ## latitude first
+                                if l_ilev==1:
+                                    model_value = model_month_season_data[ilat, ilon, ilev]
+                                else:
+                                    model_value = model_month_season_data[ilat, ilon, 0]
+                            else: ## vertical level at front
+                                if l_ilev==1:
+                                    model_value = model_month_season_data[ilev, ilat, ilon]
+                                else:
+                                    model_value = model_month_season_data[0, ilat, ilon]
                         # Append values to the lists for error calculation
                         model_values.append(model_value.data)
                         obs_values.append(obs_value)
@@ -564,6 +570,7 @@ def calculate_station_error_metrics_all_models(obs_dataframe,model_dictionary): 
                     else:
                         rmse_results[model_name][year][month_season] = None  # No data for this month_season
                         pearson_results[model_name][year][month_season] = None  # No data for this month_season
+                        print(f"Insufficient data for error metrics in model: {model_name}, year: {year}, month_season: {month_season}")
                 else:
                     snmb_results[model_name][year][month_season] = None  # No data for this month_season
                     rmse_results[model_name][year][month_season] = None  # No data for this month_season
@@ -622,10 +629,16 @@ def calculate_station_error_metrics_all_models_ignore_month_season(obs_dataframe
                         if model_month_season_data.ndim==2:
                             model_value = model_month_season_data[ilat, ilon]
                         else: ## assume 3D model data
-                            if l_ilev==1:
-                                model_value = model_month_season_data[ilat, ilon, ilev]
-                            else:
-                                model_value = model_month_season_data[ilat, ilon, 0]
+                            if model_month_season_data.shape[0] == 144: ## latitude first
+                                if l_ilev==1:
+                                    model_value = model_month_season_data[ilat, ilon, ilev]
+                                else:
+                                    model_value = model_month_season_data[ilat, ilon, 0]
+                            else: ## vertical level at front
+                                if l_ilev==1:
+                                    model_value = model_month_season_data[ilev, ilat, ilon]
+                                else:
+                                    model_value = model_month_season_data[0, ilat, ilon]
                         # Append values to the lists for error calculation
                         model_values.append(model_value.data)
                         obs_values.append(obs_value)
@@ -649,6 +662,7 @@ def calculate_station_error_metrics_all_models_ignore_month_season(obs_dataframe
                     pearson = np.corrcoef(obs_values,model_values)[0,1]
                     pearson_results[model_name][year] = pearson
                 else:
+                    print(f"Insufficient data for error metrics in model: {model_name}, year: {year}, month_season: {month_season}")
                     rmse_results[model_name][year] = None  # No data
                     pearson_results[model_name][year] = None  # No data
             else:
@@ -719,10 +733,16 @@ def calculate_station_error_metrics_all_models_with_log10(obs_dataframe,model_di
                         if model_month_season_data.ndim==2:
                             model_value = model_month_season_data[ilat, ilon]
                         else: ## assume 3D model data
-                            if l_ilev==1:
-                                model_value = model_month_season_data[ilat, ilon, ilev]
-                            else:
-                                model_value = model_month_season_data[ilat, ilon, 0]
+                            if model_month_season_data.shape[0] == 144: ## latitude first
+                                if l_ilev==1:
+                                    model_value = model_month_season_data[ilat, ilon, ilev]
+                                else:
+                                    model_value = model_month_season_data[ilat, ilon, 0]
+                            else: ## vertical level at front
+                                if l_ilev==1:
+                                    model_value = model_month_season_data[ilev, ilat, ilon]
+                                else:
+                                    model_value = model_month_season_data[0, ilat, ilon]
                         # Append values to the lists for error calculation
                         log_model_values.append(math.log10(model_value.data))
                         log_obs_values.append(math.log10(obs_value))
@@ -746,6 +766,7 @@ def calculate_station_error_metrics_all_models_with_log10(obs_dataframe,model_di
                         log_pearson = np.corrcoef(obs_values,model_values)[0,1]
                         log_pearson_results[model_name][year][month_season] = log_pearson
                     else:
+                        print(f"Insufficient data for error metrics in model: {model_name}, year: {year}, month_season: {month_season}")
                         log_rmse_results[model_name][year][month_season] = None  # No data for this month_season
                         log_pearson_results[model_name][year][month_season] = None  # No data for this month_season
                 else:
@@ -810,11 +831,17 @@ def calculate_station_error_metrics_all_models_ignore_month_season_with_log10(ob
                         # Extract the model value for the current lat/lon and possibly ilev
                         if model_month_season_data.ndim==2:
                             model_value = model_month_season_data[ilat, ilon]
-                        else: ## assume 3D model data
-                            if l_ilev==1:
-                                model_value = model_month_season_data[ilat, ilon, ilev]
-                            else:
-                                model_value = model_month_season_data[ilat, ilon, 0]
+                        else: ## assume 3D model data - but cubes come in multiple forms
+                            if model_month_season_data.shape[0] == 144: ## latitude first
+                                if l_ilev==1:
+                                    model_value = model_month_season_data[ilat, ilon, ilev]
+                                else:
+                                    model_value = model_month_season_data[ilat, ilon, 0]
+                            else: ## vertical level at front
+                                if l_ilev==1:
+                                    model_value = model_month_season_data[ilev, ilat, ilon]
+                                else:
+                                    model_value = model_month_season_data[0, ilat, ilon]
                         # Append values to the lists for error calculation
                         log_model_values.append(math.log10(model_value.data))
                         log_obs_values.append(math.log10(obs_value))
@@ -838,6 +865,7 @@ def calculate_station_error_metrics_all_models_ignore_month_season_with_log10(ob
                     log_pearson = np.corrcoef(obs_values,model_values)[0,1]
                     log_pearson_results[model_name][year] = log_pearson
                 else:
+                    print(f"Insufficient data for error metrics in model: {model_name}, year: {year}, month_season: {month_season}")
                     log_rmse_results[model_name][year] = None  # No data
                     log_pearson_results[model_name][year] = None  # No data
             else:
@@ -849,43 +877,15 @@ def calculate_station_error_metrics_all_models_ignore_month_season_with_log10(ob
 
 
 
-#def regrid_cube(cube,target_cube):
-#    '''
-#    Regrid a cube onto target_cube dimensions using inbuilt iris functionality
-#    Add / guess bounds as needed in advance
-#    '''
-#    if target_cube.coord('latitude').bounds is None: ## all bounds must exist for regridding to target grid
-#        target_cube.coord('latitude').guess_bounds()
-#    if target_cube.coord('longitude').bounds is None:
-#        target_cube.coord('longitude').guess_bounds()
-#    if cube.coord('latitude').bounds is None: ## all bounds must exist for regridding to target grid
-#        cube.coord('latitude').guess_bounds()
-#    if cube.coord('longitude').bounds is None:
-#       cube.coord('longitude').guess_bounds()
-#    cube= cube.regrid(target_cube, iris.analysis.AreaWeighted())
-#    return(cube)
-
-
-## Not used because changes cube properties. Below used instead.
-#def normalise_longitude_in_place(cube, target='0_360'):
-#    lon = cube.coord('longitude')
-#    pts = lon.points.copy()
-#    if target == '0_360':
-#        pts = np.mod(pts, 360.0) # 0..360
-#        # If both 0 and 360 are present, drop the 360 duplicate
-#        if np.isclose(pts[0], 0) and np.isclose(pts[-1], 360):
-#            cube = cube[..., :, :-1] # drop last column
-#            lon = cube.coord('longitude')
-#            pts = lon.points
-#    else: # '-180_180'
-#        pts = ((pts + 180.) % 360.) - 180.
-#    lon.points = pts
-#    lon.circular = True
-#    return cube
+def obs_has_model_year(obs_df, model_year):
+    obs_years_str = obs_df['year'].astype(str)
+    return obs_years_str.str.contains(str(model_year)).any()
 
 
 
-## NEW VERSION AFDTER COPILOT CHAT
+
+
+
 def match_lon_conventions(source_vals, target_points):
     """Normalize longitude points or bounds to target convention."""
     # source_vals can be 1D points or 2D bounds; operations are elementwise
