@@ -3,6 +3,7 @@
 ## Creates maps of aerosol species (SO4) a) GASSP vs model output, and/or b) model vs model
 ## a) optional averaging of model years and enforced observational mean for observational data when namelist:comparison_type is model_obs
 ## b) enforced model multi-year average, when namelist:comparison_type is model_model
+## additionally includes EMEP and CASTNET data for seasonal model-obs maps
 
 ## Each month plotted b/c ship campaigns need to be picked up and are observation year dependent
 
@@ -81,7 +82,7 @@ from aerosol_evaluation_toolkit.utilities.lognormal_functions import * ## for si
 from aerosol_evaluation_toolkit.utilities.calculate_N_conc_greater_than_X import * ## NSD, N3, N30, N50
 from aerosol_evaluation_toolkit.utilities.calculate_dust_6bin_number_concentration import * ## number concentration (cm-3) of dust 
 from aerosol_evaluation_toolkit.UKCA_postproc import UKCA_lib_py3 as ukl ## UKCA library function to locate filenames with long-version stash identifiers (in soft, symbolic links)
-from aerosol_evaluation_toolkit.utilities.process_model_and_obs_data import * ## get_model_year_str, dictionary_initialization, obs_station_subsets, obs_station_data_compilation, average_obs_w_proportion, calculate_model_multiyear_mean, average_model_years, calculate_station_error_metrics_all_models, regrid_cube
+from aerosol_evaluation_toolkit.utilities.process_model_and_obs_data import * ## get_model_year_str, dictionary_initialization, obs_station_subsets, obs_station_data_compilation, average_obs_w_proportion, calculate_model_multiyear_mean, average_model_years, calculate_station_error_metrics_all_models, regrid_cube, append_seasonal_EMEP_CASTNET_obs_if_missing
 from aerosol_evaluation_toolkit.plotting_functions.colorbar_automate import * ## get_cbar_limits, get, power_space, round_for_colorbar_limits, power_trigger functions, assign_power_divergent, assign_power_unidirectional, get_min_max_from_nested_dictionary, get_two_sets_min_mix_from_nested_dictionary, minimum_median_season_month_values_from_nested_dictionary, get_colorbar_ticks_months_only, get_colorbar_ticks (for seasons/months), round_to_2_sig_figs_or_2_non_zero
 
 
@@ -214,7 +215,10 @@ def main():
         # species so4
         obs_month_part1_month_merged_list_species , obs_month_part1_value_merged_list_species , obs_month_part1_year_merged_list_species , obs_month_part1_ilat_merged_list_species , obs_month_part1_ilon_merged_list_species , obs_month_part1_ilev_merged_list_species = obs_array_data_subselection('so4_','_GASSP.nc',observation_years,obs_data_directory,'so4_mass',target_cube,month_list[0:6],lon_list,lat_list,month_season_mapping) ## note short name used for observation array variables 
         obs_month_part2_month_merged_list_species , obs_month_part2_value_merged_list_species , obs_month_part2_year_merged_list_species , obs_month_part2_ilat_merged_list_species , obs_month_part2_ilon_merged_list_species , obs_month_part2_ilev_merged_list_species = obs_array_data_subselection('so4_','_GASSP.nc',observation_years,obs_data_directory,'so4_mass',target_cube,month_list[6:12],lon_list,lat_list,month_season_mapping)
+        # seasonal - read in GASSP, then append with composite data if missing
         obs_season_month_merged_list_species , obs_season_value_merged_list_species , obs_season_year_merged_list_species , obs_season_ilat_merged_list_species , obs_season_ilon_merged_list_species , obs_season_ilev_merged_list_species = obs_array_data_subselection('so4_','_GASSP.nc',observation_years,obs_data_directory,'so4_mass',target_cube,season_list,lon_list,lat_list,month_season_mapping)
+        obs_seasonal_data_directory = github_root_path+'/aerosol_evaluation_toolkit/observation_data/GASSP_EMEP_CASTNET_data/species_conc/so4_conc/' ## GASSP data - stations / ship over 1992 to 2014
+        obs_season_month_merged_list_species, obs_season_value_merged_list_species, obs_season_year_merged_list_species, obs_season_ilat_merged_list_species, obs_season_ilon_merged_list_species, obs_season_ilev_merged_list_species = append_seasonal_EMEP_CASTNET_obs_if_missing(obs_season_month_merged_list_species, obs_season_value_merged_list_species, obs_season_year_merged_list_species, obs_season_ilat_merged_list_species, obs_season_ilon_merged_list_species, obs_season_ilev_merged_list_species, observation_years, obs_seasonal_data_directory, 'so4_mass', target_cube, month_season_mapping, seasonal_file_template="{var}_seasonal_mean_GASSP_EMEP_CASTNET_{year}.nc", seasonal_var_name="mass_concentration_of_{var}_seasonal_mean")
         ## convert lists into a pandas dataframe for month_part1 / month_part2 / season for species
         ## remove obs data errors with some sulfate mass concentration values > 50k - remove BEFORE averagiung within gird box at station location (in case other years not affected by error)
         ## species
@@ -230,11 +234,16 @@ def main():
         df_observations_all_years_species_month_part2 = df_observations_all_years_species_month_part2[df_observations_all_years_species_month_part2['value']<=1000]
         df_observations_all_years_species_month_part2.reset_index(drop=True, inplace=True)
         df_unique_and_averaged_observations_all_years_species_month_part2 = average_obs_by_gridbox_w_proportion(df_observations_all_years_species_month_part2,nobs_years)
+        ## seasonal - requires redefining each var type in dataframe for averaging step b/c append introduced differences
         observations_all_years_species_season = {'year': obs_season_year_merged_list_species, 'month_season': obs_season_month_merged_list_species, 'ilat': obs_season_ilat_merged_list_species, 'ilon': obs_season_ilon_merged_list_species, 'ilev': obs_season_ilev_merged_list_species, 'value': obs_season_value_merged_list_species}
         df_observations_all_years_species_season = pd.DataFrame(observations_all_years_species_season)
         ## remove errors for so4
         df_observations_all_years_species_season = df_observations_all_years_species_season[df_observations_all_years_species_season['value']<=1000]
         df_observations_all_years_species_season.reset_index(drop=True, inplace=True)
+        df_observations_all_years_species_season["ilat"] = df_observations_all_years_species_season["ilat"].astype(int)
+        df_observations_all_years_species_season["ilon"] = df_observations_all_years_species_season["ilon"].astype(int)
+        df_observations_all_years_species_season["ilev"] = df_observations_all_years_species_season["ilev"].astype(int)
+        df_observations_all_years_species_season["year"] = df_observations_all_years_species_season["year"].astype(str)
         df_unique_and_averaged_observations_all_years_species_season = average_obs_by_gridbox_w_proportion(df_observations_all_years_species_season,nobs_years)
         #####################################################################
         ## Calculate SNMB and other error metrics for model-obs comparison
