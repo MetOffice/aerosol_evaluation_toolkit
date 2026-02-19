@@ -60,15 +60,15 @@ module load scitools/default-current
 
 ## N.B. OC and BC scripts will exit if all models use i_mode_setup==11     
 
-python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
-################################################################python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2
-python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_map $2
-python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
-python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
-python -m aerosol_evaluation_toolkit.evaluation_functions.plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter $2
-python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## -m runs script as a module, even though __init__.py indicates it is part of package
+##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
+##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2
+python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_EMEP_CASTNET_map $2
+##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
+##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
+##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter $2
+##python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## -m runs script as a module, even though __init__.py indicates it is part of package
 
-python -m aerosol_evaluation_toolkit.utilities.merge_pdfs $2
+##python -m aerosol_evaluation_toolkit.utilities.merge_pdfs $2
 
 EOF1
 
@@ -85,7 +85,7 @@ elif [[ $1 -eq 1 ]]; then ## command line
     #Run the Python script directly on the interactive terminal
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2 
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_map $2
+    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_EMEP_CASTNET_map $2
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
     python -m aerosol_evaluation_toolkit.evaluation_functions.plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter $2

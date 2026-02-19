@@ -479,6 +479,81 @@ def average_model_years(suite_ids,l_average_model_years,model_years,season_list,
 
 
 
+def append_seasonal_EMEP_CASTNET_obs_if_missing(obs_month_season_list, obs_value_list, obs_year_list, obs_ilat_list, obs_ilon_list, obs_ilev_list, observation_years, seasonal_data_directory, var_short_name, target_cube, month_season_mapping, seasonal_file_template="{var}_seasonal_mean_GASSP_EMEP_CASTNET_{year}.nc", seasonal_var_name="mass_concentration_of_{var}_seasonal_mean"):
+    ##obs_month_season_list - existing list from base dataset (e.g., 'Mar-May', 'DJF', etc.)
+    ##obs_value_list - existing values list
+    ##obs_year_list - existing years list (ints)
+    ##obs_ilat_list - existing ilat list (ints)
+    ##obs_ilon_list - existing ilon list (ints)
+    ##obs_ilev_list - existing ilev list (ints; 0 for station data)
+    ##observation_years - list[int] (or str convertible)
+    ##seasonal_data_directory - directory with seasonal files
+    ##var_short_name - e.g. 'so4_mass' (matches your short_name/title expectation)
+    ##target_cube - for grid-index lookup
+    ##month_season_mapping - dictionary mapping e.g. {'DJF':'Dec-Feb', 'MAM':'Mar-May', ...}
+    ##seasonal_file_template="{var}_seasonal_mean_GASSP_EMEP_CASTNET_{year}.nc", ## a template for files, where var and year set later. e.g. seasonal_file_template.format(var="so4_mass",year="2007")
+    ##seasonal_var_name="mass_concentration_of_{var}_seasonal_mean" - template where var can be prescribed. e.g. seasonal_var_name.format(var="so4")
+    """
+    Appends seasonal-mean observations from a gridded seasonal dataset averaged over GASSP, EMEP, and CASTNET (where any available)
+    but ONLY for (ilat, ilon, ilev, year, season) combinations that do not already exist.
+    Returns the same lists (mutated in place) for compatibility.
+    """
+    # 1) Build an anti-join index of what's already present
+    #    Use normalized season labels so keys align with how we'll label the seasonal files.
+    existing_keys = set(zip(obs_ilat_list, obs_ilon_list, obs_ilev_list, map(int, obs_year_list), obs_month_season_list))
+    # 2) Iterate seasonal files for the requested years
+    for year in observation_years:
+        year = int(year)
+        seasonal_filename = os.path.join(seasonal_data_directory, seasonal_file_template.format(var=var_short_name, year=year))
+        if not os.path.exists(seasonal_filename):
+            print(f"[appending seasonal data] No seasonal file for year={year}: {seasonal_filename}")
+            continue
+        with nd(seasonal_filename) as dataset:
+            varname = seasonal_var_name.format(var=var_short_name)
+            if varname not in dataset.variables:
+                # Fallback: try to find a variable whose short_name/title matches var_short_name
+                candidates = [
+                    v for v in dataset.variables
+                    if getattr(dataset.variables[v], "short_name", None) == var_short_name
+                    or getattr(dataset.variables[v], "title", None) == var_short_name
+                ]
+                if not candidates:
+                    raise KeyError(f"Could not find seasonal variable for short_name/title='{var_short_name}' in {seasonal_filename}")
+                varname = candidates[0]
+            data = dataset.variables[varname][:]   # pre-defined shape: (time, lat, lon)
+            lat = dataset.variables["lat"][:]
+            lon = dataset.variables["lon"][:]
+            seasons = ["DJF", "MAM", "JJA", "SON"]
+            # 3) time × lat × lon
+            ntime = data.shape[0]
+            for t in range(ntime):
+                season_norm = month_season_mapping[seasons[t].strip().upper()] ## harmless confirmation in correct format
+                # Loop over grid and append where not present and value is finite (non-NaN)
+                slice_2d = data[t, :, :]
+                valid_mask = np.isfinite(slice_2d)
+                # Iterate only valid points
+                valid_ij = np.argwhere(valid_mask)
+                for (j, i) in valid_ij:
+                    # Note: convention is lat[j], lon[i] if data[t, lat, lon]
+                    t1, t2, ilat_idx, ilon_idx = get_lat_lon_and_indices(target_cube, float(lat[j]), float(lon[i])) ## sourced from utilities get_lat_lon file within utilities processing file
+                    ilev_idx = 0  # as per station-level convention
+                    key = (ilat_idx, ilon_idx, ilev_idx, year, season_norm)
+                    if key in existing_keys:
+                        continue  # already present from monthly aggregation or previous seasonal appends
+                    # Append to your working lists
+                    obs_ilat_list.append(ilat_idx)
+                    obs_ilon_list.append(ilon_idx)
+                    obs_ilev_list.append(ilev_idx)
+                    obs_year_list.append(year)
+                    obs_month_season_list.append(season_norm)
+                    obs_value_list.append(float(slice_2d[j, i]))
+                    existing_keys.add(key)  # keep set in sync
+    return (obs_month_season_list, obs_value_list, obs_year_list, obs_ilat_list, obs_ilon_list, obs_ilev_list)
+
+
+
+
+
 
 def calculate_station_error_metrics_all_models(obs_dataframe,model_dictionary): ## all model dictionaries, nested 
     '''
