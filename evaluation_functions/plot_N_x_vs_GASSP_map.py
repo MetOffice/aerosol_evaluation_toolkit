@@ -1269,15 +1269,18 @@ def read_or_calculate_Nx(year,month,model_path,dust_treatment,filepath_model_mon
                     N_50_cube.data
                     iris.save(N_50_cube,model_N_50_file)
     if N_3_cube.data.shape[0]==86:
-        N_3_cube.data = N_3_cube.data[1:, ...]  # removing first layer, which is an identical copy of the 2nd later - specified like this so shape matches pressure
+        N_3_cube = N_3_cube[1:, ...]
+        #N_3_cube.data = N_3_cube.data[1:, ...]  # removing first layer, which is an identical copy of the 2nd later - specified like this so shape matches pressure
     if N_3_cube.data.shape[0]==85:
         N_3_cube= N_3_cube[ilev,:]
     if N_30_cube.data.shape[0]==86:
-        N_30_cube.data = N_30_cube.data[1:, ...]  # removing first layer, which is an identical copy of the 2nd later - specified like this so shape matches pressure
+        N_30_cube = N_30_cube[1:, ...]
+        #N_30_cube.data = N_30_cube.data[1:, ...]  # removing first layer, which is an identical copy of the 2nd later - specified like this so shape matches pressure
     if N_30_cube.data.shape[0]==85:
         N_30_cube= N_30_cube[ilev,:]
     if N_50_cube.data.shape[0]==86:
-        N_50_cube.data = N_50_cube.data[1:, ...]  # removing first layer, which is an identical copy of the 2nd later - specified like this so shape matches pressure
+        N_50_cube = N_50_cube[1:, ...]
+        #N_50_cube.data = N_50_cube.data[1:, ...]  # removing first layer, which is an identical copy of the 2nd later - specified like this so shape matches pressure
     if N_50_cube.data.shape[0]==85:
         N_50_cube= N_50_cube[ilev,:]
     # standardize units before returning
@@ -1342,58 +1345,133 @@ def get_all_aerosol_concentration_model_data(model_paths,month_list,season_list,
             CCN_3_season_subset= CubeList([CCN_3_all_models_months[suite_id][model_year][month_list[0]],CCN_3_all_models_months[suite_id][model_year][month_list[1]],CCN_3_all_models_months[suite_id][model_year][month_list[11]]])
             CCN_30_season_subset= CubeList([CCN_30_all_models_months[suite_id][model_year][month_list[0]],CCN_30_all_models_months[suite_id][model_year][month_list[1]],CCN_30_all_models_months[suite_id][model_year][month_list[11]]])
             CCN_50_season_subset= CubeList([CCN_50_all_models_months[suite_id][model_year][month_list[0]],CCN_50_all_models_months[suite_id][model_year][month_list[1]],CCN_50_all_models_months[suite_id][model_year][month_list[11]]])
+            ## Removing all attributes that might differ between cubes, before merging cubes
+            for cube in CCN_3_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_3_seasonal_subet= CCN_3_season_subset.merge_cube()
             CCN_3_all_models_seasons[suite_id][model_year]['Dec-Feb']= merged_cube_CCN_3_seasonal_subet.collapsed('time',iris.analysis.MEAN)
+            for cube in CCN_30_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_30_seasonal_subet= CCN_30_season_subset.merge_cube()
             CCN_30_all_models_seasons[suite_id][model_year]['Dec-Feb']= merged_cube_CCN_30_seasonal_subet.collapsed('time',iris.analysis.MEAN)
+            for cube in CCN_50_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_50_seasonal_subet= CCN_50_season_subset.merge_cube()
             CCN_50_all_models_seasons[suite_id][model_year]['Dec-Feb']= merged_cube_CCN_50_seasonal_subet.collapsed('time',iris.analysis.MEAN)
             ## MAM (month_list[2,3,4])
             CCN_3_season_subset= CubeList([CCN_3_all_models_months[suite_id][model_year][month_list[2]],CCN_3_all_models_months[suite_id][model_year][month_list[3]],CCN_3_all_models_months[suite_id][model_year][month_list[4]]])
             CCN_30_season_subset= CubeList([CCN_30_all_models_months[suite_id][model_year][month_list[2]],CCN_30_all_models_months[suite_id][model_year][month_list[3]],CCN_30_all_models_months[suite_id][model_year][month_list[4]]])
             CCN_50_season_subset= CubeList([CCN_50_all_models_months[suite_id][model_year][month_list[2]],CCN_50_all_models_months[suite_id][model_year][month_list[3]],CCN_50_all_models_months[suite_id][model_year][month_list[4]]])
+            for cube in CCN_3_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_3_seasonal_subet= CCN_3_season_subset.merge_cube()
             CCN_3_all_models_seasons[suite_id][model_year]['Mar-May']= merged_cube_CCN_3_seasonal_subet.collapsed('time',iris.analysis.MEAN)
+            for cube in CCN_30_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_30_seasonal_subet= CCN_30_season_subset.merge_cube()
             CCN_30_all_models_seasons[suite_id][model_year]['Mar-May']= merged_cube_CCN_30_seasonal_subet.collapsed('time',iris.analysis.MEAN)
+            for cube in CCN_50_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_50_seasonal_subet= CCN_50_season_subset.merge_cube()
             CCN_50_all_models_seasons[suite_id][model_year]['Mar-May']= merged_cube_CCN_50_seasonal_subet.collapsed('time',iris.analysis.MEAN)
             ## JJA (month_list[5,6,7])
             CCN_3_season_subset= CubeList([CCN_3_all_models_months[suite_id][model_year][month_list[5]],CCN_3_all_models_months[suite_id][model_year][month_list[6]],CCN_3_all_models_months[suite_id][model_year][month_list[7]]])
             CCN_30_season_subset= CubeList([CCN_30_all_models_months[suite_id][model_year][month_list[5]],CCN_30_all_models_months[suite_id][model_year][month_list[6]],CCN_30_all_models_months[suite_id][model_year][month_list[7]]])
             CCN_50_season_subset= CubeList([CCN_50_all_models_months[suite_id][model_year][month_list[5]],CCN_50_all_models_months[suite_id][model_year][month_list[6]],CCN_50_all_models_months[suite_id][model_year][month_list[7]]])
+            for cube in CCN_3_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_3_seasonal_subet= CCN_3_season_subset.merge_cube()
             CCN_3_all_models_seasons[suite_id][model_year]['Jun-Aug']= merged_cube_CCN_3_seasonal_subet.collapsed('time',iris.analysis.MEAN)
+            for cube in CCN_30_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_30_seasonal_subet= CCN_30_season_subset.merge_cube()
             CCN_30_all_models_seasons[suite_id][model_year]['Jun-Aug']= merged_cube_CCN_30_seasonal_subet.collapsed('time',iris.analysis.MEAN)
+            for cube in CCN_50_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_50_seasonal_subet= CCN_50_season_subset.merge_cube()
             CCN_50_all_models_seasons[suite_id][model_year]['Jun-Aug']= merged_cube_CCN_50_seasonal_subet.collapsed('time',iris.analysis.MEAN)
             ## SON (month_list[8,9,10])
             CCN_3_season_subset= CubeList([CCN_3_all_models_months[suite_id][model_year][month_list[8]],CCN_3_all_models_months[suite_id][model_year][month_list[9]],CCN_3_all_models_months[suite_id][model_year][month_list[10]]])
             CCN_30_season_subset= CubeList([CCN_30_all_models_months[suite_id][model_year][month_list[8]],CCN_30_all_models_months[suite_id][model_year][month_list[9]],CCN_30_all_models_months[suite_id][model_year][month_list[10]]])
             CCN_50_season_subset= CubeList([CCN_50_all_models_months[suite_id][model_year][month_list[8]],CCN_50_all_models_months[suite_id][model_year][month_list[9]],CCN_50_all_models_months[suite_id][model_year][month_list[10]]])
+            for cube in CCN_3_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_3_seasonal_subet= CCN_3_season_subset.merge_cube()
             CCN_3_all_models_seasons[suite_id][model_year]['Sep-Nov']= merged_cube_CCN_3_seasonal_subet.collapsed('time',iris.analysis.MEAN)
+            for cube in CCN_30_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_30_seasonal_subet= CCN_30_season_subset.merge_cube()
             CCN_30_all_models_seasons[suite_id][model_year]['Sep-Nov']= merged_cube_CCN_30_seasonal_subet.collapsed('time',iris.analysis.MEAN)
+            for cube in CCN_50_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_50_seasonal_subet= CCN_50_season_subset.merge_cube()
             CCN_50_all_models_seasons[suite_id][model_year]['Sep-Nov']= merged_cube_CCN_50_seasonal_subet.collapsed('time',iris.analysis.MEAN)
             ## Oct-Mar (month_list[0,1,2,9,10,11])
             CCN_3_season_subset= CubeList([CCN_3_all_models_months[suite_id][model_year][month_list[0]],CCN_3_all_models_months[suite_id][model_year][month_list[1]],CCN_3_all_models_months[suite_id][model_year][month_list[2]],CCN_3_all_models_months[suite_id][model_year][month_list[9]],CCN_3_all_models_months[suite_id][model_year][month_list[10]],CCN_3_all_models_months[suite_id][model_year][month_list[11]]])
             CCN_30_season_subset= CubeList([CCN_30_all_models_months[suite_id][model_year][month_list[0]],CCN_30_all_models_months[suite_id][model_year][month_list[1]],CCN_30_all_models_months[suite_id][model_year][month_list[2]],CCN_30_all_models_months[suite_id][model_year][month_list[9]],CCN_30_all_models_months[suite_id][model_year][month_list[10]],CCN_30_all_models_months[suite_id][model_year][month_list[11]]])
             CCN_50_season_subset= CubeList([CCN_50_all_models_months[suite_id][model_year][month_list[0]],CCN_50_all_models_months[suite_id][model_year][month_list[1]],CCN_50_all_models_months[suite_id][model_year][month_list[2]],CCN_50_all_models_months[suite_id][model_year][month_list[9]],CCN_50_all_models_months[suite_id][model_year][month_list[10]],CCN_50_all_models_months[suite_id][model_year][month_list[11]]])
+            for cube in CCN_3_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
+            merged_cube_CCN_3_seasonal_subet= CCN_3_season_subset.merge_cube()
             CCN_3_all_models_seasons[suite_id][model_year]['Oct-Mar']= merged_cube_CCN_3_seasonal_subet.collapsed('time',iris.analysis.MEAN)
+            for cube in CCN_30_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_30_seasonal_subet= CCN_30_season_subset.merge_cube()
             CCN_30_all_models_seasons[suite_id][model_year]['Oct-Mar']= merged_cube_CCN_30_seasonal_subet.collapsed('time',iris.analysis.MEAN)
+            for cube in CCN_50_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_50_seasonal_subet= CCN_50_season_subset.merge_cube()
             CCN_50_all_models_seasons[suite_id][model_year]['Oct-Mar']= merged_cube_CCN_50_seasonal_subet.collapsed('time',iris.analysis.MEAN)
             ## Apr-Sep (month_list[3,4,5,6,7,8])
             CCN_3_season_subset= CubeList([CCN_3_all_models_months[suite_id][model_year][month_list[3]],CCN_3_all_models_months[suite_id][model_year][month_list[4]],CCN_3_all_models_months[suite_id][model_year][month_list[5]],CCN_3_all_models_months[suite_id][model_year][month_list[6]],CCN_3_all_models_months[suite_id][model_year][month_list[7]],CCN_3_all_models_months[suite_id][model_year][month_list[8]]])
             CCN_30_season_subset= CubeList([CCN_30_all_models_months[suite_id][model_year][month_list[3]],CCN_30_all_models_months[suite_id][model_year][month_list[4]],CCN_30_all_models_months[suite_id][model_year][month_list[5]],CCN_30_all_models_months[suite_id][model_year][month_list[6]],CCN_30_all_models_months[suite_id][model_year][month_list[7]],CCN_30_all_models_months[suite_id][model_year][month_list[8]]])
             CCN_50_season_subset= CubeList([CCN_50_all_models_months[suite_id][model_year][month_list[3]],CCN_50_all_models_months[suite_id][model_year][month_list[4]],CCN_50_all_models_months[suite_id][model_year][month_list[5]],CCN_50_all_models_months[suite_id][model_year][month_list[6]],CCN_50_all_models_months[suite_id][model_year][month_list[7]],CCN_50_all_models_months[suite_id][model_year][month_list[8]]])
+            for cube in CCN_3_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
+            merged_cube_CCN_3_seasonal_subet= CCN_3_season_subset.merge_cube()
             CCN_3_all_models_seasons[suite_id][model_year]['Apr-Sep']= merged_cube_CCN_3_seasonal_subet.collapsed('time',iris.analysis.MEAN)
+            for cube in CCN_30_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_30_seasonal_subet= CCN_30_season_subset.merge_cube()
             CCN_30_all_models_seasons[suite_id][model_year]['Apr-Sep']= merged_cube_CCN_30_seasonal_subet.collapsed('time',iris.analysis.MEAN)
+            for cube in CCN_50_season_subset:
+                for key in ["Conventions", "source"]:
+                    if key in cube.attributes:
+                        del cube.attributes[key]
             merged_cube_CCN_50_seasonal_subet= CCN_50_season_subset.merge_cube()
             CCN_50_all_models_seasons[suite_id][model_year]['Apr-Sep']= merged_cube_CCN_50_seasonal_subet.collapsed('time',iris.analysis.MEAN)
             ## rename season cubes

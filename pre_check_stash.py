@@ -67,6 +67,7 @@ def main():
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
         error_file.write(f"\n Checking existence of atmospheric state STASH needed for plot_species_SO4_vs_GASSP_map.py \n")
+        error_file.flush()  # <-- force write to disk now
         function_name = "plot_species_SO4_vs_GASSP_map.py"
         stash_list=["m01s00i004","m01s00i010","m01s00i408"]
         stash_long_name_list = ["potential_temperature", "air_pressure", "specific_humidity"]
@@ -78,6 +79,7 @@ def main():
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
         error_file.write(f"\n Checking existence of atmospheric state STASH needed for plot_species_OC_vs_GASSP_map.py \n")
+        error_file.flush()  # <-- force write to disk now
         function_name = "plot_species_OC_vs_GASSP_map.py and plot_species_BC_vs_GASSP_map.py"
         for imodel, model_path in enumerate(model_paths):
             mode_setup = mode_setups[imodel]
@@ -94,6 +96,7 @@ def main():
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
         error_file.write(f"\n Checking existence of MMR STASH needed for plot_species_SO4_vs_GASSP_map.py \n")
+        error_file.flush()  # <-- force write to disk now
         function_name = "plot_species_SO4_vs_GASSP_map.py"
         stash_list=["m01s34i102","m01s34i104","m01s34i108","m01s34i114"]
         stash_long_name_list = ["sulfuric_acid_in_soluble_nucleation", "sulfuric_acid_in_soluble_aitken", "sulfuric_acid_in_soluble_accumulation","sulfuric_acid_in_soluble_coarse"]
@@ -105,6 +108,7 @@ def main():
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
         error_file.write(f"\n Checking existence of MMR STASH needed for plot_species_OC_vs_GASSP_map.py \n")
+        error_file.flush()  # <-- force write to disk now
         function_name = "plot_species_OC_vs_GASSP_map.py"
         for imodel, model_path in enumerate(model_paths):
             mode_setup = mode_setups[imodel]
@@ -121,6 +125,7 @@ def main():
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
         error_file.write(f"\n Checking existence of MMR STASH needed for plot_species_BC_vs_GASSP_map.py \n")
+        error_file.flush()  # <-- force write to disk now
         function_name = "plot_species_BC_vs_GASSP_map.py"
         for imodel, model_path in enumerate(model_paths):
             mode_setup = mode_setups[imodel]
@@ -137,6 +142,7 @@ def main():
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
         error_file.write(f"\n Checking existence of MMR STASH needed for plot_AOD_vs_AERONET_map.py \n")
+        error_file.flush()  # <-- force write to disk now
         function_name = "plot_AOD_vs_AERONET_map.py"
         for imodel, model_path in enumerate(model_paths):
             mode_setup = mode_setups[imodel]
@@ -173,6 +179,7 @@ def main():
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
         error_file.write(f"\n Checking existence of number concentration STASH - not needed but will significantly speed up plot_N_x_vs_GASSP_map.py and increase accuracy \n")
+        error_file.flush()  # <-- force write to disk now
         function_name = "plot_N_x_vs_GASSP_map.py"
         for imodel, model_path in enumerate(model_paths):
             stash_list=["m01s38i437","m01s38i700","m01s38i701"]
@@ -223,12 +230,14 @@ def main():
                         error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
                 else:
                     error_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
+                    error_file.flush()  # <-- force write to disk now
                     stash_exceptions_path_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
     ## check aerosol_size_distribution.py related stash
     ## (very similar to above plot_N_x checks, without pre-check on specific number concentration stash)
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
         error_file.write(f"\n Checking existence of species mode concentration STASH for aerosol_size_distribution.py \n")
+        error_file.flush()  # <-- force write to disk now
         function_name = "aerosol_size_distribution.py"
         for imodel, model_path in enumerate(model_paths):
             mode_setup = str(mode_setups[imodel]).strip()
@@ -269,12 +278,14 @@ def main():
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             else:
                 error_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
+                error_file.flush()  # <-- force write to disk now
                 stash_exceptions_path_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
     ## check plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter.py related stash
     ## mode/bin distinction
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
         error_file.write(f"\n Checking existence of total dust concentration STASH - not needed but will significantly speed up plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter.py \n")
+        error_file.flush()  # <-- force write to disk now
         function_name = "plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter.py"
         for imodel, model_path in enumerate(model_paths):
             mode_setup = str(mode_setups[imodel]).strip()
@@ -294,6 +305,7 @@ def main():
                     with open(stash_error_path_file, 'a') as error_file:
                         error_file.write(f"\n ##################################################################################################### \n")
                         error_file.write(f"\n Checking existence of atmospheric state STASH needed for plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter.py \n")
+                        error_file.flush()  # <-- force write to disk now
                         function_name = "plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter.py"
                         stash_list=["m01s00i004","m01s00i010","m01s00i408"]
                         stash_long_name_list = ["potential_temperature", "air_pressure", "specific_humidity"]
@@ -310,23 +322,27 @@ def main():
             elif mode_setup=='8': # modal, but limited
                 stash_list = ["m01s38i500", "m01s38i501", "m01s38i502", "m01s38i503"]
                 stash_long_name_list = ["mass_concentration_dust_acc_sol", "mass_concentration_dust_cor_sol", "mass_concentration_dust_acc_ins", "mass_concentration_dust_cor_ins"]
+                error_message = f"Modal dust concentrations needed for ***{function_name}***, but missing stash for "
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             elif mode_setup=='11': # modal, sol/insol so all dust insol
                 stash_list = ["m01s38i502", "m01s38i503"]
                 stash_long_name_list = ["mass_concentration_dust_acc_ins", "mass_concentration_dust_cor_ins"]
+                error_message = f"Modal dust concentrations needed for ***{function_name}***, but missing stash for "
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
-            elif mode_setup=='12': # modal, but limited
+            elif mode_setup=='12': # modal, - all dust modes
                 stash_list = ["m01s38i500", "m01s38i501", "m01s38i502", "m01s38i503", "m01s38i696"]
                 stash_long_name_list = ["mass_concentration_dust_acc_sol", "mass_concentration_dust_cor_sol", "mass_concentration_dust_acc_ins", "mass_concentration_dust_cor_ins", "mass_concentration_dust_sup_ins"]
+                error_message = f"Modal dust concentrations needed for ***{function_name}***, but missing stash for "
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             else:
                 error_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
+                error_file.flush()  # <-- force write to disk now
                 stash_exceptions_path_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
     summarize_missing_stash(stash_error_path_file, stash_error_summary_path_file)
 
@@ -355,7 +371,7 @@ def stash_check(model_paths, model_years, month_list, suite_ids, stash, stash_lo
 
 
 
-def summarize_missing_stash(filename_in, filename_out):
+def summarize_missing_stash_archive(filename_in, filename_out):
     """
     Parse logfile with STASH WARNING entries and block separators marked with '#####'.
     Group entries by (suite_id, stash_item) and preserve block structure.
@@ -399,6 +415,65 @@ def summarize_missing_stash(filename_in, filename_out):
                 f.write(f"{data['explanation']}\n\n")
             last_suite_id = suite_id
 
+
+recompile_function = re.compile(r"\*{3}([^*]+)\*{3}")
+
+
+
+def summarize_missing_stash(filename_in, filename_out):
+    """
+    Parse logfile with STASH WARNING entries and block separators marked with '#####'.
+    Group entries by (suite_id, stash_item), keep all function names and dates.
+    Write a structured summary to filename_out.
+    """
+    pattern = re.compile(r"STASH WARNING.*?(\bu-[a-z]{2}\d{3}\b).*?(\*m\d{2}s\d{2}i\d{3}\*).*?((?:\d{4}(?:[a-z]{3})?[\s]*)+)",re.IGNORECASE)
+    # Map (suite, stash) -> {'dates': set(), 'funcs': set(), 'explanations': set()}
+    summary = defaultdict(lambda: {'dates': set(), 'funcs': set(), 'explanations': set()})
+    with open(filename_in, 'r') as f:
+        lines = f.readlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        m = pattern.search(line)
+        if m:
+            suite_id = m.group(1)
+            stash_item = m.group(2).strip('*')
+            times = re.findall(r'\b\d{4}(?:[a-z]{3})?\b', m.group(3))
+            explanation = None
+            if i + 1 < len(lines):
+                nxt = lines[i + 1].strip()
+                if nxt and "STASH WARNING" not in nxt:
+                    explanation = nxt
+            func_name = None
+            if explanation:
+                fm = recompile_function.search(explanation)
+                if fm:
+                    func_name = fm.group(1).strip()
+            key = (suite_id, stash_item)
+            summary[key]['dates'].update(times)
+            if func_name:
+                summary[key]['funcs'].add(func_name)
+            if explanation:
+                summary[key]['explanations'].add(explanation)
+            i += 2 if explanation is not None else 1
+        else:
+            i += 1
+    # ---- write out ----
+    with open(filename_out, 'a') as out:
+        out.write("Summary of missing stash and affected scripts:\n\n")
+        last_suite = None
+        for (suite_id, stash_item), data in sorted(summary.items()):
+            if last_suite and suite_id != last_suite:
+                out.write("\n")
+            condensed_times = ', '.join(sorted(data['dates']))
+            out.write(f"{suite_id} | {stash_item} | {condensed_times}\n")
+            if data['funcs']:
+                out.write("Affected functions: " + ", ".join(sorted(data['funcs'])) + "\n")
+            # Optionally echo the original explanation lines (deduped)
+            for expl in sorted(data['explanations']):
+                out.write(f"{expl}\n")
+            out.write("\n")
+            last_suite = suite_id
 
 
 

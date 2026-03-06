@@ -1,7 +1,6 @@
 '''
 Functions to calculate and return 3D cube of mode diameters
 based on mode volume fractions and number concentrations - used to plot size distributions
-Follows code from RPrice (RP) and L0/L1_processing (KP/JVT)
 '''
 
 import iris
@@ -24,6 +23,26 @@ for parent in current_path.parents:
         break
 
 from aerosol_evaluation_toolkit.UKCA_postproc import UKCA_lib_py3 as ukl  ## UKCA_Library within github_root_path.aerosol_evaluation_toolkit.UKCA_postproc
+
+
+
+
+def extract_species_and_mode_from_longer_label(label: str):
+    """
+    e.g. Given 'sulfuric_acid_in_soluble_nucleation' as long_name, return ('sulfuric_acid', 'soluble_nucleation').
+    """
+    if not label or '_in_' not in label:
+        return None, None
+    species, rest = label.split('_in_', 1)
+    # rest looks like soluble_nucleation or similar
+    multi_part = rest.split('_', 1) ## split agin from left
+    if len(multi_part) < 2:
+        ## unexpected structure - return what we have at this stage
+        return species, rest
+    solubility, mode = multi_part[0], multi_part[1] ## e.g. 'soluble', 'nucleation'
+    full_mode_key = f"{solubility}_{mode}"
+    return species, full_mode_key
+
 
 
 ## Specify species densities according to ukca_mode_setup.F90
@@ -81,13 +100,20 @@ def calc_diameters_i_mode_setup_2(filepath_month,mode_sigmas,cube_air_density,mo
     ## Convert mass concentration to volume fraction using species densities
     ###############################################################
     volume_cubes = iris.cube.CubeList([]) ## switching from dictionaries to cube lists
-    for label in mass_conc_cubes:
-        cube = mass_conc_cubes[label]
-        mode = [mode for mode in mode_names if "_"+mode in label][0]
-        species = [species for species in species_densities.keys() if species in cube.long_name][0]
+    for label, cube in mass_conc_cubes.items():
+        species, mode = extract_species_and_mode_from_longer_label(label)
+        if not species or not mode or mode not in mode_names:
+            raise ValueError(f"Cannot parse species/mode from '{label}' (mode_names={mode_names}) for file '{filepath_month}'")
         volume = cube / species_densities[species]
-        volume.long_name = "volume_fraction_of_{}_in_{}_mode".format(species,mode)
+        volume.long_name = f"volume_fraction_of_{species}_in_{mode}_mode"
         volume_cubes.append(volume)
+    #for label in mass_conc_cubes:
+    #    cube = mass_conc_cubes[label]
+    #    mode = [mode for mode in mode_names if "_"+mode in label][0]
+    #    species = [species for species in species_densities.keys() if species in cube.long_name][0]
+    #    volume = cube / species_densities[species]
+    #    volume.long_name = "volume_fraction_of_{}_in_{}_mode".format(species,mode)
+    #    volume_cubes.append(volume)
     #####################################
     ## Calculate volume totals per mode
     #####################################
@@ -165,12 +191,12 @@ def calc_diameters_i_mode_setup_2_regrid(filepath_month,mode_sigmas,cube_air_den
     ## Convert mass concentration to volume fraction using species densities
     ###############################################################
     volume_cubes = iris.cube.CubeList([]) ## switching from dictionaries to cube lists
-    for label in mass_conc_cubes:
-        cube = mass_conc_cubes[label]
-        mode = [mode for mode in mode_names if "_"+mode in label][0]
-        species = [species for species in species_densities.keys() if species in cube.long_name][0]
+    for label, cube in mass_conc_cubes.items():
+        species, mode = extract_species_and_mode_from_longer_label(label)
+        if not species or not mode or mode not in mode_names:
+            raise ValueError(f"Cannot parse species/mode from '{label}' (mode_names={mode_names}) for file '{filepath_month}'")
         volume = cube / species_densities[species]
-        volume.long_name = "volume_fraction_of_{}_in_{}_mode".format(species,mode)
+        volume.long_name = f"volume_fraction_of_{species}_in_{mode}_mode"
         volume_cubes.append(volume)
     #####################################
     ## Calculate volume totals per mode
@@ -232,12 +258,12 @@ def calc_diameters_i_mode_setup_8(filepath_month,mode_sigmas,cube_air_density,mo
     ## Convert mass concentration to volume fraction using species densities
     ###############################################################
     volume_cubes = iris.cube.CubeList([]) ## switching from dictionaries to cube lists
-    for label in mass_conc_cubes:
-        cube = mass_conc_cubes[label]
-        mode = [mode for mode in mode_names if "_"+mode in label][0]
-        species = [species for species in species_densities.keys() if species in cube.long_name][0]
+    for label, cube in mass_conc_cubes.items():
+        species, mode = extract_species_and_mode_from_longer_label(label)
+        if not species or not mode or mode not in mode_names:
+            raise ValueError(f"Cannot parse species/mode from '{label}' (mode_names={mode_names}) for file '{filepath_month}'")
         volume = cube / species_densities[species]
-        volume.long_name = "volume_fraction_of_{}_in_{}_mode".format(species,mode)
+        volume.long_name = f"volume_fraction_of_{species}_in_{mode}_mode"
         volume_cubes.append(volume)
     #####################################
     ## Calculate volume totals per mode
@@ -301,12 +327,12 @@ def calc_diameters_i_mode_setup_8_regrid(filepath_month,mode_sigmas,cube_air_den
     ## Convert mass concentration to volume fraction using species densities
     ###############################################################
     volume_cubes = iris.cube.CubeList([]) ## switching from dictionaries to cube lists
-    for label in mass_conc_cubes:
-        cube = mass_conc_cubes[label]
-        mode = [mode for mode in mode_names if "_"+mode in label][0]
-        species = [species for species in species_densities.keys() if species in cube.long_name][0]
+    for label, cube in mass_conc_cubes.items():
+        species, mode = extract_species_and_mode_from_longer_label(label)
+        if not species or not mode or mode not in mode_names:
+            raise ValueError(f"Cannot parse species/mode from '{label}' (mode_names={mode_names}) for file '{filepath_month}'")
         volume = cube / species_densities[species]
-        volume.long_name = "volume_fraction_of_{}_in_{}_mode".format(species,mode)
+        volume.long_name = f"volume_fraction_of_{species}_in_{mode}_mode"
         volume_cubes.append(volume)
     #####################################
     ## Calculate volume totals per mode
@@ -386,12 +412,12 @@ def calc_diameters_i_mode_setup_10(filepath_month,mode_sigmas,cube_air_density,m
     ## Convert mass concentration to volume fraction using species densities
     ###############################################################
     volume_cubes = iris.cube.CubeList([]) ## switching from dictionaries to cube lists
-    for label in mass_conc_cubes:
-        cube = mass_conc_cubes[label]
-        mode = [mode for mode in mode_names if "_"+mode in label][0]
-        species = [species for species in species_densities.keys() if species in cube.long_name][0]
+    for label, cube in mass_conc_cubes.items():
+        species, mode = extract_species_and_mode_from_longer_label(label)
+        if not species or not mode or mode not in mode_names:
+            raise ValueError(f"Cannot parse species/mode from '{label}' (mode_names={mode_names}) for file '{filepath_month}'")
         volume = cube / species_densities[species]
-        volume.long_name = "volume_fraction_of_{}_in_{}_mode".format(species,mode)
+        volume.long_name = f"volume_fraction_of_{species}_in_{mode}_mode"
         volume_cubes.append(volume)
     #####################################
     ## Calculate volume totals per mode
@@ -475,12 +501,12 @@ def calc_diameters_i_mode_setup_10_regrid(filepath_month,mode_sigmas,cube_air_de
     ## Convert mass concentration to volume fraction using species densities
     ###############################################################
     volume_cubes = iris.cube.CubeList([]) ## switching from dictionaries to cube lists
-    for label in mass_conc_cubes:
-        cube = mass_conc_cubes[label]
-        mode = [mode for mode in mode_names if "_"+mode in label][0]
-        species = [species for species in species_densities.keys() if species in cube.long_name][0]
+    for label, cube in mass_conc_cubes.items():
+        species, mode = extract_species_and_mode_from_longer_label(label)
+        if not species or not mode or mode not in mode_names:
+            raise ValueError(f"Cannot parse species/mode from '{label}' (mode_names={mode_names}) for file '{filepath_month}'")
         volume = cube / species_densities[species]
-        volume.long_name = "volume_fraction_of_{}_in_{}_mode".format(species,mode)
+        volume.long_name = f"volume_fraction_of_{species}_in_{mode}_mode"
         volume_cubes.append(volume)
     #####################################
     ## Calculate volume totals per mode
@@ -547,12 +573,12 @@ def calc_diameters_i_mode_setup_11(filepath_month,mode_sigmas,cube_air_density,m
     ## Convert mass concentration to volume fraction using species densities
     ###############################################################
     volume_cubes = iris.cube.CubeList([]) ## switching from dictionaries to cube lists
-    for label in mass_conc_cubes:
-        cube = mass_conc_cubes[label]
-        mode = [mode for mode in mode_names if "_"+mode in label][0]
-        species = [species for species in species_densities.keys() if species in cube.long_name][0]
+    for label, cube in mass_conc_cubes.items():
+        species, mode = extract_species_and_mode_from_longer_label(label)
+        if not species or not mode or mode not in mode_names:
+            raise ValueError(f"Cannot parse species/mode from '{label}' (mode_names={mode_names}) for file '{filepath_month}'")
         volume = cube / species_densities[species]
-        volume.long_name = "volume_fraction_of_{}_in_{}_mode".format(species,mode)
+        volume.long_name = f"volume_fraction_of_{species}_in_{mode}_mode"
         volume_cubes.append(volume)
     #####################################
     ## Calculate volume totals per mode
@@ -612,12 +638,12 @@ def calc_diameters_i_mode_setup_11_regrid(filepath_month,mode_sigmas,cube_air_de
     ## Convert mass concentration to volume fraction using species densities
     ###############################################################
     volume_cubes = iris.cube.CubeList([]) ## switching from dictionaries to cube lists
-    for label in mass_conc_cubes:
-        cube = mass_conc_cubes[label]
-        mode = [mode for mode in mode_names if "_"+mode in label][0]
-        species = [species for species in species_densities.keys() if species in cube.long_name][0]
+    for label, cube in mass_conc_cubes.items():
+        species, mode = extract_species_and_mode_from_longer_label(label)
+        if not species or not mode or mode not in mode_names:
+            raise ValueError(f"Cannot parse species/mode from '{label}' (mode_names={mode_names}) for file '{filepath_month}'")
         volume = cube / species_densities[species]
-        volume.long_name = "volume_fraction_of_{}_in_{}_mode".format(species,mode)
+        volume.long_name = f"volume_fraction_of_{species}_in_{mode}_mode"
         volume_cubes.append(volume)
     #####################################
     ## Calculate volume totals per mode
@@ -703,12 +729,12 @@ def calc_diameters_i_mode_setup_12(filepath_month,mode_sigmas,cube_air_density,m
     ## Convert mass concentration to volume fraction using species densities
     ###############################################################
     volume_cubes = iris.cube.CubeList([]) ## switching from dictionaries to cube lists
-    for label in mass_conc_cubes:
-        cube = mass_conc_cubes[label]
-        mode = [mode for mode in mode_names if "_"+mode in label][0]
-        species = [species for species in species_densities.keys() if species in cube.long_name][0]
+    for label, cube in mass_conc_cubes.items():
+        species, mode = extract_species_and_mode_from_longer_label(label)
+        if not species or not mode or mode not in mode_names:
+            raise ValueError(f"Cannot parse species/mode from '{label}' (mode_names={mode_names}) for file '{filepath_month}'")
         volume = cube / species_densities[species]
-        volume.long_name = "volume_fraction_of_{}_in_{}_mode".format(species,mode)
+        volume.long_name = f"volume_fraction_of_{species}_in_{mode}_mode"
         volume_cubes.append(volume)
     #####################################
     ## Calculate volume totals per mode
@@ -799,12 +825,12 @@ def calc_diameters_i_mode_setup_12_regrid(filepath_month,mode_sigmas,cube_air_de
     ## Convert mass concentration to volume fraction using species densities
     ###############################################################
     volume_cubes = iris.cube.CubeList([]) ## switching from dictionaries to cube lists
-    for label in mass_conc_cubes:
-        cube = mass_conc_cubes[label]
-        mode = [mode for mode in mode_names if "_"+mode in label][0]
-        species = [species for species in species_densities.keys() if species in cube.long_name][0]
+    for label, cube in mass_conc_cubes.items():
+        species, mode = extract_species_and_mode_from_longer_label(label)
+        if not species or not mode or mode not in mode_names:
+            raise ValueError(f"Cannot parse species/mode from '{label}' (mode_names={mode_names}) for file '{filepath_month}'")
         volume = cube / species_densities[species]
-        volume.long_name = "volume_fraction_of_{}_in_{}_mode".format(species,mode)
+        volume.long_name = f"volume_fraction_of_{species}_in_{mode}_mode"
         volume_cubes.append(volume)
     #####################################
     ## Calculate volume totals per mode

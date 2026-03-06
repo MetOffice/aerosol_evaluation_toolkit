@@ -146,7 +146,7 @@ def main():
     ## mode choice [1,1,1,1,1,0,0,0] -- soluble modes [1,1,1,1,0,0,0,0] -- widths [1.59,1.59,1.40,2.0,1.59,1.59,2.0,1.8]
     mode_configurations = {2: {'mode_sigmas': {'soluble_nucleation': 1.59,'soluble_aitken': 1.59,'soluble_accumulation': 1.4,'soluble_coarse': 2.0,'insoluble_aitken': 1.59}, 'mode_names': ['soluble_nucleation', 'soluble_aitken', 'soluble_accumulation', 'soluble_coarse', 'insoluble_aitken'], 'mode_colors': ['palegreen','skyblue','pink','indianred','darkgoldenrod']},
     ## mode_choice [1,1,1,1,1,1,1,0] -- soluble modes [1,1,1,1,0,0,0,0] -- widths [1.59,1.59,1.40,2.0,1.59,1.59,2.0,1.8]
-    8: {'mode_sigmas': {'soluble_nucleation': 1.59,'soluble_aitken': 1.59,'soluble_accumulation': 1.4,'soluble_coarse': 2.0, 'insoluble_aitken': 1.59}, 'mode_names': ['soluble_nucleation', 'soluble_aitken', 'soluble_accumulation', 'soluble_coarse', 'insoluble_aitken', 'insoluble_accumulation', 'insoluble_coarse'], 'mode_colors': ['palegreen','skyblue','pink','indianred','darkgoldenrod','red','orange']},
+    8: {'mode_sigmas': {'soluble_nucleation': 1.59,'soluble_aitken': 1.59,'soluble_accumulation': 1.4,'soluble_coarse': 2.0, 'insoluble_aitken': 1.59,'insoluble_accumulation': 1.59, 'insoluble_coarse': 2.0}, 'mode_names': ['soluble_nucleation', 'soluble_aitken', 'soluble_accumulation', 'soluble_coarse', 'insoluble_aitken', 'insoluble_accumulation', 'insoluble_coarse'], 'mode_colors': ['palegreen','skyblue','pink','indianred','darkgoldenrod','red','orange']},
     ## mode_choice [1,1,1,1,1,0,0,0] -- soluble modes [1,1,1,1,0,0,0,0] -- widths [1.59,1.59,1.40,2.0,1.59,1.59,2.0,1.8]
     10: {'mode_sigmas': {'soluble_nucleation': 1.59,'soluble_aitken': 1.59,'soluble_accumulation': 1.4,'soluble_coarse': 2.0, 'insoluble_aitken': 1.59}, 'mode_names': ['soluble_nucleation', 'soluble_aitken', 'soluble_accumulation', 'soluble_coarse', 'insoluble_aitken'], 'mode_colors': ['palegreen','skyblue','pink','indianred','darkgoldenrod']},
     ## mode_choice [1,1,1,1,0,1,1,0] -- soluble modes [1,1,1,1,0,0,0,0] -- widths [1.59,1.59,1.40,2.0,1.59,1.59,2.0,1.8]
@@ -770,6 +770,11 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                 ##################################################################################
                 ## test grid
                 potential_temperature = iris.load(ukl.Obtain_name(filepath_model_month,'m01s00i004'))
+                if isinstance(potential_temperature, iris.cube.CubeList):
+                    ## remove empty or zero-sized grids sometimes embedded in cubelist
+                    non_empty_cubelist = [cube for cube in potential_temperature if cube.shape]
+                    if non_empty_cubelist:
+                        potential_temperature = non_empty_cubelist[0]
                 if potential_temperature.shape in {(86,144,192), (85,144,192), (144,192)}:
                     air_density,particle_density_of_air=calc_air_density_cube(filepath_model_month)
                 else:
@@ -858,12 +863,16 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                         if number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs] is None: ## this cube hasn't been calculated when reading N_total_all_models_obsmonths[suite_id][model_year][iobs]
                             ## Check grid - requires reading a single file, then evaluating
                             local_cube = iris.load(ukl.Obtain_name(filepath_model_month,'m01s34i101'))
+                            if isinstance(local_cube, iris.cube.CubeList):
+                                local_cube=local_cube[0]
                             if local_cube.shape in {(86,144,192), (85,144,192), (144,192)}:
                                 number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_2(filepath_model_month,particle_density_of_air,modes) ## concentration cubes for each mode, stored in a list
                             else:
                                 number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_2_regrid(filepath_model_month,particle_density_of_air,modes,target_path)
                         if diameters_all_models_obsmonths[suite_id][model_year][iobs] is None:
                             local_cube = iris.load(ukl.Obtain_name(filepath_model_month,'m01s34i102'))
+                            if isinstance(local_cube, iris.cube.CubeList):
+                                local_cube=local_cube[0]
                             if local_cube.shape in {(86,144,192), (85,144,192), (144,192)}:
                                 diameters_all_models_obsmonths[suite_id][model_year][iobs]=calc_diameters_i_mode_setup_2(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]) ## mean diameter for each mode, based on number concentraitons per mode
                             else:
@@ -925,12 +934,16 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                     else: 
                         if number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs] is None: ## this cube hasn't been calculated when reading N_total_all_models_obsmonths[suite_id][model_year][iobs]
                             local_cube = iris.load(ukl.Obtain_name(filepath_model_month,'m01s34i101'))
+                            if isinstance(local_cube, iris.cube.CubeList):
+                                local_cube=local_cube[0]
                             if local_cube.shape in {(86,144,192), (85,144,192), (144,192)}:
                                 number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_8(filepath_model_month,particle_density_of_air,modes) ## concentration cubes for each mode, stored in a list
                             else:
                                 number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_8_regrid(filepath_model_month,particle_density_of_air,modes,target_path)
                         if diameters_all_models_obsmonths[suite_id][model_year][iobs] is None:
                             local_cube = iris.load(ukl.Obtain_name(filepath_model_month,'m01s34i102'))
+                            if isinstance(local_cube, iris.cube.CubeList):
+                                local_cube=local_cube[0]
                             if local_cube.shape in {(86,144,192), (85,144,192), (144,192)}:
                                 diameters_all_models_obsmonths[suite_id][model_year][iobs]=calc_diameters_i_mode_setup_8(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]) ## mean diameter for each mode, based on number concentraitons per mode
                             else:
@@ -994,12 +1007,16 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                     else: 
                         if number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs] is None: ## this cube hasn't been calculated when reading N_total_all_models_obsmonths[suite_id][model_year][iobs]
                             local_cube = iris.load(ukl.Obtain_name(filepath_model_month,'m01s34i101'))
+                            if isinstance(local_cube, iris.cube.CubeList):
+                                local_cube=local_cube[0]
                             if local_cube.shape in {(86,144,192), (85,144,192), (144,192)}:
                                 number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_10(filepath_model_month,particle_density_of_air,modes) ## concentration cubes for each mode, stored in a list
                             else:
                                 number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_10_regrid(filepath_model_month,particle_density_of_air,modes,target_path)
                         if diameters_all_models_obsmonths[suite_id][model_year][iobs] is None:
                             local_cube = iris.load(ukl.Obtain_name(filepath_model_month,'m01s34i102'))
+                            if isinstance(local_cube, iris.cube.CubeList):
+                                local_cube=local_cube[0]
                             if local_cube.shape in {(86,144,192), (85,144,192), (144,192)}:
                                 diameters_all_models_obsmonths[suite_id][model_year][iobs]=calc_diameters_i_mode_setup_10(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]) ## mean diameter for each mode, based on number concentraitons per mode
                             else:
@@ -1058,12 +1075,16 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                     else: ## values need to be calculated, nor simply read 
                         if number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs] is None: ## this cube hasn't been calculated when reading N_total_all_models_obsmonths[suite_id][model_year][iobs]
                             local_cube = iris.load(ukl.Obtain_name(filepath_model_month,'m01s34i101'))
+                            if isinstance(local_cube, iris.cube.CubeList):
+                                local_cube=local_cube[0]
                             if local_cube.shape in {(86,144,192), (85,144,192), (144,192)}:
                                 number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_11(filepath_model_month,particle_density_of_air,modes) ## concentration cubes for each mode, stored in a list
                             else:
                                 number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_11_regrid(filepath_model_month,particle_density_of_air,modes,target_path)
                         if diameters_all_models_obsmonths[suite_id][model_year][iobs] is None:
                             local_cube = iris.load(ukl.Obtain_name(filepath_model_month,'m01s34i102'))
+                            if isinstance(local_cube, iris.cube.CubeList):
+                                local_cube=local_cube[0]
                             if local_cube.shape in {(86,144,192), (85,144,192), (144,192)}:
                                 diameters_all_models_obsmonths[suite_id][model_year][iobs]=calc_diameters_i_mode_setup_11(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]) ## mean diameter for each mode, based on number concentraitons per mode
                             else:
@@ -1132,12 +1153,16 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                     else: 
                         if number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs] is None: ## this cube hasn't been calculated when reading N_total_all_models_obsmonths[suite_id][model_year][iobs]
                             local_cube = iris.load(ukl.Obtain_name(filepath_model_month,'m01s34i101'))
+                            if isinstance(local_cube, iris.cube.CubeList):
+                                local_cube=local_cube[0]
                             if local_cube.shape in {(86,144,192), (85,144,192), (144,192)}:
                                 number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_12(filepath_model_month,particle_density_of_air,modes) ## concentration cubes for each mode, stored in a list
                             else:
                                 number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_12_regrid(filepath_model_month,particle_density_of_air,modes,target_path)
                         if diameters_all_models_obsmonths[suite_id][model_year][iobs] is None:
                             local_cube = iris.load(ukl.Obtain_name(filepath_model_month,'m01s34i102'))
+                            if isinstance(local_cube, iris.cube.CubeList):
+                                local_cube=local_cube[0]
                             if local_cube.shape in {(86,144,192), (85,144,192), (144,192)}:
                                 diameters_all_models_obsmonths[suite_id][model_year][iobs]=calc_diameters_i_mode_setup_12(filepath_model_month,mode_sigmas,air_density,modes,number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]) ## mean diameter for each mode, based on number concentraitons per mode
                             else:
@@ -1223,6 +1248,8 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                     else: ## calculate
                         ## Check grid - requires reading a single file, then evaluating
                         local_cube = iris.load(ukl.Obtain_name(filepath_model_month,'m01s00i431'))
+                        if isinstance(local_cube, iris.cube.CubeList):
+                            local_cube=local_cube[0]
                         if local_cube.shape in {(86,144,192), (85,144,192), (144,192)}:
                             dust_bins_all_models_obsmonths[suite_id][model_year][iobs][0],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][1],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][2],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][3],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][4],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][5],dust_N_total=calculate_dust_6bin_N_conc(filepath_model_month,air_density)
                         else:
