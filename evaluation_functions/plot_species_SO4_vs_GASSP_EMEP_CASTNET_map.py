@@ -303,7 +303,7 @@ def main():
         ## species
         ##################################################
         var_local = 'species_so4'
-        obs_source = 'GASSP'
+        obs_source = 'GASSP_EMEP_CASTNET'
         filename_out = plot_dir+var_local+'_'+obs_source+'_'+obs_file_str+'_vs_'+model_file_names_combined+'_'+model_file_str+'.pdf'
         if os.path.exists(filename_out):
             os.remove(filename_out)
