@@ -647,7 +647,7 @@ def main():
         ## species seasons proportional differences
         for model,year_dictionaries in model_pair_actual_differences_species_seasons.items():
             for year, month_season_dictionaries in year_dictionaries.items():
-                cube_list, title_list = make_model_model_title_lists(model_pair_proportional_differences_species_seasons,model_pair_absolute_differences_species_seasons,1, f"{var_title_list[0]} [{model[0]} - {model[1]} / {model[0]} {free_nudged_pairs_species_seasons[model]}]",model, year,'abs.', season_list,'proportional')
+                cube_list, title_list = make_model_model_title_lists(model_pair_proportional_differences_species_seasons,model_pair_absolute_differences_species_seasons,1, f"{var_title_list[0]} [{model[0]} - {model[1]} / {model[1]} {free_nudged_pairs_species_seasons[model]}]",model, year,'abs.', season_list,'proportional')
                 levels1 = levels2 = levels3 = levels4 = levels5 = levels6 = colorbar_ticks_proportional_difference_species_seasons
                 levels_list = [levels1,levels2,levels3,levels4,levels5,levels6]
                 cmap1 = cmap2 = cmap3 = cmap4 = cmap5 = cmap6 = cmap_proportional_difference_species_seasons
@@ -1190,7 +1190,7 @@ def get_pair_actual_and_proportional_differences(dictionary_all_models_months_se
                     cube_model2 = months_seasons_model2[month_season]
                     # Compute the difference
                     actual_difference_cube = cube_model1 - cube_model2
-                    proportional_difference_cube = actual_difference_cube / cube_model1 *100  # percentage
+                    proportional_difference_cube = actual_difference_cube / cube_model2 *100  # percentage
                     if np.median(np.abs(actual_difference_cube.data))<=minimum_median_for_actual_difference:
                         minimum_median_for_actual_difference = np.median(np.abs(actual_difference_cube.data))
                         #print(f"new minimum for actual difference median: {minimum_median_for_actual_difference}")

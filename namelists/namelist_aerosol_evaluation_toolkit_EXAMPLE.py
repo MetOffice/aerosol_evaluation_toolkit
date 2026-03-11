@@ -5,7 +5,7 @@ def run_namelist():
     namelist_outputs = dict() #Blank dictionary
     # Example of creating a list of entries for multiple models. 
     namelist_outputs['model_paths'] = []; namelist_outputs['suite_ids'] = [] # Create empty lists within the dictionary
-    namelist_outputs['model_paths'].append('/gws/nopw/j04/acure/lregayre/aerosol_evaluation/model_output/u-co779/'); namelist_outputs['suite_ids'].append('u-co779')
+    namelist_outputs['model_paths'].append('/gws/nopw/j04/acure/lregayre/aerosol_evaluation/model_output/u-co779/'); namelist_outputs['suite_ids'].append('u-co779') ## Updated version first for contrast with earlier versions
     namelist_outputs['model_paths'].append('/gws/nopw/j04/acure/lregayre/aerosol_evaluation/model_output/u-di139/'); namelist_outputs['suite_ids'].append('u-di139')
     namelist_outputs['github_root_path']=['/gws/nopw/j04/acure/lregayre/']  ## github repository download loctaiton
     namelist_outputs['root_plot_path']=['/gws/nopw/j04/acure/lregayre/aerosol_evaluation/'] ## where plots will be generated - subdirectories will be created here
