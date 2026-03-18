@@ -319,7 +319,14 @@ def main():
                     for istash, stash in enumerate (stash_list):
                         stash_long_name = stash_long_name_list[istash]
                         error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
-            elif mode_setup=='8': # modal, but limited
+            elif mode_setup=='8': # modal, but limited - 2 versions of stash available (diagnostic - uses prog on each t/step; kg m-3) and prognostic (less accurate; MMR)
+                stash_list = ["m01s34i112", "m01s34i118", "m01s34i123", "m01s34i125"]
+                stash_long_name_list = ["mass_concentration_dust_acc_sol", "mass_concentration_dust_cor_sol", "mass_concentration_dust_acc_ins", "mass_concentration_dust_cor_ins"]
+                error_message = f"Modal dust concentrations needed for ***{function_name}***, iff corresponding section 38 diagnostics not available (CHECK e.g. 38500-503) but missing stash for "
+                for istash, stash in enumerate (stash_list):
+                    stash_long_name = stash_long_name_list[istash]
+                    error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
+#########################
                 stash_list = ["m01s38i500", "m01s38i501", "m01s38i502", "m01s38i503"]
                 stash_long_name_list = ["mass_concentration_dust_acc_sol", "mass_concentration_dust_cor_sol", "mass_concentration_dust_acc_ins", "mass_concentration_dust_cor_ins"]
                 error_message = f"Modal dust concentrations needed for ***{function_name}***, but missing stash for "
@@ -334,7 +341,7 @@ def main():
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             elif mode_setup=='12': # modal, - all dust modes
-                stash_list = ["m01s38i500", "m01s38i501", "m01s38i502", "m01s38i503", "m01s38i696"]
+                stash_list = ["m01s38i500", "m01s38i501", "m01s38i502", "m01s38i503", "m01s38i696"] ## no conversion from MMR to concentration required!
                 stash_long_name_list = ["mass_concentration_dust_acc_sol", "mass_concentration_dust_cor_sol", "mass_concentration_dust_acc_ins", "mass_concentration_dust_cor_ins", "mass_concentration_dust_sup_ins"]
                 error_message = f"Modal dust concentrations needed for ***{function_name}***, but missing stash for "
                 for istash, stash in enumerate (stash_list):

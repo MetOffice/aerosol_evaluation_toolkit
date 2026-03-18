@@ -604,7 +604,7 @@ def read_and_calculate_species_cube(year,month,model_path,filepath_model_month,t
     mass_conc_cubes = {}
     mmr_cubes_list = iris.cube.CubeList([iris.load(ukl.Obtain_name(filepath_model_month,stash))[0] for stash in mmr_stashcodes.values()])
     for cube in mmr_cubes_list:
-        if cube.data.shape==85 or cube.data.shape[0]==86:
+        if cube.data.shape[0]==85 or cube.data.shape[0]==86:
             cube = cube[ilev, ...]  
         label = [mode for mode in mmr_stashcodes.keys() if "_"+mode in cube.long_name][0]
         mcon = cube * air_density # 3D data

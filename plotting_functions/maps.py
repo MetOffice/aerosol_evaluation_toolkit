@@ -54,6 +54,7 @@ def reverse_lat_lon_shift(var_array):
 
 
 
+
 def reverse_lat_lon_shift_w_o_bounds(var_array):
     nlat=var_array.data.shape[0]
     nlon=var_array.data.shape[1]
@@ -68,109 +69,15 @@ def reverse_lat_lon_shift_w_o_bounds(var_array):
 
 
 
-def latflip_lonshift_2d(arr):
-    # Flip latitude (vertical) then roll longitudes by half the size
-    arr2=np.flipud(arr)
-    nx=arr2.shape[1]
-    return np.roll(arr2,shift=nx//2,axis=1)
-
-
-## Multiple possible naming conventions for latitude/longitude, particularly with LFRic
-def coordinate_or_axis_check(cube, std_name, axis_letter, fallbacks=()):
-    # Try standard_name first
-    coords = cube.coords(standard_name=std_name)
-    if coords:
-        return coords[0]
-    # Then try axis (X/Y)
-    try:
-        return cube.coord(axis=axis_letter)
-    except Exception:
-        pass
-    # Then common aliases
-    for name in fallbacks:
-        try:
-            return cube.coord(name)
-        except Exception:
-            continue
-    return None
-
-
-
-def coordinate_points(c):
-    return c.points if getattr(c, "points", None) is not None else c.bounds.mean(-1)
-
-
-## Extract numeric coordinate values from iris coordinate
-def points_or_midpoints(coord):
-    pts = getattr(coord, "points", None)
-    if pts is None and coord.has_bounds():
-        return coord.bounds.mean(-1)
-    return pts
-
-
-def reduce_to_2d(cube_in):
-    """Return a 2‑D iris cube by collapsing any extra dimensions via mean."""
-    cube = iris.util.squeeze(cube_in)
-    # Collapse leading dimensions until only 2 remain
-    while cube.ndim > 2:
-        # Collapse the first dimension coordinate
-        # (safe: dim_coords always reflect leading axes in Iris)
-        coord0 = cube.dim_coords[0]
-        cube = cube.collapsed(coord0, iris.analysis.MEAN)
-        cube = iris.util.squeeze(cube)
-    if cube.ndim != 2:
-        # If we fell to 1-D (e.g. degenerate case), try to expand with a dummy axis,
-        # but it's more honest to fail here to catch mis-shaped inputs.
-        raise ValueError(f"Expected 2‑D cube after collapsing, got shape {cube.shape}")
-    return cube
-
-
-def to_2d_data(cube):
-    """
-    Return a 2‑D numpy array by averaging over ALL leading axes,
-    leaving only the final two (Y, X). This avoids reliance on cube coords.
-    """
-    arr = np.asanyarray(cube.data)
-    if arr.ndim < 2:
-        raise ValueError(f"Cannot plot array with ndim={arr.ndim}. Need at least 2D.")
-    if arr.ndim > 2:
-        axes_to_mean = tuple(range(arr.ndim - 2))  # mean over leading axes
-        arr = arr.mean(axis=axes_to_mean)
-    # Now arr should be (Y, X)
-    return arr
-
-
 def first_slice_to_2d(cube):
-        arr=np.asanyarray(cube.data)
-        if arr.ndim<2:
-            raise ValueError(f"Cannot plot array with ndim={arr.ndim}; need at least 2D.")
-        if arr.ndim>2:
-            # Take the first element along all leading axes,keep last two intact
-            idx=(0,)* (arr.ndim-2)+(slice(None),slice(None))
-            arr=arr[idx]
-        return arr
-
-
-
-## Ensure lat lon arrays are correctly shaped for mapping
-def coerce_latlon_to_data_shape(data, lat, lon):
-    """Return lat, lon arrays that match data.shape (Y,X).
-    Accepts: 
-      - 2‑D lat/lon already matching data.shape, or
-      - 1‑D lat and 1‑D lon, which we meshgrid to (Y,X)."""
-    data_shape = data.shape[-2:]
-    lat = np.asarray(lat); lon = np.asarray(lon)
-    # Case A: 2D lat/lon
-    if lat.ndim == 2 and lon.ndim == 2:
-        if lat.shape == data_shape and lon.shape == data_shape:
-            return lat, lon
-    # Case B: 1D lat & 1D lon -> meshgrid
-    if lat.ndim == 1 and lon.ndim == 1:
-        if lat.size == data_shape[0] and lon.size == data_shape[1]:
-            # XY indexing ensures shape (Y, X)
-            Lon, Lat = np.meshgrid(lon, lat, indexing="xy")
-            return Lat, Lon
-    raise ValueError(f"Incompatible lat/lon shapes for data {data_shape}: lat {lat.shape}, lon {lon.shape}.")
+    arr=np.asanyarray(cube.data)
+    if arr.ndim<2:
+        raise ValueError(f"Cannot plot array with ndim={arr.ndim}; need at least 2D.")
+    if arr.ndim>2:
+        # Take the first element along all leading axes,keep last two intact
+        idx=(0,)* (arr.ndim-2)+(slice(None),slice(None))
+        arr=arr[idx]
+    return arr
 
 
 
@@ -803,43 +710,11 @@ def plot_3x2_map_obs_overlay(pdf,obs_subsets,cube_list,title_list,levels_list,cb
         ax=fig.add_subplot(gs[iaxis],projection=ccrs.Mollweide())
         ax.set_global()
         ax.set_facecolor(cmap_list[iaxis](0))
-        ## cube dimension stripping as needed
-        cube_local = iris.util.squeeze(cube_list[iaxis])
-        dim_coords = list(cube_local.dim_coords)
-        for coord in dim_coords:
-            name = coord.standard_name or coord.name()
-            if name not in ('latitude', 'longitude'):
-                cube_local = cube_local.collapsed(coord, iris.analysis.MEAN)
-                cube_local = iris.util.squeeze(cube_local)
-        # Compute an extent for imshow so the array lines up with PlateCarree
-        # 1) First try the caller-provided lat/lon (per-panel) if present and compatible
-        lat_local = None
-        lon_local = None
-        try:
-            lat_local, lon_local = coerce_latlon_to_data_shape(cube_local.data, lat_list, lon_list)
-        except Exception:
-            ## leave lat_local and lon_local as None
-            pass
-        # ---- If that succeeded, STOP — do not attempt any cube coord lookup ----
-        if (lat_local is not None) and (lon_local is not None):
-            # lat/lon ready to use
-            pass
-        else:
-            # ---- 2) Fallback: resolve from cube ----
-            lat_coordinate = coordinate_or_axis_check(cube_local, "latitude", "Y", ("lat", "grid_latitude", "rlat", "y", "projection_y_coordinate"))
-            lon_coordinate = coordinate_or_axis_check(cube_local, "longitude", "X", ("lon", "grid_longitude", "rlon", "x", "projection_x_coordinate"))
-            if (lat_coordinate is None) or (lon_coordinate is None):
-                raise CoordinateNotFoundError("Could not resolve latitude/longitude for cube.\n\n"+"Caller-provided lat_list/lon_list also failed to match the grid.\n\n"+"Cube summary:\n" + cube_local.summary(shorten=False))
-            lat_local = points_or_midpoints(lat_coordinate)
-            lon_local = points_or_midpoints(lon_coordinate)
-        #lat_local = cube_local.coord('latitude').points
-        #lon_local = cube_local.coord('longitude').points
-        extent = [float(lon_local.min()), float(lon_local.max()), float(lat_local.min()), float(lat_local.max())]
         if l_reverse_lat_lon_shift:
-            cubea= reverse_lat_lon_shift(cube_local)
-            CS = ax.imshow(cubea.data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree(), extent=extent)
+            cubea= reverse_lat_lon_shift(cube_list[iaxis])
+            CS = ax.imshow(cubea.data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree())
         else:
-            CS = ax.imshow(cube_local.data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree(), extent=extent)
+            CS = ax.imshow(cube_list[iaxis].data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree())
         if l_sci_format_list[iaxis]: 
             CB = plt.colorbar(CS, ticks=levels_list[iaxis], shrink= cbar_shrink, orientation= 'horizontal', pad=cbar_label_pad,use_gridspec=True,format='%.1e')
         else:
@@ -872,6 +747,7 @@ def plot_3x2_map_obs_overlay(pdf,obs_subsets,cube_list,title_list,levels_list,cb
     plt.close()
 
 
+
 ##########################################
 ## 3x2 plot
 ## w/ cubes for 6 distinct OBS DIFFERENCE MAPS
@@ -882,8 +758,6 @@ def plot_3x2_map_obs_overlay(pdf,obs_subsets,cube_list,title_list,levels_list,cb
 
 # 'l_reverse_latlon' is logical to invert the latitudes and longitudes of cube data for plotting (recommended if following L0_processing)
 # l_sci_format is logical for scientific notation in colorbar
-
-
 
 def plot_3x2_map_obs_diff(pdf,obs_ilat_list,obs_ilon_list,obs_diff_list,obs_marker_list,title_list,levels_list,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val,l_float):
     '''
@@ -988,13 +862,13 @@ def plot_3x2_map_obs_diff(pdf,obs_ilat_list,obs_ilon_list,obs_diff_list,obs_mark
 
 
 
+
 ##########################################
 ## 3x2 plot for model differences
 ## w/ cubes for 6 distinct comparisons
 ## variation in figures may be from e.g.
 ## months, seasons, models, variables, etc...
 ##########################################
-
 
 def plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list, float_dp_list,hspace_val,l_float):
     font_size=6
@@ -1046,40 +920,11 @@ def plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_uni
         ax=fig.add_subplot(gs[iaxis],projection=ccrs.Mollweide())
         ax.set_global()
         ax.set_facecolor(cmap_list[iaxis](0))
-        ## cube dimension stripping as needed
-        cube_local = iris.util.squeeze(cube_list[iaxis])
-        dim_coords = list(cube_local.dim_coords)
-        for coord in dim_coords:
-            name = coord.standard_name or coord.name()
-            if name not in ('latitude', 'longitude'):
-                cube_local = cube_local.collapsed(coord, iris.analysis.MEAN)
-                cube_local = iris.util.squeeze(cube_local)
-        # Compute an extent for imshow so the array lines up with PlateCarree
-        lat_local = None
-        lon_local = None
-        try:
-            lat_local, lon_local = coerce_latlon_to_data_shape(cube_local.data, lat_list, lon_list)
-        except Exception:
-            ## leave lat_local and lon_local as None
-            pass
-        # ---- If that succeeded, STOP — do not attempt any cube coord lookup ----
-        if (lat_local is not None) and (lon_local is not None):
-            # lat/lon ready to use
-            pass
-        else:
-            # ---- 2) Fallback: resolve from cube ----
-            lat_coordinate = coordinate_or_axis_check(cube_local, "latitude", "Y", ("lat", "grid_latitude", "rlat", "y", "projection_y_coordinate"))
-            lon_coordinate = coordinate_or_axis_check(cube_local, "longitude", "X", ("lon", "grid_longitude", "rlon", "x", "projection_x_coordinate"))
-            if (lat_coordinate is None) or (lon_coordinate is None):
-                raise CoordinateNotFoundError("Could not resolve latitude/longitude for cube.\n\n"+"Caller-provided lat_list/lon_list also failed to match the grid.\n\n"+"Cube summary:\n" + cube_local.summary(shorten=False))
-            lat_local = points_or_midpoints(lat_coordinate)
-            lon_local = points_or_midpoints(lon_coordinate)
-        extent = [float(lon_local.min()), float(lon_local.max()), float(lat_local.min()), float(lat_local.max())]
         if l_reverse_lat_lon_shift:
-            cubea= reverse_lat_lon_shift(cube_local)
-            CS = ax.imshow(cubea.data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree(), extent=extent)
+            cubea= reverse_lat_lon_shift(cube_list[iaxis])
+            CS = ax.imshow(cubea.data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree())
         else:
-            CS = ax.imshow(cube_local.data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree(), extent=extent)
+            CS = ax.imshow(cube_list[iaxis].data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree())
         if l_sci_format_list[iaxis]: 
             CB = plt.colorbar(CS, ticks=levels_list[iaxis], shrink= cbar_shrink, orientation= 'horizontal', pad=cbar_label_pad,use_gridspec=True,format='%.1e')
         else:
@@ -1106,11 +951,13 @@ def plot_3x2_map_model_differences(pdf,cube_list,title_list,levels_list,cbar_uni
     plt.close()
 
 
+
 #######################################
 #######################################
 ## 3x2 figues with blank final panels
 #######################################
 #######################################
+
 
 def plot_3x2_map_obs_overlay_blanks(pdf,obs_subsets,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val,l_float):
     font_size=6
@@ -1167,40 +1014,11 @@ def plot_3x2_map_obs_overlay_blanks(pdf,obs_subsets,cube_list,title_list,levels_
             continue
         ax.set_global()
         ax.set_facecolor(cmap_list[iaxis](0))
-        ## cube dimension stripping as needed
-        cube_local = iris.util.squeeze(cube_list[iaxis])
-        dim_coords = list(cube_local.dim_coords)
-        for coord in dim_coords:
-            name = coord.standard_name or coord.name()
-            if name not in ('latitude', 'longitude'):
-                cube_local = cube_local.collapsed(coord, iris.analysis.MEAN)
-                cube_local = iris.util.squeeze(cube_local)
-        # Compute an extent for imshow so the array lines up with PlateCarree
-        lat_local = None
-        lon_local = None
-        try:
-            lat_local, lon_local = coerce_latlon_to_data_shape(cube_local.data, lat_list, lon_list)
-        except Exception:
-            ## leave lat_local and lon_local as None
-            pass
-        # ---- If that succeeded, STOP — do not attempt any cube coord lookup ----
-        if (lat_local is not None) and (lon_local is not None):
-            # lat/lon ready to use
-            pass
-        else:
-            # ---- 2) Fallback: resolve from cube ----
-            lat_coordinate = coordinate_or_axis_check(cube_local, "latitude", "Y", ("lat", "grid_latitude", "rlat", "y", "projection_y_coordinate"))
-            lon_coordinate = coordinate_or_axis_check(cube_local, "longitude", "X", ("lon", "grid_longitude", "rlon", "x", "projection_x_coordinate"))
-            if (lat_coordinate is None) or (lon_coordinate is None):
-                raise CoordinateNotFoundError("Could not resolve latitude/longitude for cube.\n\n"+"Caller-provided lat_list/lon_list also failed to match the grid.\n\n"+"Cube summary:\n" + cube_local.summary(shorten=False))
-            lat_local = points_or_midpoints(lat_coordinate)
-            lon_local = points_or_midpoints(lon_coordinate)
-        extent = [float(lon_local.min()), float(lon_local.max()), float(lat_local.min()), float(lat_local.max())]
         if l_reverse_lat_lon_shift:
-            cubea= reverse_lat_lon_shift(cube_local)
-            CS = ax.imshow(cubea.data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree(), extent=extent)
+            cubea= reverse_lat_lon_shift(cube_list[iaxis])
+            CS = ax.imshow(cubea.data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree())
         else:
-            CS = ax.imshow(cube_local.data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree(), extent=extent)
+            CS = ax.imshow(cube_list[iaxis].data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree())
         if l_sci_format_list[iaxis]: 
             CB = plt.colorbar(CS, ticks=levels_list[iaxis], shrink= cbar_shrink, orientation= 'horizontal', pad=cbar_label_pad,use_gridspec=True,format='%.1e')
         else:
@@ -1222,8 +1040,6 @@ def plot_3x2_map_obs_overlay_blanks(pdf,obs_subsets,cube_list,title_list,levels_
             label.set_rotation(45) ## rotate ticks by 45 degrees, so need to realign
             label.set_ha('right')
         CB.ax.set_xlabel(cbar_units_list[iaxis],fontsize=label_fontsize,labelpad=cbar_units_pad)
-        if iaxis>=2 and iaxis<=3:
-            CB.ax.set_xlabel(cbar_units_list[iaxis],fontsize=label_fontsize,labelpad=cbar_label_pad)
         if l_sci_format_list[iaxis]:
             ax.ticklabel_format(axis='both',style='sci',scilimits=(0,0))
         else:
@@ -1233,6 +1049,7 @@ def plot_3x2_map_obs_overlay_blanks(pdf,obs_subsets,cube_list,title_list,levels_
     plt.subplots_adjust(left=0.02,right=0.98,top=top_pad,bottom=bottom_pad) ## increase top_pad, bottom_pad where more space needed
     pdf.savefig(fig,dpi=300)
     plt.close()
+
 
 
 ##########################################
@@ -1246,9 +1063,7 @@ def plot_3x2_map_obs_overlay_blanks(pdf,obs_subsets,cube_list,title_list,levels_
 # 'l_reverse_latlon' is logical to invert the latitudes and longitudes of cube data for plotting (recommended if following L0_processing)
 # l_sci_format is logical for scientific notation in colorbar
 
-
-
-def plot_3x2_map_obs_diff_blanks(pdf,obs_ilat_list,obs_ilon_list,obs_diff_list,obs_marker_list,title_list,levels_list,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val,l_float):
+def plot_3x2_map_obs_diff_blanks(pdf,obs_ilat_list,obs_ilon_list,obs_diff_list,obs_marker_list,title_list,levels_list,cbar_units_list,cmap_list, l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val,l_float):
     '''
     obs_ilat, obs_ilon, obs_idiff, are lists OF LISTS -- all the same length for each distinct index, but may very betweenindices to suit individual figure differences
     obs_marker_overlay and legend text not assumed to vary between figures, since list of proportions (0 to 100) - legend only included in first sub-figure
@@ -1355,6 +1170,7 @@ def plot_3x2_map_obs_diff_blanks(pdf,obs_ilat_list,obs_ilon_list,obs_diff_list,o
 
 
 
+
 ##########################################
 ## 3x2 plot for model differences
 ## w/ cubes for 6 distinct comparisons
@@ -1363,7 +1179,7 @@ def plot_3x2_map_obs_diff_blanks(pdf,obs_ilat_list,obs_ilon_list,obs_diff_list,o
 ##########################################
 
 
-def plot_3x2_map_model_differences_blanks_old(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list, lat_list, lon_list, float_dp_list,hspace_val,l_float):
+def plot_3x2_map_model_differences_blanks(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,lat_list, lon_list, l_sci_format_list, float_dp_list,hspace_val,l_float):
     font_size=6
     mp.rcParams['axes.labelsize'] = font_size*0.6
     mp.rcParams['axes.linewidth'] = font_size*0.005
@@ -1417,40 +1233,11 @@ def plot_3x2_map_model_differences_blanks_old(pdf,cube_list,title_list,levels_li
             continue
         ax.set_global()
         ax.set_facecolor(cmap_list[iaxis](0))
-        ## cube dimension stripping as needed
-        cube_local = iris.util.squeeze(cube_list[iaxis])
-        dim_coords = list(cube_local.dim_coords)
-        for coord in dim_coords:
-            name = coord.standard_name or coord.name()
-            if name not in ('latitude', 'longitude'):
-                cube_local = cube_local.collapsed(coord, iris.analysis.MEAN)
-                cube_local = iris.util.squeeze(cube_local)
-        # Compute an extent for imshow so the array lines up with PlateCarree
-        lat_local = None
-        lon_local = None
-        try:
-            lat_local, lon_local = coerce_latlon_to_data_shape(cube_local.data, lat_list, lon_list)
-        except Exception:
-            ## leave lat_local and lon_local as None
-            pass
-        # ---- If that succeeded, STOP — do not attempt any cube coord lookup ----
-        if (lat_local is not None) and (lon_local is not None):
-            # lat/lon ready to use
-            pass
-        else:
-            # ---- 2) Fallback: resolve from cube ----
-            lat_coordinate = coordinate_or_axis_check(cube_local, "latitude", "Y", ("lat", "grid_latitude", "rlat", "y", "projection_y_coordinate"))
-            lon_coordinate = coordinate_or_axis_check(cube_local, "longitude", "X", ("lon", "grid_longitude", "rlon", "x", "projection_x_coordinate"))
-            if (lat_coordinate is None) or (lon_coordinate is None):
-                raise CoordinateNotFoundError("Could not resolve latitude/longitude for cube.\n\n"+"Caller-provided lat_list/lon_list also failed to match the grid.\n\n"+"Cube summary:\n" + cube_local.summary(shorten=False))
-            lat_local = points_or_midpoints(lat_coordinate)
-            lon_local = points_or_midpoints(lon_coordinate)
-        extent = [float(lon_local.min()), float(lon_local.max()), float(lat_local.min()), float(lat_local.max())]
         if l_reverse_lat_lon_shift:
-            cubea= reverse_lat_lon_shift(cube_local)
-            CS = ax.imshow(cubea.data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree(), extent=extent)
+            cubea= reverse_lat_lon_shift(cube_list[iaxis])
+            CS = ax.imshow(cubea.data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree())
         else:
-            CS = ax.imshow(cube_local.data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree(), extent=extent)
+            CS = ax.imshow(cube_list[iaxis].data, cmap=cmap_list[iaxis], norm=norm_list[iaxis], transform=ccrs.PlateCarree())
         if l_sci_format_list[iaxis]: 
             CB = plt.colorbar(CS, ticks=levels_list[iaxis], shrink= cbar_shrink, orientation= 'horizontal', pad=cbar_label_pad,use_gridspec=True,format='%.1e')
         else:
@@ -1473,110 +1260,6 @@ def plot_3x2_map_model_differences_blanks_old(pdf,cube_list,title_list,levels_li
         ax.set_title(title_list[iaxis],pad=2)
     fig.suptitle(title_list[6], fontsize=12,y=suptitle_position)
     plt.subplots_adjust(left=0.02,right=0.98,top=0.96,bottom=bottom_pad) ## increase bottom_pad where more space needed
-    pdf.savefig(fig,dpi=300)
-    plt.close()
-
-
-
-
-
-
-
-def plot_3x2_map_model_differences_blanks(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val,l_float):
-    font_size=6
-    mp.rcParams['axes.labelsize']=font_size*0.6
-    mp.rcParams['axes.linewidth']=font_size*0.005
-    mp.rcParams['legend.fontsize']=font_size*0.8
-    if hspace_val>0.25:
-        mp.rcParams['xtick.labelsize']=font_size*0.8
-        mp.rcParams['axes.titlesize']=font_size*1.1
-        cbar_label_pad=0.03
-        cbar_units_pad=3.0
-        bottom_pad=0.05
-        top_pad=0.93
-        suptitle_position=0.995
-    elif hspace_val>0.1:
-        mp.rcParams['xtick.labelsize']=font_size*0.8
-        mp.rcParams['axes.titlesize']=font_size*1.15
-        cbar_label_pad=0.04
-        cbar_units_pad=3.5
-        bottom_pad=0.06
-        top_pad=0.94
-        suptitle_position=0.995
-    else:
-        mp.rcParams['xtick.labelsize']=font_size*0.9
-        mp.rcParams['axes.titlesize']=font_size*1.2
-        cbar_label_pad=0.05
-        cbar_units_pad=4.0
-        bottom_pad=0.05
-        top_pad=0.95
-        suptitle_position=0.995
-    mp.rcParams['ytick.labelsize']=font_size*1.2
-    plt.rcParams['text.usetex']=False
-    plt.rcParams['svg.fonttype']='path'
-    plt.rcParams['pdf.fonttype']=42
-    norm_list=[BoundaryNorm(levels_list[k],ncolors=cmap_list[k].N,clip=True) for k in range(6)]
-    label_fontsize=8
-    cbar_shrink=0.9
-    lat_arr=np.asarray(lat_list)
-    lon_arr=np.asarray(lon_list)
-    if lat_arr.ndim!=1 or lon_arr.ndim!=1:
-        raise ValueError("lat_list and lon_list must be 1-D arrays.")
-    extent=[float(np.nanmin(lon_arr)),float(np.nanmax(lon_arr)),float(np.nanmin(lat_arr)),float(np.nanmax(lat_arr))]
-    fig=plt.figure(figsize=(6,7))
-    gs=gridspec.GridSpec(3,2,width_ratios=[1,1],height_ratios=[1,1,1],wspace=0.1,hspace=hspace_val)
-    for iaxis in range(6):
-        ax=fig.add_subplot(gs[iaxis],projection=ccrs.Mollweide())
-        # Blank last two panels
-        if iaxis>=4:
-            ax.set_visible(False)
-            continue
-        ax.set_global()
-        ax.set_facecolor(cmap_list[iaxis](0))
-        # 1) Get 2-D data by taking FIRST element along all leading axes
-        cube_in=iris.util.squeeze(cube_list[iaxis])
-        data2d=first_slice_to_2d(cube_in)
-        # 2) Optional reverse/shift,longitudes AFTER we are 2-D
-        if l_reverse_lat_lon_shift:
-            data2d=latflip_lonshift_2d(data2d)
-        # 3) Ensure orientation matches 1-D lat/lon; auto-transpose if needed
-        Y,X=data2d.shape[-2],data2d.shape[-1]
-        if lat_arr.size==Y and lon_arr.size==X:
-            pass
-        elif lat_arr.size==X and lon_arr.size==Y:
-            data2d=data2d.T
-            Y,X=data2d.shape[-2],data2d.shape[-1]
-        else:
-            raise ValueError(f"Grid mismatch for panel {iaxis}: data2d shape={data2d.shape}, len(lat_list)={lat_arr.size}, len(lon_list)={lon_arr.size}.")
-        # 4) Plot
-        CS=ax.imshow(data2d,cmap=cmap_list[iaxis],norm=norm_list[iaxis],transform=ccrs.PlateCarree(),extent=extent,interpolation='nearest',origin='upper')
-        # 5) Colorbar
-        if l_sci_format_list[iaxis]:
-            CB=plt.colorbar(CS,ticks=levels_list[iaxis],shrink=cbar_shrink,orientation='horizontal',pad=cbar_label_pad,use_gridspec=True,format='%.1e')
-        else:
-            CB=fig.colorbar(CS,ax=ax,ticks=levels_list[iaxis],shrink=cbar_shrink,orientation='horizontal',pad=cbar_label_pad,use_gridspec=True,format='%.3g')
-        # 6) fix decimals on ticks
-        if l_float:
-            rounded_tick_values=[f"{tick:.{float_dp_list[iaxis]}f}" for tick in CB.ax.get_xticks()]
-        else:
-            rounded_tick_values=CB.ax.get_xticks()
-        CB.ax.set_xticklabels(rounded_tick_values)
-        for label in CB.ax.get_xticklabels():
-            label.set_rotation(45)
-            label.set_ha('right')
-        # 7) Coastlines,labels,titles
-        ax.coastlines(linewidth=0.2)
-        if 2<=iaxis<=3:
-            CB.ax.set_xlabel(cbar_units_list[iaxis],fontsize=label_fontsize,labelpad=cbar_label_pad)
-        else:
-            CB.ax.set_xlabel(cbar_units_list[iaxis],fontsize=label_fontsize,labelpad=cbar_units_pad)
-        if l_sci_format_list[iaxis]:
-            ax.ticklabel_format(axis='both',style='sci',scilimits=(0,0))
-        else:
-            ax.ticklabel_format(axis='both')
-        ax.set_title(title_list[iaxis],pad=2)
-    fig.suptitle(title_list[6],fontsize=12,y=suptitle_position)
-    plt.subplots_adjust(left=0.02,right=0.98,top=top_pad,bottom=bottom_pad)
     pdf.savefig(fig,dpi=300)
     plt.close()
 
