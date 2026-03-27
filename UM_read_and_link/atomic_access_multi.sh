@@ -128,19 +128,28 @@ for run in $runs; do
 	stash='34126' # 
 	run_script
 
-    stash='34132' # NH4 nuc sol MMR
+## NITRATE - What the model actually prognoses 
+## From nitrate scheme documentation and stash tables:
+## The model prognoses three separate aerosol components:
+## NH₄ (ammonium)
+## NO₃ (nitrate associated with ammonium → ammonium nitrate)
+## NaNO₃ (coarse nitrate formed on sea‑salt / dust)
+## beware! 
+## Shorthand 'NO3' sometimes used in science discussions, etc for 'total aerosol', although it is not correct nomenclature (NO3 is total nitrate chemically, but not as represented in stash)
+
+    stash='34132' # NH4 (ammonium nitrate) nuc sol MMR
     run_script
 
-    stash='34133' # NH4 ait sol MMR
+    stash='34133' # NH4 (ammonium nitrate) ait sol MMR
     run_script
 
-    stash='34134' # NH4 acc sol MMR
+    stash='34134' # NH4 (ammonium nitrate) acc sol MMR
     run_script
 
-    stash='34135' # NH4 coa sol MMR
+    stash='34135' # NH4 (ammonium nitrate) coa sol MMR
     run_script
 
-    stash='34136' # NO3 nuc sol MMR !! NO3 is TOTAL nitrate from ammonium (NH4) and sodium (NANO3)
+    stash='34136' # NO3 nuc sol MMR
     run_script
 
     stash='34137' # NO3 ait sol MMR
@@ -152,7 +161,7 @@ for run in $runs; do
     stash='34139' # NO3 coa sol MMR
     run_script
 
-    stash='34250' # NANO3 acc sol MMR (is this NH4NO3?)
+    stash='34250' # NANO3 acc sol MMR
     run_script
 
     stash='34251' # NANO3 coa sol MMR

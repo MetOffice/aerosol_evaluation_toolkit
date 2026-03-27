@@ -54,9 +54,9 @@ species_densities = {
     'particulate_organic_matter': iris.coords.AuxCoord(1500,units='kg m-3'),
     'seasalt': iris.coords.AuxCoord(2165,units='kg m-3'),
     'dust': iris.coords.AuxCoord(2650,units='kg m-3'),
-    'nitrate': iris.coords.AuxCoord(1500,units='kg m-3'),
-    'sodium_nitrate': iris.coords.AuxCoord(1600,units='kg m-3'),
-    'ammonium': iris.coords.AuxCoord(1769,units='kg m-3'),
+    'nitrate': iris.coords.AuxCoord(1500,units='kg m-3'), ## model no3
+    'sodium_nitrate': iris.coords.AuxCoord(1600,units='kg m-3'), ## model nano3
+    'ammonium': iris.coords.AuxCoord(1769,units='kg m-3'), ## model nh4
     }  ## set within 'ukca_mode_setup.F90' - then seasalt value overwritten using l_fix_nacl_density_in
 
 # original densities
