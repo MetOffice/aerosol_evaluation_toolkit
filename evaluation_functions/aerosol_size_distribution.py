@@ -43,6 +43,7 @@ import cartopy.feature as cfeature
 import warnings ## to suppress duplicate 'missing orography' warnings
 from iris.warnings import IrisUserWarning
 from iris.warnings import IrisVagueMetadataWarning
+import dask.array as da
 
 
 ## add parent of 'aerosol_evaluation_toolkit' to sys.path for easy relative import
@@ -529,31 +530,35 @@ def main():
 ##############################################################################
 ## Function to calculate multi-year mean where l_average_model_years==True
 ##############################################################################
-def calculate_model_multiyear_mean(single_model_dictionary,cube_name):
-    '''
-    Calculate multi-year mean of model output, stored as cubes within nested dictionary
-    Returns mean value nested dictionary with same structure
-    '''
-    mean_dictionary = {}
-    all_years_data = {}
-    # Initialize lists to accumulate data for each observation
-    for year, obs_data in single_model_dictionary.items(): ## years (dictionary level identifiers) and obs_data (further dictionary levels)
-        for iobs, cube in obs_data.items():
-            if iobs not in all_years_data:
-                all_years_data[iobs] = []
-            # Extract data from cube and accumulate
-            all_years_data[iobs].append(cube.data)
-    # Compute mean for each observation across years
-    for iobs, data_list in all_years_data.items():
-        mean_data = np.mean(data_list, axis=0)
-        mean_cube = iris.cube.Cube(mean_data)
-        # Rename the cube
-        mean_cube.long_name = 'mean_'+cube_name
-        mean_cube.units = cube.units  # Assuming all cubes have the same units
-        mean_dictionary[iobs]= mean_cube
-    return(mean_dictionary)
-
  
+def calculate_model_multiyear_mean(single_model_dictionary, cube_name):
+    """
+    Calculate multi-year mean of model output.
+    Returns mean value nested dictionary with same structure.
+    """
+    mean_dictionary = {}
+    sum_data = {}
+    count = {}
+    for year, obs_data in single_model_dictionary.items():  ## years (dictionary level identifiers) and obs_data (further dictionary levels)
+        for iobs, cube in obs_data.items():
+            data = cube.core_data()  # may be lazy or numpy - saves memory
+            if iobs not in sum_data:
+                sum_data[iobs] = data # np.array(data, dtype=np.float32, copy=True)
+                count[iobs] = 1
+                units = cube.units
+            else:
+                sum_data[iobs] = sum_data[iobs] + data # memory-saving approach - lazy loading, returns dask array
+                count[iobs] += 1
+            del cube  # drop reference early
+    # Calculate means
+    for iobs in sum_data:
+        mean_data = sum_data[iobs] / count[iobs]
+        mean_cube = iris.cube.Cube(mean_data)
+        mean_cube.long_name = f"mean_{cube_name}"
+        mean_cube.units = units
+        mean_dictionary[iobs] = mean_cube
+    return mean_dictionary
+
 
 #############################################################################################################
 ## Comparable function to calculate multi-year average dictionaries - needed to deal with dictionaries that 
@@ -578,20 +583,23 @@ def calculate_model_multiyear_mean_w_modes_bins_chunked(single_model_dictionary,
             sum_data = None
             count = 0
             # Loop over each year
+            mode_arrays = []
+            template_cube = None
             for year in single_model_dictionary:
                 #print(iobs,mode_bin,year)
                 cube = single_model_dictionary[year][iobs][mode_bin]
                 if cube is not None:
-                    if sum_data is None:
-                        sum_data = np.zeros_like(cube.data) ## progressively summing data to conserve memory (rather than creating list of cubes)
-                    sum_data += cube.data
-                    count += 1
+                    #data = cube.core_data() ## may be Numpy array if non-lazy, or Dask-backed lazy load
+                    mode_arrays.append(da.asarray(cube.core_data())) ## force to be dask array, for lazy load (creates task graph) - appended in list to avoid deep graph from repeat sum
                     cube_units = cube.units
+                    if template_cube is None:
+                        template_cube = cube
                 del cube
             # Compute the mean across the years for the current observation and mode
-            if count > 0:  # Check if there is data to process
-                mean_data = sum_data / count
-                mean_cube = iris.cube.Cube(mean_data)
+            if mode_arrays:  # Check if there is data to process
+                sum_data = da.stack(mode_arrays, axis=0).sum(axis=0)
+                mean_data = sum_data / len(mode_arrays)
+                mean_cube = template_cube.copy(data=mean_data) ## this copy of template retains metadata from original cube
                 # Rename the cube
                 mean_cube.standard_name = None
                 mean_cube.long_name = f'mean_{cube_name_suffix}_{mode_bin}'
@@ -635,7 +643,7 @@ def dictionary_initialization(suite_ids,model_years,nobs):
                 N_total_w_dust_all_models_obsmonths[model][year][iobs] = None
                 diameters_all_models_obsmonths[model][year][iobs] = None
                 number_conc_cubes_all_models_obsmonths[model][year][iobs] = None
-    return(N_total_all_models_obsmonths,N_total_w_dust_all_models_obsmonths,diameters_all_models_obsmonths,number_conc_cubes_all_models_obsmonths)
+    return N_total_all_models_obsmonths,N_total_w_dust_all_models_obsmonths,diameters_all_models_obsmonths,number_conc_cubes_all_models_obsmonths
 
 
 
@@ -657,7 +665,7 @@ def dictionary_initialization_dust(suite_ids,model_years,nobs):
             model_data[year] = year_data
         # Assign the model data to the dictionary
         dust_bins_all_models_obsmonths[model] = model_data
-    return(dust_bins_all_models_obsmonths)
+    return dust_bins_all_models_obsmonths
 
 
 
@@ -680,7 +688,7 @@ def get_model_year_str(model_years,nmodels):
         model_year_str=str(model_year_min)
     else:
         model_year_str=str(model_year_min)+'_'+str(model_year_max)
-    return(model_year_str)
+    return model_year_str
 
 
 
@@ -729,7 +737,7 @@ def average_model_years(suite_ids,l_average_model_years,model_years,nobs,N_total
             diameters_all_models_obsmonths_w_averaging[model]=diameters_all_models_obsmonths[model]
             number_conc_cubes_all_models_obsmonths_w_averaging[model]= number_conc_cubes_all_models_obsmonths[model]
             dust_bins_all_models_obsmonths_w_averaging[model]=dust_bins_all_models_obsmonths[model]
-    return(N_total_all_models_obsmonths_w_averaging, N_total_w_dust_all_models_obsmonths_w_averaging, diameters_all_models_obsmonths_w_averaging, number_conc_cubes_all_models_obsmonths_w_averaging, dust_bins_all_models_obsmonths_w_averaging,model_years_w_averaging)
+    return N_total_all_models_obsmonths_w_averaging, N_total_w_dust_all_models_obsmonths_w_averaging, diameters_all_models_obsmonths_w_averaging, number_conc_cubes_all_models_obsmonths_w_averaging, dust_bins_all_models_obsmonths_w_averaging,model_years_w_averaging
 
 
 
@@ -813,15 +821,19 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                             number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs]=calc_N_conc_i_mode_setup_12_regrid(filepath_model_month,particle_density_of_air,modes)
                         else:
                             print('Attempt to use i_mode_setup not aligned to evaluation toolkit for model: '+model_path+' or missing stash items')
-                    N_total_all_models_obsmonths[suite_id][model_year][iobs] = np.sum([cube for cube in number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs].values()])
+                    #N_total_all_models_obsmonths[suite_id][model_year][iobs] = np.sum([cube for cube in number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs].values()])
+                    N_conc_cube_list = iris.cube.CubeList(number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs].values())
+                    N_total_all_models_obsmonths[suite_id][model_year][iobs] = cube_list.sum() ## retains dask lazy loading benefits - metadata aware
                     if mode_setup!=2 and mode_setup!=10: ## CLASSIC dust used for i_mode_setup 2/10
                         N_total_all_models_obsmonths[suite_id][model_year][iobs].long_name = 'total_aerosol_number_concentration'
                     else:
                         N_total_all_models_obsmonths[suite_id][model_year][iobs].long_name = 'total_aerosol_number_concentration_without_dust'
-                    N_total_all_models_obsmonths[suite_id][model_year][iobs].data ## needed to prevent lazy save
+                    N_total_all_models_obsmonths[suite_id][model_year][iobs] ## .data not needed to prevent lazy save apparently
                     # Enable the new split-attributes handling mode of iris
                     iris.FUTURE.save_split_attrs = True
                     iris.save(N_total_all_models_obsmonths[suite_id][model_year][iobs],filename_model_N_total)
+                    N_total_all_models_obsmonths[suite_id][model_year][iobs] = None
+                    N_total_all_models_obsmonths[suite_id][model_year][iobs] = iris.load(filename_model_N_total) ## lazy again
                 ## end of 'if os.path.exists(filename_model_N_total)' block
                 ## Calculate or read mode number concentrations and diameters - depends on mode_setup!
                 #concentrations
@@ -1254,14 +1266,16 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                             dust_bins_all_models_obsmonths[suite_id][model_year][iobs][0],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][1],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][2],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][3],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][4],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][5],dust_N_total=calculate_dust_6bin_N_conc(filepath_model_month,air_density)
                         else:
                             dust_bins_all_models_obsmonths[suite_id][model_year][iobs][0],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][1],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][2],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][3],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][4],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][5],dust_N_total=calculate_dust_6bin_N_conc_regrid(filepath_model_month,air_density,target_path)
-                        N_total_w_dust_all_models_obsmonths[suite_id][model_year][iobs] = N_total_all_models_obsmonths[suite_id][model_year][iobs]+dust_N_total.data
+                        N_total_w_dust_all_models_obsmonths[suite_id][model_year][iobs] = N_total_all_models_obsmonths[suite_id][model_year][iobs]+dust_N_total
                         N_total_w_dust_all_models_obsmonths[suite_id][model_year][iobs].rename('total_aerosol_number_concentration')
-                        N_total_w_dust_all_models_obsmonths[suite_id][model_year][iobs].data
+                        N_total_w_dust_all_models_obsmonths[suite_id][model_year][iobs]##.data
                         # Enable the new split-attributes handling mode of iris
                         iris.FUTURE.save_split_attrs = True
                         iris.save(N_total_w_dust_all_models_obsmonths[suite_id][model_year][iobs],filename_model_N_total_w_dust)
+                        N_total_w_dust_all_models_obsmonths[suite_id][model_year][iobs] = None
+                        N_total_w_dust_all_models_obsmonths[suite_id][model_year][iobs] = iris.load(filename_model_N_total_w_dust) ## lazy again
                         for ibin in np.arange(6):
-                            dust_bins_all_models_obsmonths[suite_id][model_year][iobs][ibin].data
+                            dust_bins_all_models_obsmonths[suite_id][model_year][iobs][ibin]##.data
                         dust_bins_all_models_obsmonths[suite_id][model_year][iobs][0].rename('dust_bin1_number_concentration')
                         dust_bins_all_models_obsmonths[suite_id][model_year][iobs][1].rename('dust_bin2_number_concentration')
                         dust_bins_all_models_obsmonths[suite_id][model_year][iobs][2].rename('dust_bin3_number_concentration')
@@ -1277,7 +1291,7 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                 ## end of 'iobs' loop
             ## end 'model_years' loop
         ## end 'model_paths' loop
-    return(N_total_all_models_obsmonths,number_conc_cubes_all_models_obsmonths,diameters_all_models_obsmonths,N_total_w_dust_all_models_obsmonths,dust_bins_all_models_obsmonths)
+    return N_total_all_models_obsmonths,number_conc_cubes_all_models_obsmonths,diameters_all_models_obsmonths,N_total_w_dust_all_models_obsmonths,dust_bins_all_models_obsmonths
 
 
 
@@ -1291,10 +1305,10 @@ def add_number_bin(ibin,cube,ilev,ilat,ilon,bin_median_radii,bin_sigma_list,diam
     bin_radius=bin_median_radii[ibin]*1e-6
     bin_sigma=bin_sigma_list[ibin]
     diameter_local=bin_radius*2
-    number_local=cube.data[ilev,ilat,ilon]
+    number_local=cube.core_data()[ilev,ilat,ilon] ## realises one value, not entire .data structure
     pdf_local = lognormal_pdf(np.log(diameter_local*1e09), np.log(bin_sigma),diams)  # factor of 1e09 is to convert from m to nm
     dist = pdf_local*number_local
-    return(dist)
+    return dist
 
 
 def plot_number_bin(ibin,cube,ilev,ilat,ilon,bin_label,bin_median_radii,bin_sigma_list,diams,total_dist,bin_names_to_colors,bin_names):
@@ -1304,12 +1318,17 @@ def plot_number_bin(ibin,cube,ilev,ilat,ilon,bin_label,bin_median_radii,bin_sigm
     bin_radius=bin_median_radii[ibin]*1e-6
     bin_sigma=bin_sigma_list[ibin]
     diameter_local=bin_radius*2
-    number_local=cube.data[ilev,ilat,ilon]
+    number_local=cube.core_data()[ilev,ilat,ilon] ## realises one value, not entire .data structure
     pdf_local = lognormal_pdf(np.log(diameter_local*1e09), np.log(bin_sigma),diams)  # factor of 1e09 is to convert from m to nm
     dist = pdf_local*number_local
     bin_proportion= dist / total_dist *100
-    bin_proportion[np.where(dist < (np.max(total_dist) / 50))]=0 ## anything smaller than 2% contribution (in ANY bin) is masked
-    if np.max(bin_proportion)>10.: ## ignore anything less than 5% of the total (in ANY of the nbin size bins)
+    total_max = total_dist.max().compute() ## dask eager
+    threshold = total_max / 50.0
+    #bin_proportion[np.where(dist < total_dist.max().compute() / 50))]=0 ## anything smaller than 2% contribution (in ANY bin) is masked - dask not numpy
+    bin_proportion = dist / total_dist * 100.
+    bin_proportion = da.where(dist < threshold, 0.0, bin_proportion)
+    bin_proportion = bin_proportion.compute() ## dask eager throughout
+    if bin_proportion.max().compute() > 10.: ## ignore anything less than 5% of the total (in ANY of the nbin size bins)
         plt.fill_between(diams,0,dist,label=bin_label,alpha=0.5,color=bin_names_to_colors[bin_names[ibin]])
 
 
@@ -1378,8 +1397,8 @@ def plot_number_size_distribution(diameters_all_models_obsmonths_w_averaging, nu
         mode_names_to_colors = dict(zip(mode_names, mode_colors))
         #print('processing diameters and number concentrations for '+str(iobs)+' and '+model_name)
         diameter_cubes= diameters_all_models_obsmonths_w_averaging[suite_id][model_year][iobs]
-        total_dist = np.zeros((n_bins))  # the collective distribution of all modes
-        total_dist_w_dust= np.zeros((n_bins)) ## copy of above with additon dust bin data included
+        total_dist = da.zeros_like(n_bins)  # the collective distribution of all modes ## here here 
+        total_dist_w_dust= da.zeros_like(n_bins) ## copy of above with additon dust bin data included
         number_conc_cubes= number_conc_cubes_all_models_obsmonths_w_averaging[suite_id][model_year][iobs]
         if mode_setup==2 or mode_setup==10:
             N_bin_1=dust_bins_all_models_obsmonths_w_averaging[suite_id][model_year][iobs][0]
@@ -1389,26 +1408,30 @@ def plot_number_size_distribution(diameters_all_models_obsmonths_w_averaging, nu
             N_bin_5=dust_bins_all_models_obsmonths_w_averaging[suite_id][model_year][iobs][4]
             N_bin_6=dust_bins_all_models_obsmonths_w_averaging[suite_id][model_year][iobs][5]
         for imode,mode in enumerate(diameter_cubes): ## cube for each mode, references as labed in the diameter dictionary
-            diameter_local = diameter_cubes[mode][ilev,ilat,ilon]
-            number_local = number_conc_cubes[mode][ilev,ilat,ilon]
+            diameter_local = diameter_cubes[mode].core_data()[ilev,ilat,ilon]
+            number_local = number_conc_cubes[mode].core_data()[ilev,ilat,ilon]
             # Evaluate the mode in each diameter bin (slow step)
-            pdf_local = lognormal_pdf(np.log(diameter_local.data*1e09), np.log(mode_sigmas[mode]),diams)  # factor of 1e09 is to convert from m to nm
+            pdf_local = lognormal_pdf(np.log(diameter_local*1e09), np.log(mode_sigmas[mode]),diams)  # factor of 1e09 is to convert from m to nm
             # then multiply by the number of particles in the mode
-            dist = pdf_local*number_local.data
-            total_dist += dist  # add this mode to the total
-            total_dist_w_dust += dist  # add this mode to the total 
+            increment = (pdf_local * number_local).compute()  # explicitly compute and add this mode to the total
+            total_dist = total_dist + increment
+            total_dist_w_dust = total_dist_w_dust + increment
         if l_plot_modes: ## GLOMAP modes to be plotted
             for imode, mode in enumerate(diameter_cubes):
                 ## Only plot modes that are relatively large compared to total (across all bins)
-                diameter_local = diameter_cubes[mode][ilev,ilat,ilon]
-                number_local = number_conc_cubes[mode][ilev,ilat,ilon]
+                diameter_local = diameter_cubes[mode].core_data()[ilev,ilat,ilon]
+                number_local = number_conc_cubes[mode].core_data()[ilev,ilat,ilon]
                 # Evaluate the mode in each diameter bin (slow step)
-                pdf_local = lognormal_pdf(np.log(diameter_local.data*1e09), np.log(mode_sigmas[mode]),diams)  # factor of 1e09 is to convert from m to nm
+                pdf_local = lognormal_pdf(np.log(diameter_local*1e09), np.log(mode_sigmas[mode]),diams)  # factor of 1e09 is to convert from m to nm
                 # then multiply by the number of particles in the mode
-                dist = pdf_local*number_local.data
-                mode_proportion= dist / total_dist *100
-                mode_proportion[np.where(dist < (np.max(total_dist) / 50))]=0 ## anything smaller than 2% contribution (in ANY bin) is masked
-                if np.max(mode_proportion)>10.: ## ignore anything less than 5% of the total (in ANY of the nbin size bins)
+                dist = pdf_local * number_local
+                total_max = total_dist.max().compute()
+                threshold = total_max / 50.0
+                mode_proportion = dist / total_dist *100
+                mode_proportion = da.where(dist < threshold, 0.0, mode_proportion)
+                mode_proportion = mode_proportion.compute() ## dask eager
+                #mode_proportion[np.where(dist < total_dist.max().compute() / 50))]=0 ## anything smaller than 2% contribution (in ANY bin) is masked
+                if mode_proportion.max().compute()>10.: ## ignore anything less than 5% of the total (in ANY of the nbin size bins)
                     plt.fill_between(diams,0,dist,label=mode,alpha=0.5,color=mode_names_to_colors[mode])
         # end for plot_modes
         if mode_setup==2 or mode_setup==10:
@@ -1428,10 +1451,13 @@ def plot_number_size_distribution(diameters_all_models_obsmonths_w_averaging, nu
         # Plot the *total* including dust only
         #plt.plot(diams,total_dist,label='Total '+model_version_text+'\n('+suite_id+' '+model_year+' '+free_or_nudged_text+')' ,color=model_colors[imodel])
         ## Only plot dust total if makes significant contribution to total
-        dust_max= np.max(total_dist_w_dust)
-        dust_difference= total_dist_w_dust - total_dist
-        dust_proportion= dust_difference / total_dist *100
-        dust_proportion[np.where(dust_difference < (dust_max/20))]=0 ## anything smaller than 5% contribution to total is masked
+        dust_max = total_dist_w_dust.max().compute() ## now dask
+        dust_difference = total_dist_w_dust - total_dist
+        dust_proportion = dust_difference / total_dist *100
+        dust_threshold = dust_max / 20.
+        dust_proportion = da.where(dust_difference < dust_threshold, 0.0, dust_proportion)
+        dust_proportion = dust_proportion.compute() ## dask eager
+        #dust_proportion[np.where(dust_difference < (dust_max/20))] = 0 ## anything smaller than 5% contribution to total is masked
         #if np.max(dust_proportion)>0:
         if model_year[0:4]==model_year[5:9] and len(model_year)==9: ## avoid duplication in single-year single-model case
             model_year_title=model_year[0:4]
