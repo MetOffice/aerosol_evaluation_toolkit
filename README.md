@@ -24,12 +24,13 @@ GASSP dataset has high concentration of observational data in some years (e.g. 2
 
 ## Observation data:
 All observation data files have been processed from freely available sources and include metadata and filenames that direct
-users towards data providers. Data providers should be cited in any publications where results are significantly dependent on original data
+users towards data providers. Data providers should be cited in any publications where results are significantly dependent on original data - ideally
+all data providers in metadata of each file should be cited, even if only in a publication Appendix.
 
 ## Protocols for using this repository:
 Callobrators will have read access to the repository
 If, as a collaborator, you are interested in helping improve the evaluation toolkit, 
-please take a *fork* of the main branch, make your own branches for distinct changes if you plan to edit/add filesof that fork
+please take a *fork* of the main branch, make your own branches for distinct changes if you plan to edit/add files of that fork
 then make a *pull request* for changes useful to others.  Any changes will be reviewed and included by repository admin.
 
 Please retain data structure preferences (nested dictionaries for model data, pandas dataframes for observational data, etc.)
@@ -68,7 +69,7 @@ controls the aerosol evaluation toolkit. This script creates and submits a slurm
 
 *github\_root_path/DRIVER\_aerosol\_evalution\_toolkit_jasmin.sh* for Jasmin
 *github\_root_path/DRIVER\_aerosol\_evalution\_toolkit_azure_spice.sh* for Azure Spice
-
+*github\_root_path/DRIVER\_aerosol\_evalution\_toolkit_azure_spice_array.sh* for expedient workflow on Azure Spice
 
 Multiple aerosol evaluation options exist and this will grow over time:
 

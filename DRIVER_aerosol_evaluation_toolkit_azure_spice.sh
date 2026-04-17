@@ -4,8 +4,6 @@
 ## to run on command line
 ## /.DRIVER_aerosol_evaluation_toolkit_jasmin.sh $1
 ## $0 is script name (DRIVER_aerosol_evaluation_toolkit_jasmin.sh)
-## where $1==0==(create and submit a slurm batch script)
-## $1==1==(run from command line - used in testing)
 
 ## __init__.py files in each directory maintain the package organization
 
@@ -15,7 +13,8 @@ cd $( dirname -- "$0"; ) # changes to the directory of where the script is locat
 ## python3 imposed limits on moving above working directory within code base, hence use of soft, symbolic links
 
 FILE=namelist_aerosol_evaluation_toolkit_symbolic_link.py
-sbatch_filename=aerosol_evaluation_toolkit_example_azure_all_code
+sbatch_filename_1=aerosol_evaluation_toolkit_example_azure_all_code_1
+sbatch_filename_2=aerosol_evaluation_toolkit_example_azure_all_code_2
 cd namelists
 
 if [ -f "$FILE" ]; then
@@ -30,27 +29,26 @@ fi
 
 cd ../../  # Need to be external to github_root_path so relative path imports work as intended
 
-## choose command line (testing) or slurm batch (recommended)
-## $1, $2, etc. are the 1st and 2nd, etc. arguments passed to function from command line
 
-if [[ $1 -eq 0 ]]; then ## create sbatch file and submit - user to check .sbatch filename throughout
-    #Submit to the slurm queue using sbatch. First cat the details below (up to EOF1) into a new file 
-    work_dir=queue_logs_aerosol_evaluation/ # put logs from SLURM queue into a specific folder - user can rename but should be external to github_root_path
-    mkdir -p $work_dir
-    echo sbatch job .o and .e files will appear in $work_dir directory.
-    if [[ $HOSTNAME = *"cazldf"* ]]; then
-        echo 'Running on Azure Spice machine' $HOSTNAME
-    fi
-    #See here for Spice Slurm documentation :- http://fcm1/projects/metomi/wiki/SPICE/UserGuide
-    #The folowing line causes everything after it, up to EOF1, to be put into the specified file, in its exact form
-    cat > $work_dir/$sbatch_filename.sbatch << EOF1  ## name of script to be altrered here and below # FUTURE CONSIDERATION:- Additional functions can be added below, or in serperate scripts to run in parallel -- FIRST LINE OF FILE TO BE #!/bin/bash
+#Submit to the slurm queue using sbatch. First cat the details below (up to EOF1) into a new file 
+work_dir=queue_logs_aerosol_evaluation/ # put logs from SLURM queue into a specific folder - user can rename but should be external to github_root_path
+mkdir -p $work_dir
+echo sbatch job .o and .e files will appear in $work_dir directory.
+if [[ $HOSTNAME = *"cazldf"* ]]; then
+    echo 'Running on Azure Spice machine' $HOSTNAME
+fi
+
+#See here for Spice Slurm documentation :- http://fcm1/projects/metomi/wiki/SPICE/UserGuide
+## note - removed from below script #SBATCH --qos=normal and replaced with #SBATCH --partition=cpu-long
+#The folowing line causes everything after it, up to EOF1, to be put into the specified file, in its exact form
+cat > $work_dir/$sbatch_filename_1.sbatch << EOF1  ## name of script to be altrered here and below
 #!/bin/bash
-#SBATCH --job-name=$sbatch_filename
+#SBATCH --job-name=$sbatch_filename_1
 #SBATCH --qos=normal
-#SBATCH --time=5:50:00
-#SBATCH --mem=248000
-#SBATCH --output=$work_dir/%x.o
-#SBATCH --error=$work_dir/%x.e
+#SBATCH --time=5:59:00
+#SBATCH --mem=350000
+#SBATCH --output=$work_dir/%x_1.o
+#SBATCH --error=$work_dir/%x_1.e
 #SBATCH --export=NONE
 
 #set -o noglob #Prevents expansion of wildcards in PYARGS (e.g. *.nc which expands to include all .nc files in the calling directory). N.B. - this has to be below the sbatch commands, or the sbatch commands do not work.
@@ -60,38 +58,53 @@ module load scitools/default-current
 
 ## N.B. OC and BC scripts will exit if all models use i_mode_setup==11     
 
-##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
-##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2
+python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
+python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2
 python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_EMEP_CASTNET_map $2
-##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
-##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
-##python -m aerosol_evaluation_toolkit.evaluation_functions.plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter $2
-##python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## -m runs script as a module, even though __init__.py indicates it is part of package
-
-##python -m aerosol_evaluation_toolkit.utilities.merge_pdfs $2
+python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
+python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
+python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_NO3_vs_GASSP_EMEP_CASTNET_map $2
+python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_NH4_vs_GASSP_EMEP_CASTNET_map $2
+python -m aerosol_evaluation_toolkit.evaluation_functions.plot_dust_conc_vs_Miami_map_seasonal_cycle_and_scatter $2
 
 EOF1
 
-sbatch $work_dir/$sbatch_filename.sbatch 
+sbatch $work_dir/$sbatch_filename_1.sbatch 
 
 echo N.B. Can use "squeue -u <USER>" to monitor the job. scancel to stop the job using the associated job_id
 echo N.B. aerosol_size_distribution script requires high-mem usage so must be run via slurm
 echo N.B. OC and BC scripts will fail if i_mode_setup==11
 
-elif [[ $1 -eq 1 ]]; then ## command line
+    cat > $work_dir/$sbatch_filename_2.sbatch << EOF1  ## name of script to be altrered here and below
+#!/bin/bash
+#SBATCH --job-name=$sbatch_filename_2
+#SBATCH --partition=
+#SBATCH --time=5:59:00
+#SBATCH --mem=390000
+#SBATCH --output=$work_dir/%x_2.o
+#SBATCH --error=$work_dir/%x_2.e
+#SBATCH --export=NONE
 
-    module load scitools/default-current
+#set -o noglob #Prevents expansion of wildcards in PYARGS (e.g. *.nc which expands to include all .nc files in the calling directory). N.B. - this has to be below the sbatch commands, or the sbatch commands do not work.
 
-    #Run the Python script directly on the interactive terminal
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2 
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_EMEP_CASTNET_map $2
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter $2
-    python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## additional functions follow or commented out. Currently no need for $2
-    python -m aerosol_evaluation_toolkit.utilities.merge_pdfs $2
+##/default-current evironment load and additional modules from environment file - note only updates env if creation fails (||)
+module load scitools/default-current
 
-else
-	echo ERROR - Queue option $1 Not supported.
-fi
+## N.B. OC and BC scripts will exit if all models use i_mode_setup==11     
+
+
+python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## -m runs script as a module, even though __init__.py indicates it is part of package
+
+python -m aerosol_evaluation_toolkit.utilities.merge_pdfs $2
+
+
+EOF1
+
+sbatch $work_dir/$sbatch_filename_2.sbatch 
+
+echo N.B. Can use "squeue -u <USER>" to monitor the job. scancel to stop the job using the associated job_id
+echo N.B. aerosol_size_distribution script requires high-mem usage so must be run via slurm
+echo N.B. OC and BC scripts will fail if i_mode_setup==11
+
+
+

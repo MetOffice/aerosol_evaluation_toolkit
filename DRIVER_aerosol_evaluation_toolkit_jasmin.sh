@@ -4,8 +4,7 @@
 ## to run on command line - ASSUMES USER IS LOGGED ONTO LOTUS2 SUBMISSION MACHINE
 ## /.DRIVER_aerosol_evaluation_toolkit_jasmin.sh $1
 ## $0 is script name (DRIVER_aerosol_evaluation_toolkit_jasmin.sh)
-## where $1==0==(create and submit a slurm batch script)
-## $1==1==(run from command line - used in testing)
+
 
 ## __init__.py files in each directory maintain the package organization
 
@@ -30,16 +29,13 @@ fi
 
 cd ../../  # Need to be external to github_root_path so relative path imports work as intended. 
 
-## choose command line (testing) or slurm batch (recommended)
-## $1, $2, etc. are the 1st and 2nd, etc. arguments passed to function from command line
 
-if [[ $1 -eq 0 ]]; then ## command line (testing)
-    #Submit to the slurm queue using sbatch. First cat the details below (up to EOF1) into a new file 
-    work_dir=queue_logs_aerosol_evaluation/ # put logs from SLURM queue into a specific folder - user can rename but should be external to github_root_path
-    mkdir -p $work_dir
-    echo sbatch job .o and .e files will appear in $work_dir directory.
-    #The folowing line causes everything after it, up to EOF1, to be put into the specified file, in its exact form
-    cat > $work_dir/$sbatch_filename.sbatch << EOF1  ##!/bin/bash on first line
+#Submit to the slurm queue using sbatch. First cat the details below (up to EOF1) into a new file 
+work_dir=queue_logs_aerosol_evaluation/ # put logs from SLURM queue into a specific folder - user can rename but should be external to github_root_path
+mkdir -p $work_dir
+echo sbatch job .o and .e files will appear in $work_dir directory.
+#The folowing line causes everything after it, up to EOF1, to be put into the specified file, in its exact form
+cat > $work_dir/$sbatch_filename.sbatch << EOF1  ##!/bin/bash on first line
 #!/bin/bash
 #SBATCH --job-name=$sbatch_filename
 #SBATCH --time=10:00:00
@@ -71,21 +67,6 @@ EOF1
 sbatch $work_dir/$sbatch_filename.sbatch 
 
 echo N.B. Can use "squeue -u <USER>" to monitor the job. scancel to stop the job using the associated job_id
-
-elif [[ $1 -eq 1 ]]; then ## slurm batch script (recommended)
-    #Run the Python script directly on the interactive terminal
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter $2
-    python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution $2 ## additional functions follow or commented out. Currently no need for $2
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_N_x_vs_GASSP_map $2
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_AOD_vs_AERONET_map $2    
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_SO4_vs_GASSP_EMEP_CASTNET_map $2
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_OC_vs_GASSP_map $2
-    python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_BC_vs_GASSP_map $2
-    python -m aerosol_evaluation_toolkit.utilities.merge_pdfs $2
-
-else
-	echo ERROR - Queue option $1 Not supported.
-fi
 
 
 
