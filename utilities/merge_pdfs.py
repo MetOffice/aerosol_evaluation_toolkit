@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 import subprocess ## this line and next for importing utilities into python directly
 import importlib.util
+import re
 
 
 def ensure_package(package):
@@ -78,7 +79,7 @@ def main():
             model_file_names_combined += '_AND_'+model_name_local+'_'+model_version_local
     plot_dir = root_plot_path+'/evaluation_figures/'+model_file_names_combined+'/'
     ## define patterns to search for - will compile all files with these strings in filenames into merged.pdf file
-    patterns = ["AOD", "CCN_3_", "CCN_30", "CCN_50", "NSD", "species_so4", "species_OC", "species_BC", "species_dust"]  # order matters
+    patterns = ["AOD", "N3_", "N30", "N50", "species_so4", "species_OC", "species_BC", "species_dust", "NSD", "species_no3", "species_nh4"]  # order matters
     filename_out = f"{plot_dir}/{filename_out_user}"
     if os.path.exists(filename_out):
         os.remove(filename_out)
@@ -118,19 +119,23 @@ def main():
             if pattern=='NSD':  
                 pattern_text='Aerosol number\n size distribution'
             elif pattern=='species_so4':  
-                pattern_text='Sulfate (SO4)\n mass concentration'
+                pattern_text='Sulfate (SO_4))\n mass concentration'
+            elif pattern=='species_no3':
+                pattern_text='Nitrate (NO_3)\n mass concentration'
+            elif pattern=='species_nh4':
+                pattern_text='Ammonium (NH_4)\n mass concentration'
             elif pattern=='species_OC':  
-                pattern_text='OC\n mass concentration'
+                pattern_text='Organic Carbon (OC)\n mass concentration'
             elif pattern=='species_BC':  
-                pattern_text='BC\n mass concentration'
+                pattern_text='Black Carbon (BC)\n mass concentration'
             elif pattern=='species_dust':  
                 pattern_text='Dust\n mass concentration'
-            elif pattern=='CCN_3_':  
-                pattern_text='CCN >= 3 nm\n number concentration'
-            elif pattern=='CCN_30':  
-                pattern_text='CCN >= 30 nm\n number concentration'
-            elif pattern=='CCN_50':  
-                pattern_text='CCN >= 50 nm\n number concentration'
+            elif pattern=='N3_':  
+                pattern_text='Aerosol >= 3 nm\n diameter (N_3)\n number concentration'
+            elif pattern=='N30':  
+                pattern_text='Aerosol >= 30 nm\n diameter (N_30)\n number concentration'
+            elif pattern=='N50':  
+                pattern_text='Aerosol >= 50 nm\n diameter (N_50)\n number concentration'
             elif pattern=='AOD':  
                 pattern_text='Aerosol Optical\n Depth (AOD)'
             else:
@@ -173,6 +178,13 @@ def create_title_page(text, filename):
         newpage.drawCentredString(width / 2.0, y_value, line)
         y_value -= line_height
     newpage.save()
+
+
+
+def text_subscripts_to_unicode(s):
+    subscript_map = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+    return re.sub(r"\$\s*([A-Za-z]+)_\{(\d+)\}\s*\$",lambda m: m.group(1) + m.group(2).translate(subscript_map),s)
+
 
 
 if __name__ == "__main__": #If called from the command line as a script then run the "main" function

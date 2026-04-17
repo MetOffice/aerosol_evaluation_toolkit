@@ -68,7 +68,7 @@ def main():
         error_file.write(f"\n ##################################################################################################### \n")
         error_file.write(f"\n Checking existence of atmospheric state STASH needed for plot_species_SO4_vs_GASSP_map.py \n")
         error_file.flush()  # <-- force write to disk now
-        function_name = "plot_species_SO4_vs_GASSP_map.py"
+        function_name = "plot_species_SO4_vs_GASSP_EMEP_CASTNET_map.py"
         stash_list=["m01s00i004","m01s00i010","m01s00i408"]
         stash_long_name_list = ["potential_temperature", "air_pressure", "specific_humidity"]
         error_message = f"Potential temperature, air pressure and specific humidity all needed to convert MMR to concentration ***{function_name}*** so do not use for "
@@ -92,19 +92,36 @@ def main():
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file) # note lists embedded here
             else: ## a model with i_mode_setup == 11
                 stash_exceptions_path_file.write(f"{suite_ids[imodel]} has i_mode_setup==11 (sol/insol) so has no OC/BC which means atmospheric state STASH won't be needed for {suite_ids[imodel]} in ***{function_name}***")
+    ## CHECK AIR DENSITY for NO3 and NH4
+    with open(stash_error_path_file, 'a') as error_file:
+        error_file.write(f"\n ##################################################################################################### \n")
+        error_file.write(f"\n Checking existence of atmospheric state STASH needed for plot_species_NO3_vs_GASSP_EMEP_CASTNET_map.py and plot_species_NH4_vs_GASSP_EMEP_CASTNET_map.py \n")
+        error_file.flush()  # <-- force write to disk now
+        function_name = "plot_species_NO3_vs_GASSP_EMEP_CASTNET_map.py and plot_species_NH4_vs_GASSP_EMEP_CASTNET_map.py"
+        for imodel, model_path in enumerate(model_paths):
+            mode_setup = mode_setups[imodel]
+            if mode_setup == '10' or mode_setup == '12': #### only mode setups to treat nitrate
+                stash_list=["m01s00i004","m01s00i010","m01s00i408"]
+                stash_long_name_list = ["potential_temperature", "air_pressure", "specific_humidity"]
+                error_message = f"Potential temperature, air pressure and specific humidity all needed to convert MMR to concentration ***{function_name}*** so do not use for "
+                for istash, stash in enumerate (stash_list):
+                    stash_long_name = stash_long_name_list[istash]
+                    error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file) # note lists embedded here
+            else: ## a model with i_mode_setup value not aligned to nitrate
+                stash_exceptions_path_file.write(f"{suite_ids[imodel]} has i_mode_setup!=10/12 so has no nitrate scheme which means atmospheric state STASH won't be needed for {suite_ids[imodel]} in ***{function_name}***")
     ## CHECK SO4 STASH
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
         error_file.write(f"\n Checking existence of MMR STASH needed for plot_species_SO4_vs_GASSP_map.py \n")
         error_file.flush()  # <-- force write to disk now
-        function_name = "plot_species_SO4_vs_GASSP_map.py"
+        function_name = "plot_species_SO4_vs_GASSP_EMEP_CASTNET_map.py"
         stash_list=["m01s34i102","m01s34i104","m01s34i108","m01s34i114"]
         stash_long_name_list = ["sulfuric_acid_in_soluble_nucleation", "sulfuric_acid_in_soluble_aitken", "sulfuric_acid_in_soluble_accumulation","sulfuric_acid_in_soluble_coarse"]
         error_message = f"All sulfuric acid mode concentrations are needed for ***{function_name}*** so do not use for "
         for istash, stash in enumerate (stash_list):
             stash_long_name = stash_long_name_list[istash]
             error_local = stash_check(model_paths, model_years, month_list, suite_ids, stash, stash_long_name, function_name, error_message, stash_error_path_file)
-    ## CHECK OC STASH - some i_mode_setup dependence, so model_paths, model_years will ahve to be altered for multiple calls
+    ## CHECK OC STASH - some i_mode_setup dependence, so model_paths, model_years structure altered from above for multiple calls
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
         error_file.write(f"\n Checking existence of MMR STASH needed for plot_species_OC_vs_GASSP_map.py \n")
@@ -114,14 +131,14 @@ def main():
             mode_setup = mode_setups[imodel]
             if mode_setup != '11': ###### all OC modes consistent for other mode setup values
                 stash_list=["m01s34i106","m01s34i110","m01s34i116","m01s34i121","m01s34i126"]
-                stash_long_name_list = ["particulate_organic_matter_in_soluble_aitken", "particulate_organic_matter_in_soluble_accumulation", "particulate_organic_matter_in_soluble_coarse", "particulate_organic_matter_in_insoluble_aitken", "particulate_organic_matter_in_soluble_nucleation"]
-                error_message = f"All BC mode concentrations are needed for ***{function_name}*** so do not use for "
+                stash_long_name_list = ["particulate_organic_matter_in_soluble_aitken", "particulate_organic_matter_in_soluble_accumulation", "particulate_organic_matter_in_soluble_coarse", "particulate_organic_matter_in_insoluble_aitken", "particulate_organic_matter_in_soluble_nucleation"] # note nuc_sol last
+                error_message = f"All OC mode concentrations are needed for ***{function_name}*** so do not use for "
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             else: ## a model with i_mode_setup == 11
                 stash_exceptions_path_file.write(f"{suite_ids[imodel]} has i_mode_setup==11 (sol/insol) so has no OC but ***{function_name}*** deals with this so can be run as normal - though if this is the only model, there is no benefit")
-    ## CHECK BC STASH - some i_mode_setup dependence, so model_paths, model_years will ahve to be altered for multiple calls
+    ## CHECK BC STASH - some i_mode_setup dependence
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
         error_file.write(f"\n Checking existence of MMR STASH needed for plot_species_BC_vs_GASSP_map.py \n")
@@ -132,12 +149,58 @@ def main():
             if mode_setup != '11': ###### all BC modes consistent for other mode setup values
                 stash_list=["m01s34i105","m01s34i109","m01s34i115","m01s34i120"]
                 stash_long_name_list = ["black_carbon_in_soluble_aitken", "black_carbon_in_soluble_accumulation", "black_carbon_in_soluble_coarse", "black_carbon_in_insoluble_aitken"]
-                error_message = f"All OC mode concentrations are needed for ***{function_name}*** so do not use for "
+                error_message = f"All BC mode concentrations are needed for ***{function_name}*** so do not use for "
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             else: ## a model with i_mode_setup == 11
                 stash_exceptions_path_file(f"{suite_ids[imodel]} has i_mode_setup==11 (sol/insol) so has no BC but ***{function_name}*** deals with this so can be run as normal - though if this is the only model, there is no benefit")
+    ## CHECK NO3 STASH - some i_mode_setup dependence
+    with open(stash_error_path_file, 'a') as error_file:
+        error_file.write(f"\n ##################################################################################################### \n")
+        error_file.write(f"\n Checking existence of MMR STASH needed for plot_species_NO3_vs_GASSP_map.py \n")
+        error_file.flush()  # <-- force write to disk now
+        function_name = "plot_species_NO3_vs_GASSP_EMEP_CASTNET_map.py"
+        for imodel, model_path in enumerate(model_paths):
+            mode_setup = mode_setups[imodel]
+            if mode_setup == '10' or mode_setup == '12': ###### mode setups with nitrate
+                stash_list=["m01s34i136"] ## check nuc_sol as not always written out and contributes little mass
+                stash_long_name_list = ["particulate_ammonium_nitrate_in_soluble_nucleation"]
+                error_message = f"Nucleation soluble NO3 mode concentrations not strictly needed for ***{function_name}*** but consider interpretation! "
+                for istash, stash in enumerate (stash_list):
+                    stash_long_name = stash_long_name_list[istash]
+                    error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
+                stash_list=["m01s34i137","m01s34i138","m01s34i139","m01s34i250", "m01s34i251"]
+                stash_long_name_list = ["particulate_ammonium_nitrate_in_soluble_aitken", "particulate_ammonium_nitrate_in_soluble_accumulation", "particulate_ammonium_nitrate_in_soluble_coarse", "particulate_inorganic_nitrate_in_soluble_accumulation", "particulate_inorganic_nitrate_in_soluble_coarse"]
+                error_message = f"All larger NO3 and NaNO3 mode concentrations are needed for ***{function_name}*** so do not use for "
+                for istash, stash in enumerate (stash_list):
+                    stash_long_name = stash_long_name_list[istash]
+                    error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
+            else: ## a model with i_mode_setup != 10 or 12
+                stash_exceptions_path_file.write(f"{suite_ids[imodel]} has i_mode_setup!=10 or 12 so has no nitrate scheme, so can be ignored")
+    ## CHECK NO3 STASH - some i_mode_setup dependence
+    with open(stash_error_path_file, 'a') as error_file:
+        error_file.write(f"\n ##################################################################################################### \n")
+        error_file.write(f"\n Checking existence of MMR STASH needed for plot_species_NH4_vs_GASSP_map.py \n")
+        error_file.flush()  # <-- force write to disk now
+        function_name = "plot_species_NH4_vs_GASSP_EMEP_CASTNET_map.py"
+        for imodel, model_path in enumerate(model_paths):
+            mode_setup = mode_setups[imodel]
+            if mode_setup == '10' or mode_setup == '12': ###### mode setups with nitrate
+                stash_list=["m01s34i132"] ## check nuc_sol as not always written out and contributes little mass
+                stash_long_name_list = ["particulate_ammonium_in_soluble_nucleation"] ## NH4 - particulate ammonium: component of ammonium nitrate with positive ions (inorganic)
+                error_message = f"Nucleation soluble NH4 mode concentrations not strictly needed for ***{function_name}*** but consider interpretation! "
+                for istash, stash in enumerate (stash_list):
+                    stash_long_name = stash_long_name_list[istash]
+                    error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
+                stash_list=["m01s34i133","m01s34i134","m01s34i135"]
+                stash_long_name_list = ["particulate_ammonium_in_soluble_aitken", "particulate_ammonium_in_soluble_accumulation", "particulate_ammonium_in_soluble_coarse"]
+                error_message = f"All NH4 larger mode concentrations are needed for ***{function_name}*** so do not use for "
+                for istash, stash in enumerate (stash_list):
+                    stash_long_name = stash_long_name_list[istash]
+                    error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
+            else: ## a model with i_mode_setup != 10 or 12
+                stash_exceptions_path_file.write(f"{suite_ids[imodel]} has i_mode_setup!=10 or 12 so has no nitrate scheme, so can be ignored")
     ## CHECK AOD STASH - some i_mode_setup dependence
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")

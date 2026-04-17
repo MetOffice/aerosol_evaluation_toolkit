@@ -93,9 +93,12 @@ def main():
     namelist_str = 'namelist_aerosol_evaluation_toolkit_symbolic_link' ## the soft, symbolic link - will remain unchanged by the user (.py omitted)
     (namelist_outputs) = read_namelist(work_dir,namelist_prefix_dir,namelist_str) ## Function local to aerosol_evaluation_toolkit, reads user-defined specifications 
     github_root_path = namelist_outputs['github_root_path'][0] ## location of github repository, used as base to locate observational data (from repository)
+    ## Need to retain copies of model_version and suite_ids for plot path and merging of figures, even where figures use subset of models due to mode_setup 
     model_version = namelist_outputs['model_version']  ## list of free text elements describing suite(s)
     model_paths = namelist_outputs['model_paths'] ## list of paths to model directories where monthly mean data stored (location of soft, symbolic links)
     suite_ids = namelist_outputs['suite_ids'] ## list of model suite-id names
+    model_version_complete = model_version.copy()
+    suite_ids_complete = suite_ids.copy()
     model_years = namelist_outputs['model_years'] ## list of list(s) of model years to be processed for each model
     observation_years = namelist_outputs['observation_years'] ## single list of observation years to be processed
     obs_type = 'station_data' ## hard-coded to remove namelist items
@@ -106,13 +109,6 @@ def main():
     extreme_variable_values_expected = 1 # used to adjust colorbar limits of model with obs overlaid 
     extreme_value_for_diffs = 2 ## 0==normal distribution of model-obs or model-model differences expected. 1==extremes likely, 2==extremes are problematic - Used to set colorbar limits
     seasonal_only = namelist_outputs['seasonal_only'][0] ## T/True/TRUE of other
-    for model_name_local,model_version_local in zip(suite_ids,model_version): ## all model names (all mode setups) used here for plot directory only
-        try:
-            model_file_names_combined_original
-        except:
-            model_file_names_combined_original = model_name_local+'_'+model_version_local
-        else:
-            model_file_names_combined_original += '_AND_'+model_name_local+'_'+model_version_local
     ## remove all solinsol models for this script - if no models remain, will skip all content
     print('\n Currently running plot_species_OC_vs_GASSP_map.py \n')
     mode_setups = namelist_outputs['i_mode_setup'] ## indices matching i_mode_setup - used to remove model from figures if solinsol (i_mode_setup==11)
@@ -139,13 +135,21 @@ def main():
     if isinstance(target_cube, iris.cube.CubeList): ## just want the target cube
         target_cube = target_cube[0]
     ## years associated with a) model output and b) observational data, and user-defined free-text, used to define directory and pdf file names
-    for model_name_local,model_version_local in zip(suite_ids,model_version): ## this version used for filenames
+    ## 2 versions of file name combinations retained here because potentially using a subset based on i_mode_setup values
+    for model_name_local,model_version_local in zip(suite_ids,model_version): ## all model names (all mode setups) used here for plot directory only
         try:
             model_file_names_combined
         except:
             model_file_names_combined = model_name_local+'_'+model_version_local
         else:
             model_file_names_combined += '_AND_'+model_name_local+'_'+model_version_local
+    for model_name_local,model_version_local in zip(suite_ids_complete,model_version_complete):
+        try:
+            model_file_names_combined_complete
+        except:
+            model_file_names_combined_complete = model_name_local+'_'+model_version_local
+        else:
+            model_file_names_combined_complete += '_AND_'+model_name_local+'_'+model_version_local
     nobs_years = len(observation_years) ## may be ignored depending on comparison_type
     if nobs_years > 1:
         obs_file_str = observation_years[0]+'_'+observation_years[-1] ## Text spans the year range - all files in same folder created using obs_year_str
@@ -222,7 +226,7 @@ def main():
     ## -- stored in pandas dataframes
     ####################################################################################
     if comparison_type!='model_model': ## skip if only performing model_to_model comparisons
-        plot_dir = root_plot_path+'/evaluation_figures/'+model_file_names_combined_original+'/' #obs_'+obs_file_str+'_vs_models_'+model_file_str+'/'
+        plot_dir = root_plot_path+'/evaluation_figures/'+model_file_names_combined_complete+'/' #obs_'+obs_file_str+'_vs_models_'+model_file_str+'/'
         if not os.path.exists(plot_dir):
             make_path(plot_dir) ## only tries to make path  -- passes if exception raised due to prior, otherwise makes as needed
         obs_data_directory = github_root_path+'/aerosol_evaluation_toolkit/observation_data/GASSP_data/species_conc/org_conc/' ## GASSP data - stations / ship over 1992 to 2014
@@ -399,7 +403,7 @@ def main():
     ###################################################
     if comparison_type != 'model_obs' and nmodels>1: ## skip if no interest in model-to-model comparisons
         extreme_variable_differences_expected = 0 ## This may change b/w variables, but 0 for AOD, 0 for Nd
-        plot_dir = root_plot_path+'/evaluation_figures/'+model_file_names_combined_original+'/'#+model_file_str+'/'
+        plot_dir = root_plot_path+'/evaluation_figures/'+model_file_names_combined_complete+'/'#+model_file_str+'/'
         if not os.path.exists(plot_dir):
             make_path(plot_dir)
         ## Enforce model average across years

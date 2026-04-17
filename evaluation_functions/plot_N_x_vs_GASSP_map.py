@@ -138,7 +138,6 @@ def main():
     model_file_str= get_model_year_str(model_years,nmodels)
     ## var_cube_names have to be exact -- will only apply if matches the diagnostic calculated in stash
     var_cube_names=['number_concentration_of_particles_larger_than_diameter_3_nm','number_concentration_of_particles_larger_than_diameter_30_nm','number_concentration_of_particles_larger_than_diameter_50_nm']
-    var_list=['N_3','N_30','N_50'] ## all created simultaneously (if do not yet exist) to avoide duplication of processing number size distribution data. Plotted distinctly
     var_units='cm-3'
     var_units_text="$(cm^{-3})$"
     var_units_text_no_brackets = "$cm^{-3}$"
@@ -401,7 +400,7 @@ def main():
         ## model_vs_obs
         ## CCN_3
         ##################################################
-        var_local='CCN_3'
+        var_local='N3'
         obs_source='GASSP'
         filename_out= plot_dir+var_local+'_'+obs_source+'_'+obs_file_str+'_vs_'+model_file_names_combined+'_'+model_file_str+'.pdf'
         if os.path.exists(filename_out):
@@ -417,13 +416,13 @@ def main():
             for year, month_season_dictionaries in year_dictionaries.items():
                 ## (CCN_3 month_part1) map with obervations overlaid
                 month_season_list=month_list[0:6] ## part1
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_3_all_models_months_averaged_years,SNMB_month_part1_CCN_3,RMSE_month_part1_CCN_3,pearson_month_part1_CCN_3,'CCN 3 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_3_month_part1,obs_ilon_list_CCN_3_month_part1,obs_subsets_CCN_3_month_part1,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_3_all_models_months_averaged_years,SNMB_month_part1_CCN_3,RMSE_month_part1_CCN_3,pearson_month_part1_CCN_3,'$N_{3}$ ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_3_month_part1,obs_ilon_list_CCN_3_month_part1,obs_subsets_CCN_3_month_part1,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_3,cmap_month_CCN_3,var_units_text_no_brackets,l_sci_format_month,suggested_var_dp)
                 if seasonal_only not in ('T', 'True', 'TRUE'):
                     plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_3_month_part1,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0) ## 0 for l_float so doesn't use float_dp_list functionality
                 ## (CCN_3 month_part1) bias maps w/ proportion of model years spanned by observations overlaid
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_3,cmap_month_CCN_3,var_units_text,l_sci_format_month,suggested_var_dp) ## only needed for cbar_units list w/out brackets
-                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'CCN 3 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp) 
+                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'$N_{3}$',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp) 
                 ## levels need to be rounded to 2 sf, then integers
                 levels_list_revised=[]
                 for ilist,level_list in enumerate(levels_list):
@@ -434,13 +433,13 @@ def main():
                     plot_3x2_map_obs_diff(pdf,obs_ilat_list_CCN_3_month_part1,obs_ilon_list_CCN_3_month_part1,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
                 ## (CCN_3 month part2) map w/ observation overlay
                 month_season_list=month_list[6:12] ## part2
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_3_all_models_months_averaged_years,SNMB_month_part2_CCN_3,RMSE_month_part2_CCN_3,pearson_month_part2_CCN_3,'CCN 3 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_3_month_part2,obs_ilon_list_CCN_3_month_part2,obs_subsets_CCN_3_month_part2,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_3_all_models_months_averaged_years,SNMB_month_part2_CCN_3,RMSE_month_part2_CCN_3,pearson_month_part2_CCN_3,'$N_{3}$ ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_3_month_part2,obs_ilon_list_CCN_3_month_part2,obs_subsets_CCN_3_month_part2,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_3,cmap_month_CCN_3,var_units_text_no_brackets,l_sci_format_month,suggested_var_dp)
                 if seasonal_only not in ('T', 'True', 'TRUE'):
                     plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_3_month_part2,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
                 ## (CCN_3 month_part2) bias maps w/ proportion of model years spanned by observations overlaid
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_3,cmap_month_CCN_3,var_units_text,l_sci_format_month,suggested_var_dp)
-                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'CCN 3 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
+                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'$N_{3}$',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
                 levels_list_revised=[]
                 for ilist,level_list in enumerate(levels_list):
@@ -451,7 +450,7 @@ def main():
                     plot_3x2_map_obs_diff(pdf,obs_ilat_list_CCN_3_month_part2,obs_ilon_list_CCN_3_month_part2,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
                 ## (CCN_3 season and half-years) map w/ observation overlay
                 month_season_list=season_list
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_3_all_models_seasons_averaged_years,SNMB_season_CCN_3,RMSE_season_CCN_3,pearson_season_CCN_3,'CCN 3 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_3_season,obs_ilon_list_CCN_3_season,obs_subsets_CCN_3_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_3_all_models_seasons_averaged_years,SNMB_season_CCN_3,RMSE_season_CCN_3,pearson_season_CCN_3,'$N_{3}$ ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_3_season,obs_ilon_list_CCN_3_season,obs_subsets_CCN_3_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_3,colorbar_ticks_month6_CCN_3,cmap_season_CCN_3,cmap_month6_CCN_3,var_units_text_no_brackets,var_units_text_no_brackets,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
                 if seasonal_only not in ('T', 'True', 'TRUE'):
                     plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_3_season,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
@@ -459,7 +458,7 @@ def main():
                     plot_3x2_map_obs_overlay_blanks(pdf,obs_subsets_CCN_3_season,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
                 ## (CCN_3 season and half-year) bias maps w/ proportion of model years spanned by observations overlaid
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_3,colorbar_ticks_month6_CCN_3,cmap_season_CCN_3,cmap_month6_CCN_3,var_units_text,var_units_text_no_brackets,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
-                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_distinct_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_season,l_sci_format_season,'CCN 3 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp,suggested_var_dp)
+                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_distinct_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_season,l_sci_format_season,'$N_{3}$',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
                 levels_list_revised=[]
                 for ilist,level_list in enumerate(levels_list):
@@ -474,7 +473,7 @@ def main():
         ##################################
         ## model_vs_obs CCN_30
         ##################################
-        var_local='CCN_30'
+        var_local='N30'
         obs_source='GASSP'
         filename_out= plot_dir+var_local+'_'+obs_source+'_'+obs_file_str+'_vs_'+model_file_names_combined+'_'+model_file_str+'.pdf'
         if os.path.exists(filename_out):
@@ -490,13 +489,13 @@ def main():
             for year, month_season_dictionaries in year_dictionaries.items():
                 ## (CCN_30 month_part1) map with obervations overlaid
                 month_season_list=month_list[0:6] ## part1
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_30_all_models_months_averaged_years,SNMB_month_part1_CCN_30,RMSE_month_part1_CCN_30,pearson_month_part1_CCN_30,'CCN 30 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_30_month_part1,obs_ilon_list_CCN_30_month_part1,obs_subsets_CCN_30_month_part1,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_30_all_models_months_averaged_years,SNMB_month_part1_CCN_30,RMSE_month_part1_CCN_30,pearson_month_part1_CCN_30,'$N_{30}$ ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_30_month_part1,obs_ilon_list_CCN_30_month_part1,obs_subsets_CCN_30_month_part1,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_30,cmap_month_CCN_30,var_units_text_no_brackets,l_sci_format_month,suggested_var_dp)
                 if seasonal_only not in ('T', 'True', 'TRUE'):
                     plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_30_month_part1,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0) ## 0 for l_float
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_30,cmap_month_CCN_30,var_units_text,l_sci_format_month,suggested_var_dp)
                 ## (CCN_30 month_part1) bias maps w/ proportion of model years spanned by observations overlaid
-                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'CCN 30 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
+                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'$N_{30}$',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
                 levels_list_revised=[]
                 for ilist,level_list in enumerate(levels_list):
@@ -507,13 +506,13 @@ def main():
                     plot_3x2_map_obs_diff(pdf,obs_ilat_list_CCN_30_month_part1,obs_ilon_list_CCN_30_month_part1,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
                 ## (CCN_30 month part2) map w/ observation overlay
                 month_season_list=month_list[6:12] ## part2
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_30_all_models_months_averaged_years,SNMB_month_part2_CCN_30,RMSE_month_part2_CCN_30,pearson_month_part2_CCN_30,'CCN 30 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_30_month_part2,obs_ilon_list_CCN_30_month_part2,obs_subsets_CCN_30_month_part2,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_30_all_models_months_averaged_years,SNMB_month_part2_CCN_30,RMSE_month_part2_CCN_30,pearson_month_part2_CCN_30,'$N_{30}$ ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_30_month_part2,obs_ilon_list_CCN_30_month_part2,obs_subsets_CCN_30_month_part2,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_30,cmap_month_CCN_30,var_units_text_no_brackets,l_sci_format_month,suggested_var_dp)
                 if seasonal_only not in ('T', 'True', 'TRUE'):
                     plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_30_month_part2,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_30,cmap_month_CCN_30,var_units_text,l_sci_format_month,suggested_var_dp)
                 ## (CCN_30 month_part2) bias maps w/ proportion of model years spanned by observations overlaid
-                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'CCN 30 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
+                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'$N_{30}$',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
                 levels_list_revised=[]
                 for ilist,level_list in enumerate(levels_list):
@@ -524,7 +523,7 @@ def main():
                     plot_3x2_map_obs_diff(pdf,obs_ilat_list_CCN_30_month_part2,obs_ilon_list_CCN_30_month_part2,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
                 ## (CCN_30 season and half-years) map w/ observation overlay
                 month_season_list=season_list
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_30_all_models_seasons_averaged_years,SNMB_season_CCN_30,RMSE_season_CCN_30,pearson_season_CCN_30,'CCN 30 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_30_season,obs_ilon_list_CCN_30_season,obs_subsets_CCN_30_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_30_all_models_seasons_averaged_years,SNMB_season_CCN_30,RMSE_season_CCN_30,pearson_season_CCN_30,'$N_{30}$ ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_30_season,obs_ilon_list_CCN_30_season,obs_subsets_CCN_30_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_30,colorbar_ticks_month6_CCN_30,cmap_season_CCN_30,cmap_month6_CCN_30,var_units_text_no_brackets,var_units_text_no_brackets,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
                 if seasonal_only not in ('T', 'True', 'TRUE'):
                     plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_30_season,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
@@ -532,7 +531,7 @@ def main():
                     plot_3x2_map_obs_overlay_blanks(pdf,obs_subsets_CCN_30_season,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_30,colorbar_ticks_month6_CCN_30,cmap_season_CCN_30,cmap_month6_CCN_30,var_units_text_no_brackets,var_units_text,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
                 ## (CCN_30 season and half-year) bias maps w/ proportion of model years spanned by observations overlaid
-                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_distinct_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_season,l_sci_format_season,'CCN 30 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp,suggested_var_dp)
+                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_distinct_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_season,l_sci_format_season,'$N_{30}$',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
                 levels_list_revised=[]
                 for ilist,level_list in enumerate(levels_list):
@@ -547,7 +546,7 @@ def main():
         ##################################
         ## model_vs_obs CCN_50
         ##################################
-        var_local='CCN_50'
+        var_local='N50'
         obs_source='GASSP'
         filename_out= plot_dir+var_local+'_'+obs_source+'_'+obs_file_str+'_vs_'+model_file_names_combined+'_'+model_file_str+'.pdf'
         if os.path.exists(filename_out):
@@ -563,13 +562,13 @@ def main():
             for year, month_season_dictionaries in year_dictionaries.items():
                 ## (CCN_50 month_part1) map with obervations overlaid
                 month_season_list=month_list[0:6] ## part1
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_50_all_models_months_averaged_years,SNMB_month_part1_CCN_50,RMSE_month_part1_CCN_50,pearson_month_part1_CCN_50,'CCN 50 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_50_month_part1,obs_ilon_list_CCN_50_month_part1,obs_subsets_CCN_50_month_part1,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_50_all_models_months_averaged_years,SNMB_month_part1_CCN_50,RMSE_month_part1_CCN_50,pearson_month_part1_CCN_50,'$N_{50}$ ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_50_month_part1,obs_ilon_list_CCN_50_month_part1,obs_subsets_CCN_50_month_part1,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_50,cmap_month_CCN_50,var_units_text_no_brackets,l_sci_format_month,suggested_var_dp)
                 if seasonal_only not in ('T', 'True', 'TRUE'):
                     plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_50_month_part1,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0) ## 0 for l_float
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_50,cmap_month_CCN_50,var_units_text,l_sci_format_month,suggested_var_dp)
                 ## (CCN_50 month_part1) bias maps w/ proportion of model years spanned by observations overlaid
-                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'CCN 50 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
+                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'$N_{50}$',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
                 levels_list_revised=[]
                 for ilist,level_list in enumerate(levels_list):
@@ -580,13 +579,13 @@ def main():
                     plot_3x2_map_obs_diff(pdf,obs_ilat_list_CCN_50_month_part1,obs_ilon_list_CCN_50_month_part1,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
                 ## (CCN_50 month part2) map w/ observation overlay
                 month_season_list=month_list[6:12] ## part2
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_50_all_models_months_averaged_years,SNMB_month_part2_CCN_50,RMSE_month_part2_CCN_50,pearson_month_part2_CCN_50,'CCN 50 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_50_month_part2,obs_ilon_list_CCN_50_month_part2,obs_subsets_CCN_50_month_part2,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_50_all_models_months_averaged_years,SNMB_month_part2_CCN_50,RMSE_month_part2_CCN_50,pearson_month_part2_CCN_50,'$N_{50}$ ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_50_month_part2,obs_ilon_list_CCN_50_month_part2,obs_subsets_CCN_50_month_part2,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_50,cmap_month_CCN_50,var_units_text_no_brackets,l_sci_format_month,suggested_var_dp)
                 if seasonal_only not in ('T', 'True', 'TRUE'):
                     plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_50_month_part2,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_shared_cbar(colorbar_ticks_month_CCN_50,cmap_month_CCN_50,var_units_text,l_sci_format_month,suggested_var_dp)
                 ## (CCN_50 month_part2) bias maps w/ proportion of model years spanned by observations overlaid
-                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'CCN 50 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
+                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_shared_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_month,'$N_{50}$',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
                 levels_list_revised=[]
                 for ilist,level_list in enumerate(levels_list):
@@ -597,7 +596,7 @@ def main():
                     plot_3x2_map_obs_diff(pdf,obs_ilat_list_CCN_50_month_part2,obs_ilon_list_CCN_50_month_part2,obs_diff_list,obs_marker_list,title_list,levels_list_revised,cbar_units_list,cmap_list,l_sci_format_list,legend_text_list,legend_marker_list,lat_list,lon_list,float_dp_list,hspace_val_diff,0)
                 ## (CCN_50 season and half-years) map w/ observation overlay
                 month_season_list=season_list
-                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_50_all_models_seasons_averaged_years,SNMB_season_CCN_50,RMSE_season_CCN_50,pearson_season_CCN_50,'CCN 50 nm ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_50_season,obs_ilon_list_CCN_50_season,obs_subsets_CCN_50_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
+                cube_list, title_list,obs_diff_list,obs_marker_list = make_model_lists_w_obs_diffs(CCN_50_all_models_seasons_averaged_years,SNMB_season_CCN_50,RMSE_season_CCN_50,pearson_season_CCN_50,'$N_{50}$ ('+model+' '+suite_id_to_free_or_nudged_mapping[model]+' '+year+')',model,year,obs_ilat_list_CCN_50_season,obs_ilon_list_CCN_50_season,obs_subsets_CCN_50_season,value_to_marker_mapping,suite_id_to_free_or_nudged_mapping[model],month_season_list) ## lists of data cubes and sub-figure titles for plotting routine 
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_50,colorbar_ticks_month6_CCN_50,cmap_season_CCN_50,cmap_month6_CCN_50,var_units_text_no_brackets,var_units_text_no_brackets,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
                 if seasonal_only not in ('T', 'True', 'TRUE'):
                     plot_3x2_map_obs_overlay(pdf,obs_subsets_CCN_50_season,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
@@ -605,7 +604,7 @@ def main():
                     plot_3x2_map_obs_overlay_blanks(pdf,obs_subsets_CCN_50_season,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_overplot,0)
                 levels_list, cmap_list, cbar_units_list, l_sci_format_list, float_dp_list= prepare_overlay_plot_distinct_cbar(colorbar_ticks_season_CCN_50,colorbar_ticks_month6_CCN_50,cmap_season_CCN_50,cmap_month6_CCN_50,var_units_text,var_units_text_no_brackets,l_sci_format_season,l_sci_format_season,suggested_var_dp,suggested_var_dp)
                 ## (CCN_50 season and half-year) bias maps w/ proportion of model years spanned by observations overlaid
-                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_distinct_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_season,l_sci_format_season,'CCN 50 nm',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp,suggested_var_dp)
+                levels_list,cmap_list,l_sci_format_list,title_list,float_dp_list= prepare_bias_lists_distinct_cbar(obs_diff_list,10,extreme_value_for_diffs,l_sci_format_season,l_sci_format_season,'$N_{50}$',model,suite_id_to_free_or_nudged_mapping,year,title_list,suggested_var_dp,suggested_var_dp)
                 ## levels need to be rounded to 2 sf, then integers
                 levels_list_revised=[]
                 for ilist,level_list in enumerate(levels_list):
@@ -739,7 +738,7 @@ def main():
         ## multiple figures in distinct pdf for each CCN diameter
         #############################################################
         # CCN 3 nm
-        filename_out= plot_dir+'CCN_3_'+model_file_names_combined+'_'+model_file_str+'.pdf'
+        filename_out= plot_dir+'N3_'+model_file_names_combined+'_'+model_file_str+'.pdf'
         if os.path.exists(filename_out):
             os.remove(filename_out)
             print(f'Pre-existing {filename_out} removed, as will be recreated')
@@ -863,7 +862,7 @@ def main():
                     plot_3x2_map_model_differences_blanks(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_diff,l_float)  
         pdf.close()
         ## CCN 30 nm
-        filename_out= plot_dir+'CCN_30_'+model_file_names_combined+'_'+model_file_str+'.pdf'
+        filename_out= plot_dir+'N30_'+model_file_names_combined+'_'+model_file_str+'.pdf'
         if os.path.exists(filename_out):
             os.remove(filename_out)
             print(f'Pre-existing {filename_out} removed, as will be recreated')
@@ -978,7 +977,7 @@ def main():
                     plot_3x2_map_model_differences_blanks(pdf,cube_list,title_list,levels_list,cbar_units_list,cmap_list,l_reverse_lat_lon_shift,l_sci_format_list,lat_list,lon_list,float_dp_list,hspace_val_diff,l_float)  
         pdf.close()
         ## CCN 50 nm
-        filename_out= plot_dir+'CCN_50_'+model_file_names_combined+'_'+model_file_str+'.pdf'
+        filename_out= plot_dir+'N50_'+model_file_names_combined+'_'+model_file_str+'.pdf'
         if os.path.exists(filename_out):
             os.remove(filename_out)
             print(f'Pre-existing {filename_out} removed, as will be recreated')
