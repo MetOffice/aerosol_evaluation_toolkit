@@ -27,7 +27,12 @@ below:
 
 <!-- start-shortlog -->
  - Leighton Regayre (Met Office, UK)
- - Daniel Grosvenor (Met Office, UK)
+ - Daniel Grosvenor (pre-GitHub - Met Office, UK)
+ - Anthony Jones (pre-GitHub - Met Office, UK)
+ - Ross Herbert (pre-GitHub - Uni. Leeds, UK)
+ - Catherine Hardacre (pre-GitHub - whilst at Met Office; now at Uni. Canterbury, NZ)
+ - Kirsty Pringle (pre-GitHub - when at Uni. Leeds, now at Software Sustainability Institute, EPCC, Edinburgh)
+ - Jesus Vergara-Temprado (pre-GitHub - when at Uni. Leeds; last academic post ETH, Zurich)
 
 <!-- end-shortlog -->
 
