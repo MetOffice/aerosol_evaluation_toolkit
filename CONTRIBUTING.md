@@ -33,6 +33,7 @@ below:
  - Catherine Hardacre (pre-GitHub - processed EMEP and CASTNET data from the publically available repositories (see file metadata) whilst at Met Office; now at Uni. Canterbury, NZ)
  - Kirsty Pringle (pre-GitHub - when at Uni. Leeds, now at Software Sustainability Institute, EPCC, Edinburgh)
  - Jesus Vergara-Temprado (pre-GitHub - when at Uni. Leeds; last academic post ETH, Zurich)
+ - Ruth Price (pre-GitHub - when at Uni. Leeds, now at University of Grenoble Alpes, CNRS, Grenoble, France)
 
 <!-- end-shortlog -->
 
