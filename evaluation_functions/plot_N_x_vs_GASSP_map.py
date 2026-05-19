@@ -8,6 +8,8 @@
 ## GC5 evaluation highlighted model-obs discrepancies in Jan (N3:UK/US; N30; N50), Feb (N3: UK; N30; N50), Apr (N3: US/EU), Jun (N3: UK/US), Jul (N3: UK/US), 
 ## Sep (N3: US/China; N50: mixed), Oct (N3: UK/EU; N30: mixed), Nov (N3: UK/US; N30; N50: mixed), Dec (N3: UK; N30 && N50 Arctic low bias, North EU high bias)
 
+## optional N50 augmentation (l_N50_augment) with values derived from number size distribution data (some innacuracies introduced at the benefit of but greater spatial coverage)
+
 ################################################################################################################################
 ## FIGURES
 ##
@@ -107,6 +109,7 @@ def main():
     extreme_variable_values_expected = 1 # used to adjust colorbar limits of model with obs overlaid 
     extreme_value_for_diffs = 2 ## 0==normal distribution of model-obs or model-model differences expected. 1==extremes likely, 2==extremes are problematic - Used to set colorbar limits
     seasonal_only = namelist_outputs['seasonal_only'][0] ## T/True/TRUE of other
+    l_N50_augment = namelist_outputs['l_N50_augment'][0] ## T/True/TRUE of other
     mode_setups = namelist_outputs['i_mode_setup'] ## list of i_mode_setup indices
     dust_treatment_dictionary = dict(zip(['2','8','10','11','12'],['classic','mode','classic','solinsol','mode'])) ## for filename only
     print('\n Currently running plot_N_x_vs_GASSP_map.py \n')
@@ -251,9 +254,14 @@ def main():
         obs_month_part2_month_merged_list_CCN_30,obs_month_part2_value_merged_list_CCN_30,obs_month_part2_year_merged_list_CCN_30,obs_month_part2_ilat_merged_list_CCN_30,obs_month_part2_ilon_merged_list_CCN_30,obs_month_part2_ilev_merged_list_CCN_30=obs_array_data_subselection('/N30/N30_','_GASSP.nc',observation_years,obs_data_directory,'num',target_cube,month_list[6:12],lon_list,lat_list,month_season_mapping)
         obs_season_month_merged_list_CCN_30,obs_season_value_merged_list_CCN_30,obs_season_year_merged_list_CCN_30,obs_season_ilat_merged_list_CCN_30,obs_season_ilon_merged_list_CCN_30,obs_season_ilev_merged_list_CCN_30=obs_array_data_subselection('/N30/N30_','_GASSP.nc',observation_years,obs_data_directory,'num',target_cube,season_list,lon_list,lat_list,month_season_mapping)
         # CCN_50
-        obs_month_part1_month_merged_list_CCN_50,obs_month_part1_value_merged_list_CCN_50,obs_month_part1_year_merged_list_CCN_50,obs_month_part1_ilat_merged_list_CCN_50,obs_month_part1_ilon_merged_list_CCN_50,obs_month_part1_ilev_merged_list_CCN_50=obs_array_data_subselection('/N50/N50_','_GASSP.nc',observation_years,obs_data_directory,'num',target_cube,month_list[0:6],lon_list,lat_list,month_season_mapping)
-        obs_month_part2_month_merged_list_CCN_50,obs_month_part2_value_merged_list_CCN_50,obs_month_part2_year_merged_list_CCN_50,obs_month_part2_ilat_merged_list_CCN_50,obs_month_part2_ilon_merged_list_CCN_50,obs_month_part2_ilev_merged_list_CCN_50=obs_array_data_subselection('/N50/N50_','_GASSP.nc',observation_years,obs_data_directory,'num',target_cube,month_list[6:12],lon_list,lat_list,month_season_mapping)
-        obs_season_month_merged_list_CCN_50,obs_season_value_merged_list_CCN_50,obs_season_year_merged_list_CCN_50,obs_season_ilat_merged_list_CCN_50,obs_season_ilon_merged_list_CCN_50,obs_season_ilev_merged_list_CCN_50=obs_array_data_subselection('/N50/N50_','_GASSP.nc',observation_years,obs_data_directory,'num',target_cube,season_list,lon_list,lat_list,month_season_mapping)
+        if l_N50_augment=='T':
+            obs_month_part1_month_merged_list_CCN_50,obs_month_part1_value_merged_list_CCN_50,obs_month_part1_year_merged_list_CCN_50,obs_month_part1_ilat_merged_list_CCN_50,obs_month_part1_ilon_merged_list_CCN_50,obs_month_part1_ilev_merged_list_CCN_50=obs_array_data_subselection('/N50_augmented/N50_augmented_','_GASSP.nc',observation_years,obs_data_directory,'num',target_cube,month_list[0:6],lon_list,lat_list,month_season_mapping)
+            obs_month_part2_month_merged_list_CCN_50,obs_month_part2_value_merged_list_CCN_50,obs_month_part2_year_merged_list_CCN_50,obs_month_part2_ilat_merged_list_CCN_50,obs_month_part2_ilon_merged_list_CCN_50,obs_month_part2_ilev_merged_list_CCN_50=obs_array_data_subselection('/N50_augmented/N50_augmented_','_GASSP.nc',observation_years,obs_data_directory,'num',target_cube,month_list[6:12],lon_list,lat_list,month_season_mapping)
+            obs_season_month_merged_list_CCN_50,obs_season_value_merged_list_CCN_50,obs_season_year_merged_list_CCN_50,obs_season_ilat_merged_list_CCN_50,obs_season_ilon_merged_list_CCN_50,obs_season_ilev_merged_list_CCN_50=obs_array_data_subselection('/N50_augmented/N50_augmented_','_GASSP.nc',observation_years,obs_data_directory,'num',target_cube,season_list,lon_list,lat_list,month_season_mapping)
+        else: ## just use GASSP original N50 data (sparse)
+            obs_month_part1_month_merged_list_CCN_50,obs_month_part1_value_merged_list_CCN_50,obs_month_part1_year_merged_list_CCN_50,obs_month_part1_ilat_merged_list_CCN_50,obs_month_part1_ilon_merged_list_CCN_50,obs_month_part1_ilev_merged_list_CCN_50=obs_array_data_subselection('/N50/N50_','_GASSP.nc',observation_years,obs_data_directory,'num',target_cube,month_list[0:6],lon_list,lat_list,month_season_mapping)
+            obs_month_part2_month_merged_list_CCN_50,obs_month_part2_value_merged_list_CCN_50,obs_month_part2_year_merged_list_CCN_50,obs_month_part2_ilat_merged_list_CCN_50,obs_month_part2_ilon_merged_list_CCN_50,obs_month_part2_ilev_merged_list_CCN_50=obs_array_data_subselection('/N50/N50_','_GASSP.nc',observation_years,obs_data_directory,'num',target_cube,month_list[6:12],lon_list,lat_list,month_season_mapping)
+            obs_season_month_merged_list_CCN_50,obs_season_value_merged_list_CCN_50,obs_season_year_merged_list_CCN_50,obs_season_ilat_merged_list_CCN_50,obs_season_ilon_merged_list_CCN_50,obs_season_ilev_merged_list_CCN_50=obs_array_data_subselection('/N50/N50_','_GASSP.nc',observation_years,obs_data_directory,'num',target_cube,season_list,lon_list,lat_list,month_season_mapping)
         ## convert lists into a pandas dataframe for month_part1 / month_part2 / season for each of CCN_3 / CCN_30 / CCN_50
         ## CCN_3
         observations_all_years_CCN_3_month_part1 = {'year': obs_month_part1_year_merged_list_CCN_3, 'month_season': obs_month_part1_month_merged_list_CCN_3, 'ilat': obs_month_part1_ilat_merged_list_CCN_3, 'ilon': obs_month_part1_ilon_merged_list_CCN_3, 'ilev': obs_month_part1_ilev_merged_list_CCN_3, 'value': obs_month_part1_value_merged_list_CCN_3}
