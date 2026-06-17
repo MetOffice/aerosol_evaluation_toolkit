@@ -16,7 +16,7 @@ If absent, user will need to create soft, symbolic links for each variable with 
 ## Diagnostics:
 STASH diagnostic outputs from Met Office model required to make efficient use of the toolkit are summarised in *'Stash_requirements_csv.csv'*
 Original Excel spreadsheet availble from contact - Excel spreadsheet allows for additions and sorting
-Contains use case and i_mode_setup dependencies
+Contains use case and i_mode_setup dependencies - note the toolkit works on i_mode_setup values 2, 8, 10, 11, 12 (all options at Jun 2026)
 
 ## Recommendations:
 For model-obs comparisons, recommend using nudged simulations (at least to horizontal winds above around 2km) for a single year
@@ -28,14 +28,13 @@ users towards data providers. Data providers should be cited in any publications
 all data providers in metadata of each file should be cited, even if only in a publication Appendix.
 
 ## Protocols for using this repository:
-Callobrators will have read access to the repository
+Collobrators will have read access to the repository
 If, as a collaborator, you are interested in helping improve the evaluation toolkit, 
 please take a *fork* of the main branch, make your own branches for distinct changes if you plan to edit/add files of that fork
 then make a *pull request* for changes useful to others.  Any changes will be reviewed and included by repository admin.
 
 Please retain data structure preferences (nested dictionaries for model data, pandas dataframes for observational data, etc.)
 and please ensure any new functionality accomodates both *model\-model* and *model\-obs* applications (see 'The namelist file')
-
 
 
 ### **Aerosol evaluation toolkit as a package** (context of file structure)
@@ -73,9 +72,11 @@ controls the aerosol evaluation toolkit. This script creates and submits a slurm
 
 Multiple aerosol evaluation options exist and this will grow over time:
 
-- aerosol size distribution (compared to GASSP data)
+- aerosol size distribution (compared to GASSP data and multiple marine locations)
 - aerosol optical depth (380 nm and 1020 nm)
-- aerosol number concentration (N3, N30, N50)
+- aerosol near-surface number concentration (N3, N30, N50)
+- species near-surface concentrations (including nitrate)
+
 
 Choice of $1 options (command line argument) will indicate if evaluation runs from
 0==sbatch queue (recommended)
@@ -119,9 +120,9 @@ The following should be edited:
 - *free\_or\_nudged* (text used in figure titles due to its importance for interpretation of toolkit figures)
 - *l\_average\_obs\_years* (list of logicals that determine if observation data will be averaged across years \- may vary b/w model suite\-id and sometimes overwritten as needed (e.g. for aerosol size distribution, always plot against observations, though with less detail for model\-model)
 - *l\_average\_model\_years* (list of logicals to determine if model output will be averaged across years) \- again, may be overwritten as needed, but default used where appropriate
-- *dust\_treatment* (bin or modal dust \- toolkit works with both)
-- *seasonal_only* (T/F to indicate if figures should be seasonal mean only, or all months and seasons)
-
+- *i\_mode\_setup* (list of i_mode_setup values used in each suite)
+- *seasonal\_only* (T/F to indicate if figures should be seasonal mean only, or all months and seasons)
+- *l\_N50\_augment* (T/F to indicate choice to include N50 data processed from aerosol size distributions - non-GASSP source with reference in metadata)
 
 
 ### Parallel toolkit useage:
