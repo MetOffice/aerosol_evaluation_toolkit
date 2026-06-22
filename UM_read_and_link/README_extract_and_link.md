@@ -39,6 +39,7 @@ The atomic_access_multi.sh script runs the atomic_access_func.sh, looping over s
 The script is set up to extract all stash items needed by the aerosol evaluation toolkit.
 Users may not have written some stash items (*such as 38700, 38701 for revised CCN at 30 and 50 nm*)
 which have alternative calculation methods in the toolkit if needed.
+The file *pre_check_stash.py* can be run to identify missing stash items that may cause some toolkit scripts to fail, with suggested adjustments
 
 The file can be run from the command line using exactly 6 options (see step 4) but user may want to set up the script with hard-coded options
 

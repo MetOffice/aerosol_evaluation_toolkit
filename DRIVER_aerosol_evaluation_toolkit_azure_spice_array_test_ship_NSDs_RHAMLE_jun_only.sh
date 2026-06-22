@@ -1,0 +1,93 @@
+#!/bin/bash
+set -euo pipefail ## avoid submitting partial workflow
+
+## Driver script - reads user-specified fields from namelist (pointed at by soft symbolic link relative to github_root_path)
+## to run on command line and submit all tasks as an array for expedient figure production
+## merge_pdfs.py submited after other tasks complete, handled by slurm scheduler
+## /.DRIVER_aerosol_evaluation_toolkit_azure_spice_array.sh 
+## $0 is script name (DRIVER_aerosol_evaluation_toolkit_azure_spice_array.sh)
+
+## __init__.py files in each directory maintain the package organization
+
+cd $( dirname -- "$0"; ) # changes to the directory of where the script is located rather than where it was called from. So, can be called from anywhere and relative paths work
+
+## Make soft, symbolic link to namelist file target (which user will have copied from github_root_path/namelists/namelist_aerosol_evaluation_toolkit_EXAMPLE.py)
+## python3 imposed limits on moving above working directory within code base, hence use of soft, symbolic links
+
+FILE=namelist_aerosol_evaluation_toolkit_symbolic_link.py
+sbatch_filename=aerosol_evaluation_toolkit_ship_NSDs_test
+cd namelists
+
+if [ -f "$FILE" ]; then
+    rm -rf $FILE ## remove existing symbolic link
+    ln -s ../../namelists/namelist_aerosol_evaluation_toolkit_target.py  namelist_aerosol_evaluation_toolkit_symbolic_link.py ## link to 'target' symbolic file, 2 levels above namelist (immediately above github_root_path)
+else
+    ln -s ../../namelists/namelist_aerosol_evaluation_toolkit_target.py  namelist_aerosol_evaluation_toolkit_symbolic_link.py
+fi
+
+
+## Exit namelist folder and exit github_root_path
+
+cd ../../  # Need to be external to github_root_path so relative path imports work as intended
+
+
+#Submit to the slurm queue using sbatch. First cat the details below (up to EOF1) into a new file 
+work_dir=queue_logs_aerosol_evaluation/ # put logs from SLURM queue into a specific folder - user can rename but should be external to github_root_path
+mkdir -p ${work_dir}
+echo sbatch job .o and .e files will appear in ${work_dir} directory.
+if [[ $HOSTNAME = *"cazldf"* ]]; then
+    echo 'Running on Azure Spice machine' ${HOSTNAME}
+fi
+
+#See here for Spice Slurm documentation :- http://fcm1/projects/metomi/wiki/SPICE/UserGuide
+## note - removed from below script #SBATCH --qos=normal and replaced with #SBATCH --partition=cpu-long
+## removed #SBATCH --export=NONE to now inherit spice threading defaults
+#The folowing line causes everything after it, up to EOF1, to be put into the specified file, in its exact form
+# use 'EOF1' in 2nd part to prevent expanding $variables inside the EOF until submitted to slurm (i.e. not when compiling ./DRIVER_aerosol_evaluation_toolkit_azure_spice_array.sh)
+## but expansion necessary in first part
+{
+ cat <<EOF1 ## expansion necessary
+#!/bin/bash
+#SBATCH --job-name=${sbatch_filename}
+#SBATCH --qos=normal
+#SBATCH --time=5:59:00
+#SBATCH --mem=350000
+#SBATCH --output=${work_dir}/${sbatch_filename}_%A_%a.o
+#SBATCH --error=${work_dir}/${sbatch_filename}_%A_%a.e
+
+
+EOF1
+
+ cat <<'EOF1' ## expansion prohibited until compiling driver
+#set -o noglob #Prevents expansion of wildcards in PYARGS (e.g. *.nc which expands to include all .nc files in the calling directory). N.B. - this has to be below the sbatch commands, or the sbatch commands do not work.
+
+##/default-current evironment load and additional modules from environment file - note only updates env if creation fails (||)
+module purge
+module load scitools/default-current
+
+## assign task IDs automatically
+TASK_ID=${SLURM_ARRAY_TASK_ID:?This job must be submitted with --array}
+sleep $((SLURM_ARRAY_TASK_ID*30)) ## 30 second delay to prevent immediate access to identical file (prevention also in .py code)
+
+## N.B. OC and BC scripts will exit if all models use i_mode_setup==11   
+## -m runs script as a module, even though __init__.py indicates it is part of package
+## note - aerosol_size_distribution is the slowest code. In place 4 to maximise job flow rate and circumvent slurm throttling (sliding window)
+  
+case ${SLURM_ARRAY_TASK_ID} in
+ 0) python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution_ships_RHAMBLE_jun ;;
+
+esac
+
+EOF1
+} > "${work_dir}/${sbatch_filename}.sbatch"
+
+
+echo ${work_dir}/${sbatch_filename}.sbatch
+jid=$(sbatch --parsable --array=0-1%3 "${work_dir}/${sbatch_filename}.sbatch")
+jid=${jid%%;*} ## in case slurm returns "jobid;cluster"
+
+
+echo "all tasks submitted as job array - merge_pdfs.py will run after all tasks are complete (successful or otherwise)"
+echo "See ${work_dir} for slurm script and output"
+
+

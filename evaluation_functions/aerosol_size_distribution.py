@@ -823,7 +823,7 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                             print('Attempt to use i_mode_setup not aligned to evaluation toolkit for model: '+model_path+' or missing stash items')
                     #N_total_all_models_obsmonths[suite_id][model_year][iobs] = np.sum([cube for cube in number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs].values()])
                     N_conc_cube_list = iris.cube.CubeList(number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs].values())
-                    N_total_all_models_obsmonths[suite_id][model_year][iobs] = cube_list.sum() ## retains dask lazy loading benefits - metadata aware
+                    N_total_all_models_obsmonths[suite_id][model_year][iobs] = N_conc_cube_list.sum() ## retains dask lazy loading benefits - metadata aware
                     if mode_setup!=2 and mode_setup!=10: ## CLASSIC dust used for i_mode_setup 2/10
                         N_total_all_models_obsmonths[suite_id][model_year][iobs].long_name = 'total_aerosol_number_concentration'
                     else:
