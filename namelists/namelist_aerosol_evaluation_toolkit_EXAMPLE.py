@@ -12,7 +12,7 @@ def run_namelist():
     namelist_outputs['merged_figure_filename']=['merged.pdf'] ## all figures will be merged into this file within $root_plot_path/$suite_id(s combined)/ !! must be pdf
     namelist_outputs['model_version']=['GC5','CCN_diags'] ## model version text included in filenames and figure titles
     namelist_outputs['model_years']= [['2008'],['1989']] ## model years for each model in model_paths
-    namelist_outputs['observation_years']=['2004','2005''2006','2008','2009','2010','2011'] ## applies to observations only - will apply to all models, regardless of model years!
+    namelist_outputs['observation_years']=['2004','2005','2006','2008','2009','2010','2011'] ## applies to observations only - will apply to all models, regardless of model years!
     namelist_outputs['comparison_type']=['model_obs'] # Indicator of which type (of 3 cases) of comparison to make ['model_obs','model_model','model_model_obs']
     namelist_outputs['free_or_nudged']= ['free','free']# Recommendation for model-obs is nudged, but options built in for multi-year monthly mean calculations for free-running simulations
     namelist_outputs['l_average_obs_years']= [False,True] ## False/True for each model-obs comparison, overwritten as necessary
