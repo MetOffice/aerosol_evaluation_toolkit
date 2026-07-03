@@ -630,7 +630,7 @@ def calculate_station_error_metrics_all_models(obs_dataframe,model_dictionary): 
                 # Convert to numpy arrays for easy calculations
                 model_values = np.array(model_values)
                 obs_values = np.array(obs_values)
-                # Calculate SNMB for this year and month_season if there are valid data points
+                # Calculate symmetric normalised mean bias (SNMB) for this year and month_season if there are valid data points
                 if len(model_values) > 0 and len(obs_values) > 0:
                     # SNMB positive implies model overestimates - (normalization equalizes differences in low/high obs value comparisons)
                     snmb = np.sum(model_values - obs_values) / np.sum(model_values + obs_values) *100

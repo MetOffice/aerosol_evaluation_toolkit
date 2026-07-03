@@ -349,10 +349,10 @@ def main():
                         obs_nsd_16pc_sum= obs_dataframe.variables['nsd_16pc'][imonth,:]
                         obs_nsd_84pc_sum= obs_dataframe.variables['nsd_84pc'][imonth,:]
                         if obs_lon>0:
-                            lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon) ## any cube from model
+                            lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][obs_ilev,:],obs_lat,obs_lon) ## any cube from model
                             #dust_bins_all_models_obsmonths[suite_ids[0]][model_years[0][0]][iobs][0],obs_lat,obs_lon) ## any cube from model, but observations define the ilat, ilon pair - but has to have bin dust
                         else:
-                            lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon+360)
+                            lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][obs_ilev,:],obs_lat,obs_lon+360)
                             #dust_bins_all_models_obsmonths[suite_ids[0]][model_years[0][0]][iobs][0],obs_lat,obs_lon+360)
                         sum_index+=1
                     else: ## 2nd or further observations w/ same name/month combination
@@ -395,9 +395,9 @@ def main():
                 obs_lon=df_observations['lon'][iobs] ## actual longitude
                 obs_ilev=df_observations['ilev'][iobs] ## surface LEVEL for all stations
                 if obs_lon>0:
-                    lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon) ## any cube from model, but observations define the ilat, ilon pair
+                    lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][obs_ilev,:],obs_lat,obs_lon) ## any cube from model, but observations define the ilat, ilon pair
                 else:
-                    lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon+360)
+                    lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][obs_ilev,:],obs_lat,obs_lon+360)
                 ## Read dataframe nsd data and features
                 obs_dataframe= nd(obs_filename,'r',format='NETCDF4')
                 obs_dp_mid= obs_dataframe.variables['dp_mid'][:].data
@@ -444,9 +444,9 @@ def main():
                         obs_nsd_84pc_sum= obs_dataframe.variables['nsd_84pc'][imonth,:]
                         ## identify ilat/ilon/ilev(if needed)
                         if obs_lon>0:
-                            lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon) ## any cube from model, but observations define the ilat, ilon pair
+                            lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][obs_ilev,:],obs_lat,obs_lon) ## any cube from model, but observations define the ilat, ilon pair
                         else:
-                            lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon+360)
+                            lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][obs_ilev,:],obs_lat,obs_lon+360)
                         sum_index+=1
                     else: ## 2nd or further observations w/ same name/month combination
                         obs_year_str=obs_year_str+'_'+df_observations['year'][iobs]
@@ -504,9 +504,9 @@ def main():
                 obs_nsd_16pc= obs_dataframe.variables['nsd_16pc'][imonth,:]
                 obs_nsd_84pc= obs_dataframe.variables['nsd_84pc'][imonth,:]
                 if obs_lon>0:
-                    lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon) ## any cube from model, but observations define the ilat, ilon pair
+                    lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][obs_ilev,:],obs_lat,obs_lon) ## any cube from model, but observations define the ilat, ilon pair
                 else:
-                    lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon+360)
+                    lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][obs_ilev,:],obs_lat,obs_lon+360)
                 for imodel,model_name in enumerate(suite_ids): 
                     model_year_str= model_years_w_averaging[imodel][0] ## b/c possilbe multi-year averaging occured above - no need for directly comparable obs/model years (to expand set of observations used)
                     suite_id_list_for_plot=[model_name] # overly complicated for this case, but fits complexity needed in general
