@@ -355,9 +355,9 @@ def main():
             obs_nsd_84pc = df_row['mean_nsd84']
             obs_dp_mid_units = units
             if obs_lon>0:
-                lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon) ## any cube from model, but observations define the ilat, ilon pair
+                lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][obs_ilev,:],obs_lat,obs_lon) ## any cube from model, but observations define the ilat, ilon pair
             else:
-                lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon+360)
+                lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][obs_ilev,:],obs_lat,obs_lon+360)
             ## all combined model lists assembled above (prior to 1st block, w/in this comparison_type!='model_obs' block, where obs averaging was performed
             plot_number_size_distribution(diameters_all_models_obsmonths_w_averaging, number_conc_cubes_all_models_obsmonths_w_averaging, dust_bins_all_models_obsmonths_w_averaging, obs_ilev, obs_ilat, obs_ilon, pdf, mode_configurations, mode_setups_list_for_plot, bin_median_radii, bin_sigma_list, obs_name, month_title, obs_year_str, obs_dp_mid, obs_nsd, obs_nsd_16pc, obs_nsd_84pc, df_observations, l_plot_modes, model_colors, model_year_str, model_version_list_for_plot, model_year_list_for_plot, suite_id_list_for_plot, free_or_nudged_list_for_plot, iobs,bin_names_to_colors,bin_names) ## plots all models over the same observation since full list of model titles passed in
         ## end iobs loop
@@ -384,9 +384,9 @@ def main():
             obs_nsd_84pc = df_row['mean_nsd84']
             obs_dp_mid_units = units
             if obs_lon>0:
-                lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon) ## any cube from model, but observations define the ilat, ilon pair
+                lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][obs_ilev,:],obs_lat,obs_lon) ## any cube from model, but observations define the ilat, ilon pair
             else:
-                lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][iobs],obs_lat,obs_lon+360)
+                lats,lons,obs_ilat,obs_ilon=get_lat_lon_and_indices(number_conc_cubes_all_models_obsmonths[suite_ids[0]][model_years[0][0]][0]['soluble_nucleation'][obs_ilev,:],obs_lat,obs_lon+360)
             for imodel,model_name in enumerate(suite_ids): 
                 model_year_str= model_years_w_averaging[imodel][0] ## b/c possilbe multi-year averaging occured above - no need for directly comparable obs/model years (to expand set of observations used)
                 suite_id_list_for_plot=[model_name] # overly complicated for this case, but fits complexity needed in general
