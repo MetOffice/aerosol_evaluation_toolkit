@@ -555,10 +555,12 @@ if __name__ == "__main__": #If called from the command line as a script then run
         stash_error_file = "stash_error_full.txt"
         stash_error_summary_file = "stash_error_summary.txt"
         stash_exceptions_file = "stash_exceptions"
+        print("Output will be in used defined path for model_output")
     else:
         stash_error_file = sys.argv[1]
         stash_error_summary_file = sys.argv[2]
         stash_exceptions_file = sys.argv[3]
+        print("Output will be in used defined path for model_output")
         main()
 
 
