@@ -92,7 +92,9 @@ def main():
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file) # note lists embedded here
             else: ## a model with i_mode_setup == 11
-                stash_exceptions_path_file.write(f"{suite_ids[imodel]} has i_mode_setup==11 (sol/insol) so has no OC/BC which means atmospheric state STASH won't be needed for {suite_ids[imodel]} in ***{function_name}***")
+                with open(stash_exceptions_path_file, 'a') as exceptions_file:
+                    exceptions_file.write(f"{suite_ids[imodel]} has i_mode_setup==11 (sol/insol) so has no OC/BC which means atmospheric state STASH won't be needed for {suite_ids[imodel]} in ***{function_name}***")
+                    exceptions_file.flush()
     ## CHECK AIR DENSITY for NO3 and NH4
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
@@ -109,7 +111,9 @@ def main():
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file) # note lists embedded here
             else: ## a model with i_mode_setup value not aligned to nitrate
-                stash_exceptions_path_file.write(f"{suite_ids[imodel]} has i_mode_setup!=10/12 so has no nitrate scheme which means atmospheric state STASH won't be needed for {suite_ids[imodel]} in ***{function_name}***")
+                with open(stash_exceptions_path_file, 'a') as exceptions_file:
+                    exceptions_file.write(f"{suite_ids[imodel]} has i_mode_setup!=10/12 so has no nitrate scheme which means atmospheric state STASH won't be needed for {suite_ids[imodel]} in ***{function_name}***")
+                    exceptions_file.flush()
     ## CHECK SO4 STASH
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
@@ -138,7 +142,9 @@ def main():
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             else: ## a model with i_mode_setup == 11
-                stash_exceptions_path_file.write(f"{suite_ids[imodel]} has i_mode_setup==11 (sol/insol) so has no OC but ***{function_name}*** deals with this so can be run as normal - though if this is the only model, there is no benefit")
+                with open(stash_exceptions_path_file, 'a') as exceptions_file:
+                    exceptions_file.write(f"{suite_ids[imodel]} has i_mode_setup==11 (sol/insol) so has no OC but ***{function_name}*** deals with this so can be run as normal - though if this is the only model, there is no benefit")
+                    exceptions_file.flush()
     ## CHECK BC STASH - some i_mode_setup dependence
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
@@ -178,7 +184,9 @@ def main():
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             else: ## a model with i_mode_setup != 10 or 12
-                stash_exceptions_path_file.write(f"{suite_ids[imodel]} has i_mode_setup!=10 or 12 so has no nitrate scheme, so can be ignored")
+                with open(stash_exceptions_path_file, 'a') as exceptions_file:
+                    exceptions_file.write(f"{suite_ids[imodel]} has i_mode_setup!=10 or 12 so has no nitrate scheme, so can be ignored")
+                    exceptions_file.flush()
     ## CHECK NO3 STASH - some i_mode_setup dependence
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
@@ -201,7 +209,9 @@ def main():
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
             else: ## a model with i_mode_setup != 10 or 12
-                stash_exceptions_path_file.write(f"{suite_ids[imodel]} has i_mode_setup!=10 or 12 so has no nitrate scheme, so can be ignored")
+                with open(stash_exceptions_path_file, 'a') as exceptions_file:
+                    exceptions_file.write(f"{suite_ids[imodel]} has i_mode_setup!=10 or 12 so has no nitrate scheme, so can be ignored")
+                    exceptions_file.flush()
     ## CHECK AOD STASH - some i_mode_setup dependence
     with open(stash_error_path_file, 'a') as error_file:
         error_file.write(f"\n ##################################################################################################### \n")
@@ -295,7 +305,9 @@ def main():
                 else:
                     error_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
                     error_file.flush()  # <-- force write to disk now
-                    stash_exceptions_path_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
+                    with open(stash_exceptions_path_file, 'a') as exceptions_file:
+                        exceptions_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
+                        exceptions_file.flush()
     ## check aerosol_size_distribution.py related stash
     ## (very similar to above plot_N_x checks, without pre-check on specific number concentration stash)
     with open(stash_error_path_file, 'a') as error_file:
@@ -343,7 +355,9 @@ def main():
             else:
                 error_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
                 error_file.flush()  # <-- force write to disk now
-                stash_exceptions_path_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
+                with open(stash_exceptions_path_file, 'a') as exceptions_file:
+                    exceptions_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
+                    exceptions_file.flush()
     ## check plot_dust_conc_vs_Miami_and_Herbert_map_annual_cycle_scatter.py related stash
     ## mode/bin distinction
     with open(stash_error_path_file, 'a') as error_file:
@@ -390,7 +404,6 @@ def main():
                 for istash, stash in enumerate (stash_list):
                     stash_long_name = stash_long_name_list[istash]
                     error_local = stash_check([model_paths[imodel]], [model_years[imodel]], month_list, [suite_ids[imodel]], stash, stash_long_name, function_name, error_message, stash_error_path_file)
-#########################
                 stash_list = ["m01s38i500", "m01s38i501", "m01s38i502", "m01s38i503"]
                 stash_long_name_list = ["mass_concentration_dust_acc_sol", "mass_concentration_dust_cor_sol", "mass_concentration_dust_acc_ins", "mass_concentration_dust_cor_ins"]
                 error_message = f"Modal dust concentrations needed for ***{function_name}***, but missing stash for "
@@ -414,7 +427,9 @@ def main():
             else:
                 error_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
                 error_file.flush()  # <-- force write to disk now
-                stash_exceptions_path_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
+                with open(stash_exceptions_path_file, 'a') as exceptions_file:
+                    exceptions_file.write(f"{mode_setup} not aligned with aerosol evaluation toolkit")
+                    exceptions_file.flush()
     summarize_missing_stash(stash_error_path_file, stash_error_summary_path_file)
 
 
@@ -487,7 +502,7 @@ def summarize_missing_stash_archive(filename_in, filename_out):
             last_suite_id = suite_id
 
 
-recompile_function = re.compile(r"\*{3}([^*]+)\*{3}")
+
 
 
 
@@ -497,6 +512,7 @@ def summarize_missing_stash(filename_in, filename_out):
     Group entries by (suite_id, stash_item), keep all function names and dates.
     Write a structured summary to filename_out.
     """
+    recompile_function = re.compile(r"\*{3}([^*]+)\*{3}")
     pattern = re.compile(r"STASH WARNING.*?(\bu-[a-z]{2}\d{3}\b).*?(\*m\d{2}s\d{2}i\d{3}\*).*?((?:\d{4}(?:[a-z]{3})?[\s]*)+)",re.IGNORECASE)
     # Map (suite, stash) -> {'dates': set(), 'funcs': set(), 'explanations': set()}
     summary = defaultdict(lambda: {'dates': set(), 'funcs': set(), 'explanations': set()})
@@ -555,12 +571,13 @@ if __name__ == "__main__": #If called from the command line as a script then run
         stash_error_file = "stash_error_full.txt"
         stash_error_summary_file = "stash_error_summary.txt"
         stash_exceptions_file = "stash_exceptions"
-        print("Output will be in used defined path for model_output")
+        print("Output of this script will placed in uder-defined path for model_output")
+        main()
     else:
         stash_error_file = sys.argv[1]
         stash_error_summary_file = sys.argv[2]
         stash_exceptions_file = sys.argv[3]
-        print("Output will be in used defined path for model_output")
+        print("Output of this script will placed in uder-defined path for model_output")
         main()
 
 
