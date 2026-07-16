@@ -26,6 +26,7 @@ for parent in current_path.parents:
     if (parent / 'aerosol_evaluation_toolkit').is_dir(): ## directory is the parent of the 'aerosol_evaluation_toolkit' directory
         sys.path.append(str(parent))
 
+
 ## TEMPORARY FOR TESTING CODE
 #sys.path.append('/data/users/leighton.regayre/aerosol_evaluation/')
 #stash_error_file = "stash_error_full.txt"
@@ -550,7 +551,10 @@ def summarize_missing_stash(filename_in, filename_out):
 
 if __name__ == "__main__": #If called from the command line as a script then run the "main" function
     if len(sys.argv) < 3:
-        print("Usage should be: python pre_check_stash.py stash_error_full.txt stash_error_summary.txt stash_exceptions.txt")
+        print("Usage should be: python pre_check_stash.py 'stash_error_full.txt' 'stash_error_summary.txt' 'stash_exceptions.txt' so running with default file names")
+        stash_error_file = "stash_error_full.txt"
+        stash_error_summary_file = "stash_error_summary.txt"
+        stash_exceptions_file = "stash_exceptions"
     else:
         stash_error_file = sys.argv[1]
         stash_error_summary_file = sys.argv[2]
