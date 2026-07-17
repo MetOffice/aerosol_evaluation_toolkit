@@ -706,7 +706,10 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                             print('Attempt to use i_mode_setup not aligned to evaluation toolkit for model: '+model_path+' or missing stash items')
                     #N_total_all_models_obsmonths[suite_id][model_year][iobs] = np.sum([cube for cube in number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs].values()])
                     N_conc_cube_list = iris.cube.CubeList(number_conc_cubes_all_models_obsmonths[suite_id][model_year][iobs].values())
-                    N_total_all_models_obsmonths[suite_id][model_year][iobs] = N_conc_cube_list.sum() ## retains dask lazy loading benefits - metadata aware
+                    N_total_all_models_obsmonths[suite_id][model_year][iobs] = N_conc_cube_list[0].copy()
+                    for cube in N_conc_cube_list[1:]:
+                        N_total_all_models_obsmonths[suite_id][model_year][iobs] += cube
+                    #N_total_all_models_obsmonths[suite_id][model_year][iobs] = N_conc_cube_list.sum() ## retains dask lazy loading benefits - metadata aware
                     if mode_setup!=2 and mode_setup!=10: ## CLASSIC dust used for i_mode_setup 2/10
                         N_total_all_models_obsmonths[suite_id][model_year][iobs].long_name = 'total_aerosol_number_concentration'
                     else:
@@ -1149,6 +1152,10 @@ def get_all_model_data(N_total_all_models_obsmonths,number_conc_cubes_all_models
                             dust_bins_all_models_obsmonths[suite_id][model_year][iobs][0],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][1],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][2],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][3],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][4],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][5],dust_N_total=calculate_dust_6bin_N_conc(filepath_model_month,air_density)
                         else:
                             dust_bins_all_models_obsmonths[suite_id][model_year][iobs][0],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][1],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][2],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][3],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][4],dust_bins_all_models_obsmonths[suite_id][model_year][iobs][5],dust_N_total=calculate_dust_6bin_N_conc_regrid(filepath_model_month,air_density,target_path)
+                        if isinstance(N_total_all_models_obsmonths[suite_id][model_year][iobs], iris.cube.CubeList):
+                            N_total_all_models_obsmonths[suite_id][model_year][iobs] = (N_total_all_models_obsmonths[suite_id][model_year][iobs][0])
+                        if isinstance(dust_N_total, iris.cube.CubeList):
+                            dust_N_total = (dust_N_total[0])
                         N_total_w_dust_all_models_obsmonths[suite_id][model_year][iobs] = N_total_all_models_obsmonths[suite_id][model_year][iobs]+dust_N_total
                         N_total_w_dust_all_models_obsmonths[suite_id][model_year][iobs].rename('total_aerosol_number_concentration')
                         N_total_w_dust_all_models_obsmonths[suite_id][model_year][iobs]##.data

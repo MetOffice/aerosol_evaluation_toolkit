@@ -65,6 +65,8 @@ EOF1
 module purge
 module load scitools/default-current
 
+export MPLBACKEND=agg 
+
 ## assign task IDs automatically
 TASK_ID=${SLURM_ARRAY_TASK_ID:?This job must be submitted with --array}
 
@@ -82,6 +84,16 @@ case ${SLURM_ARRAY_TASK_ID} in
  6) python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_NO3_vs_GASSP_EMEP_CASTNET_map ;;
  7) python -m aerosol_evaluation_toolkit.evaluation_functions.plot_species_NH4_vs_GASSP_EMEP_CASTNET_map ;;
  8) python -m aerosol_evaluation_toolkit.evaluation_functions.plot_dust_conc_vs_Miami_map_seasonal_cycle_and_scatter ;;
+ 9) python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution_pseudo_jul ;;
+ 10) python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution_pseudo_jan ;;
+ 11) python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution_ships_RHAMBLE_may ;;
+ 12) python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution_ships_RHAMBLE_jun ;;
+ 13) python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution_ships_AOE2001_jul ;;
+ 14) python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution_ships_AOE2001_aug ;;
+ 15) python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution_ships_AOE1996_jul ;;
+ 16) python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution_ships_ACCACIA_jul ;;
+ 17) python -m aerosol_evaluation_toolkit.evaluation_functions.aerosol_size_distribution_ships_ACCACIA_aug ;;
+
 
 esac
 
@@ -108,7 +120,7 @@ EOF2
 
 
 echo ${work_dir}/${sbatch_filename}.sbatch
-jid=$(sbatch --parsable --array=0-8%3 "${work_dir}/${sbatch_filename}.sbatch")
+jid=$(sbatch --parsable --array=0-17%3 "${work_dir}/${sbatch_filename}.sbatch")
 jid=${jid%%;*} ## in case slurm returns "jobid;cluster"
 
 sbatch --dependency=afterany:$jid ${work_dir}/${sbatch_filename}_merge.sbatch
