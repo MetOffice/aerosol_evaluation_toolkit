@@ -55,9 +55,10 @@ def main():
     model_years = namelist_outputs['model_years'] ## list of list(s) of model years to be processed for each model
     mode_setups = namelist_outputs['i_mode_setup'] ## indices matching i_mode_setup - used to remove model from figures if solinsol (i_mode_setup==11)
     month_list = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']
-    stash_error_path_file = github_root_path+'/model_output/'+stash_error_file
-    stash_error_summary_path_file = github_root_path+'/model_output/'+stash_error_summary_file
-    stash_exceptions_path_file = github_root_path+'/model_output/'+stash_exceptions_file
+    stash_error_path = namelist_outputs['pre_check_path']
+    stash_error_path_file = stash_error_path+'/'+stash_error_file
+    stash_error_summary_path_file = stash_error_path+'/'+stash_error_summary_file
+    stash_exceptions_path_file = stash_error_path+'/'+stash_exceptions_file
     if os.path.exists(stash_error_path_file):
         os.remove(stash_error_path_file)
     if os.path.exists(stash_error_summary_path_file):
@@ -571,13 +572,13 @@ if __name__ == "__main__": #If called from the command line as a script then run
         stash_error_file = "stash_error_full.txt"
         stash_error_summary_file = "stash_error_summary.txt"
         stash_exceptions_file = "stash_exceptions"
-        print("Output of this script will placed in uder-defined path for model_output")
+        print("Output of this script will placed in user-defined path: namelist item pre_check_path")
         main()
     else:
         stash_error_file = sys.argv[1]
         stash_error_summary_file = sys.argv[2]
         stash_exceptions_file = sys.argv[3]
-        print("Output of this script will placed in uder-defined path for model_output")
+        print("Output of this script will placed in user-defined path: namelist item pre_check_path")
         main()
 
 
