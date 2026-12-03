@@ -5,10 +5,11 @@ def run_namelist():
     namelist_outputs = dict() #Blank dictionary
     # Example of creating a list of entries for multiple models. 
     namelist_outputs['model_paths'] = []; namelist_outputs['suite_ids'] = [] # Create empty lists within the dictionary
-    namelist_outputs['model_paths'].append('/gws/nopw/j04/acure/lregayre/aerosol_evaluation/model_output/u-co779/'); namelist_outputs['suite_ids'].append('u-co779') ## Updated version first for contrast with earlier versions
-    namelist_outputs['model_paths'].append('/gws/nopw/j04/acure/lregayre/aerosol_evaluation/model_output/u-di139/'); namelist_outputs['suite_ids'].append('u-di139')
-    namelist_outputs['github_root_path']=['/gws/nopw/j04/acure/lregayre/']  ## github repository download loctaiton
-    namelist_outputs['root_plot_path']=['/gws/nopw/j04/acure/lregayre/aerosol_evaluation/'] ## where plots will be generated - subdirectories will be created here
+    namelist_outputs['model_paths'].append('/data/users/leighton.regayre/aerosol_evaluation/model_output/u-co779/'); namelist_outputs['suite_ids'].append('u-co779') ## Updated version first for contrast with earlier versions
+    namelist_outputs['model_paths'].append('/data/users/leighton.regayre/aerosol_evaluation/model_output/u-di139/'); namelist_outputs['suite_ids'].append('u-di139')
+    namelist_outputs['github_root_path']=['/data/users/leighton.regayre/aerosol_evaluation/']  ## github repository download loctaiton
+    namelist_outputs['root_plot_path']=['/data/users/leighton.regayre/aerosol_evaluation/'] ## where plots will be generated - sub-directories will be created here. May be same as above or differ.
+    namelist_outputs['pre_check_path']=['/data/users/leighton.regayre/aerosol_evaluation/pre_check/'] ## where pre-check can produce files - summarising stash available/missing, prior to running toolkit
     namelist_outputs['merged_figure_filename']=['merged.pdf'] ## all figures will be merged into this file within $root_plot_path/$suite_id(s combined)/ !! must be pdf
     namelist_outputs['model_version']=['GC5','CCN_diags'] ## model version text included in filenames and figure titles
     namelist_outputs['model_years']= [['2008'],['1989']] ## model years for each model in model_paths
